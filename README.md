@@ -193,6 +193,21 @@ Le cahier des charges propose 16 semaines, soit 8 sprints de deux semaines ; les
 
 Ordre d'intégration cible : `afree_base` → `afree_org` → `afree_partners` et `afree_catalog` (en parallèle) → `afree_hr` et `afree_inventory` → `afree_crm` → `afree_sales` → `afree_purchase` → `afree_billing` → `afree_reporting`.
 
+## Direction UI/UX
+
+[Dribbble](https://dribbble.com/) sera une **source d'inspiration visuelle** pour le design de l'interface : hiérarchie visuelle, composition des tableaux de bord, palettes, typographie, micro-interactions, animations et états de chargement. Les écrans Afree-ERP seront conçus spécifiquement pour les tâches réelles d'un ERP ; nous ne recopierons pas à l'identique une création, un visuel, une animation propriétaire ou les ressources d'un autre auteur.
+
+Principes à appliquer lors de la conception et de l'implémentation :
+
+- Concevoir un système cohérent (couleurs, typographie, espacements, icônes, composants et états) partagé par les modules, plutôt qu'une collection d'écrans disparates.
+- Privilégier la lisibilité et l'efficacité : navigation prévisible, tableaux denses mais scannables, actions principales visibles, filtres clairs, formulaires avec erreurs explicites et confirmations pour les actions irréversibles.
+- Réserver les animations courtes aux transitions et retours d'action qui aident à comprendre l'interface ; elles ne doivent ni ralentir les tâches métier ni masquer un changement d'état.
+- Afficher un indicateur adapté au contexte : squelette pour le contenu en cours de chargement, indicateur local pour une action ponctuelle et écran de chargement uniquement lors d'une vraie transition globale. Prévoir aussi les états vides, erreurs, délais dépassés et nouvelle tentative ; ne jamais présenter un chargement comme une réussite.
+- Garder chaque écran utilisable au clavier et sur petits écrans, avec contraste suffisant, libellés accessibles et respect de `prefers-reduced-motion`.
+- Valider les choix avec les utilisateurs cibles (gestionnaire, commercial, acheteur, magasinier, comptable, RH) et des scénarios concrets avant de figer les composants partagés.
+
+Les références Dribbble serviront à produire des planches d'inspiration et des propositions originales à valider avant intégration. Le socle UI devra ensuite fournir des composants réutilisables et documentés, afin que les équipes de modules respectent la même expérience.
+
 ## Démarrage
 
 Le squelette applicatif n'étant pas encore livré, les commandes ci-dessous sont les commandes de développement visées, pas des commandes déjà exécutables dans cette première version du dépôt :
@@ -218,6 +233,7 @@ Le cahier des charges reste la source des exigences fonctionnelles et des décis
 - [PHP — versions supportées](https://www.php.net/supported-versions.php) et [PostgreSQL — politique de versions](https://www.postgresql.org/support/versioning/) : vérifier le support au moment de figer les images et dépendances.
 - [GitHub — CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) : responsabilités et demandes de revue.
 - [Martin Fowler — Monolith First](https://martinfowler.com/bliki/MonolithFirst.html) : pourquoi commencer par un monolithe, puis faire évoluer les frontières à partir de l'expérience.
+- [Dribbble](https://dribbble.com/) : inspiration UI/UX pour les propositions originales de tableaux de bord, composants, animations et états de chargement.
 - [Recherche de conférences vidéo sur les monolithes modulaires Laravel](https://www.youtube.com/results?search_query=Laravel+modular+monolith+architecture) : ressource complémentaire à sélectionner et valider collectivement.
 
 ## Source du cahier des charges
