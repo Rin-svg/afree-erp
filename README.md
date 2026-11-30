@@ -4,6 +4,8 @@ ERP open source modulaire pour les petites entreprises de négoce et de services
 
 > **État du projet :** initialisation. Ce dépôt commence par son architecture et son cahier de référence ; les composants décrits ci-dessous sont des objectifs, pas des fonctionnalités déjà livrées.
 
+> **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
+
 Le périmètre et les décisions de ce README sont synthétisés à partir du *cahier des charges technique Afree-ERP, version 1.0, 25 novembre 2026*. Les choix de versions et les hypothèses pédagogiques devront être confirmés au cadrage.
 
 ## Objectifs
