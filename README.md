@@ -1,0 +1,223 @@
+# Afree-ERP
+
+ERP open source modulaire pour les petites entreprises de négoce et de services. Le projet est conçu comme un **monolithe modulaire** : un seul déploiement Laravel, un socle partagé (`afree_base`) et des modules métier dont les frontières sont contrôlées.
+
+> **État du projet :** initialisation. Ce dépôt commence par son architecture et son cahier de référence ; les composants décrits ci-dessous sont des objectifs, pas des fonctionnalités déjà livrées.
+
+Le périmètre et les décisions de ce README sont synthétisés à partir du *cahier des charges technique Afree-ERP, version 1.0, 25 novembre 2026*. Les choix de versions et les hypothèses pédagogiques devront être confirmés au cadrage.
+
+## Objectifs
+
+Afree-ERP couvre le cycle commercial d'une petite entreprise :
+
+`prospect → client → devis → commande → réservation de stock → livraison → facture → paiement → rapport`
+
+Il couvre également les achats et réceptions fournisseurs, les stocks, les dossiers RH (hors paie), ainsi que l'administration de l'organisation.
+
+### Périmètre MVP
+
+- Une organisation par installation ; `organization_id` est prévu dans toutes les tables métier pour préparer une évolution multi-organisation. Les bases séparées par locataire ne font pas partie du MVP.
+- Ventes, facturation client, paiements saisis manuellement, stock mono-entrepôt et API REST.
+- Interface web simple en français ; fichiers de traduction prévus pour le français et l'anglais.
+- Notifications dans l'application et par e-mail.
+- Hors MVP : comptabilité générale, rapprochement bancaire, factures fournisseurs, paie, multi-entrepôts, lots/séries, application mobile et multi-devises.
+
+## Architecture cible
+
+```mermaid
+flowchart TB
+    Clients[Interface web / API REST] --> Host[Application Laravel]
+    Host --> Base[afree_base : noyau, modules, identité, RBAC, organisations]
+    Host --> Modules[Modules métier indépendants]
+    Base --> DB[(PostgreSQL)]
+    Modules --> DB
+    Base --> Queue[Redis / files]
+    Modules -->|contrats PHP et événements versionnés| Base
+```
+
+Le monolithe évite le coût opérationnel des microservices à ce stade ; les frontières internes strictes gardent la possibilité de faire évoluer ou extraire des domaines plus tard. Chaque module possède ses migrations, son préfixe de tables, ses permissions, ses routes et ses contrats publics.
+
+### Socle technique prévu
+
+| Domaine | Choix de référence |
+|---|---|
+| Langage | PHP 8.4 ciblé, PHP 8.3 minimum ; `declare(strict_types=1)` |
+| Framework | Laravel ; version exacte à fixer après vérification des dépendances |
+| Base de données | PostgreSQL 16+ |
+| Dépôt et intégration | Monorepo GitHub, GitHub Actions |
+| Authentification | Laravel Sanctum : sessions web et jetons d'API à capacités limitées |
+| Autorisation | RBAC : permissions nommées `module.ressource.action` |
+| Interface | Blade et Alpine.js recommandés |
+| Environnement local | Docker Compose : PHP-FPM, Nginx, PostgreSQL, Redis et Mailpit ; commande `make up` |
+| Tests et qualité | PHPUnit 11, PHPStan/Larastan (niveau 6 puis 8), Pint, Deptrac |
+| Contrats API | Un `openapi.yaml` par module, validé par la CI |
+
+Les versions effectives doivent rester compatibles entre elles et être épinglées au démarrage du développement ; les versions ci-dessus reprennent le cahier des charges, pas un environnement déjà installé.
+
+### Les dix modules métier
+
+| Module | Responsabilité | Dépendances requises |
+|---|---|---|
+| `afree_org` | Profil d'entreprise, sites, départements, équipes et administration des comptes | `afree_base` |
+| `afree_partners` | Référentiel commun clients/fournisseurs, contacts, adresses et import | `afree_base` |
+| `afree_catalog` | Produits, services, catégories, unités, prix et taxes | `afree_base` |
+| `afree_inventory` | Entrepôts, niveaux de stock, mouvements, inventaires et réservations | `afree_base`, `afree_catalog` |
+| `afree_crm` | Prospects, opportunités, activités et pipeline | `afree_base`, `afree_partners` |
+| `afree_sales` | Devis, commandes, livraisons et réservation de stock | `afree_base`, `afree_partners`, `afree_catalog` |
+| `afree_purchase` | Commandes fournisseurs, approbations et réceptions | `afree_base`, `afree_partners`, `afree_catalog` |
+| `afree_billing` | Factures clients, paiements, imputations et avoirs | `afree_base`, `afree_partners`, `afree_sales` |
+| `afree_hr` | Dossiers employés, congés et présences ; pas de paie | `afree_base`, `afree_org` |
+| `afree_reporting` | Tableaux de bord, rapports et règles de notification | `afree_base`, `afree_org` |
+
+Des dépendances facultatives (par exemple `sales → inventory`) sont permises uniquement si le module consommateur fournit un repli explicite. `afree_reporting` consomme les événements des modules actifs, sans lire directement leurs tables.
+
+## Priorité absolue : construire `afree_base`
+
+Le socle est le point de départ et le contrat partagé par toutes les équipes. Une erreur de conception ici se propage à chaque module ; il faut donc stabiliser son contrat avant de paralléliser le travail métier. Le socle ne dépend d'aucun module métier.
+
+### Ordre de réalisation du squelette
+
+1. **Conventions et dépôt :** conventions de noms et de versions, structure des modules, CI minimale, Docker Compose, configuration et commandes `make`.
+2. **Contrat de module :** schéma JSON de `module.json`, identifiants, préfixes de tables, capacités déclarées et compatibilité SemVer. Fournir un générateur et un module exemple avant d'exiger ces conventions des dix groupes.
+3. **Découverte et validation :** découvrir les modules du monorepo sans exécuter leur code ; rejeter les manifestes invalides, identifiants ou préfixes dupliqués, chemins hors du dossier autorisé et versions incompatibles.
+4. **Graphe de dépendances :** vérifier les dépendances requises et facultatives, détecter les cycles et calculer un ordre topologique déterministe pour le chargement et les migrations.
+5. **Cycle de vie :** registre d'états (`discovered`, `installed`, `active`, `disabled`, `error`), commandes explicites d'installation, d'activation, de mise à jour et de désactivation. Refuser de désactiver un module encore requis ; conserver ses données lors d'une désactivation.
+6. **Chargement contrôlé :** providers enregistrés seulement pour les modules actifs ; routes, migrations, permissions, menus, paramètres, événements et tâches viennent des déclarations validées. Les erreurs d'activation doivent être visibles et auditables, jamais transformées en succès silencieux.
+7. **Socle transversal :** identité, RBAC, contexte d'organisation, audit, corrélation des requêtes, erreurs `application/problem+json`, événements, files, notifications, paramètres, stockage et outils de test.
+8. **Gel du contrat et intégration :** valider le socle avec un module de démonstration complet, publier ses faux de contrats, documenter les décisions en ADR puis annoncer une version du contrat que les modules peuvent cibler.
+
+### Critères de sortie du socle
+
+Avant le développement parallèle des modules, la CI doit démontrer qu'un module exemple :
+
+- est découvert et validé à partir de son manifeste, puis activé dans l'ordre des dépendances ;
+- expose sa route, sa permission et son entrée de menu uniquement lorsqu'il est actif ;
+- exécute ses migrations réversibles avec un préfixe propre et sans toucher les tables d'un autre module ;
+- publie un événement après validation de la transaction et peut être testé avec un faux du bus ;
+- est désactivé sans perdre ses données et sans laisser ses routes ni ses listeners actifs ;
+- échoue clairement si son manifeste est invalide, une dépendance manque, un cycle existe ou une migration échoue ;
+- passe les tests du socle, le contrôle Deptrac et les vérifications de qualité de base.
+
+**Ne pas commencer par les dix modules métier en parallèle.** Stabiliser d'abord le manifeste, les contrats communs et le cycle de vie du module ; les changements incompatibles passent ensuite par une RFC et une ADR.
+
+## Règles d'architecture non négociables
+
+- **Aucune dépendance du socle vers un module métier.**
+- Un module n'accède jamais aux tables, modèles Eloquent ou classes internes d'un autre module ; aucune clé étrangère SQL entre modules. Les références inter-modules sont des UUID vérifiés par un contrat public.
+- Les appels synchrones passent par des interfaces et DTO typés dans `Contracts/`. Les effets de bord passent par des événements métier immuables, versionnés et émis après commit.
+- Les consommateurs asynchrones sont idempotents ; les échecs ont des tentatives, une trace d'audit et une voie de reprise, sans perte silencieuse.
+- Chaque module déclare ses dépendances et capacités dans `module.json`. Les dépendances facultatives ont un adaptateur de repli explicite.
+- Les règles métier résident dans le domaine et les cas d'usage, pas dans les contrôleurs. Une transaction par cas d'usage ; les contrôleurs restent minces.
+- Une organisation est isolée automatiquement sur chaque requête. Toute table métier porte `organization_id`.
+- Les montants utilisent `numeric(14,2)` et un objet-valeur `Money`, jamais des flottants ; les quantités utilisent `numeric(14,3)`. Les documents conservent les instantanés historiques et ne sont pas supprimés.
+- Les migrations sont préfixées, réversibles et immuables après fusion. Chaque table appartient à un seul module.
+- Les API suivent `/api/v1/<module>/…`, JSON en `snake_case`, pagination stable et erreurs RFC 9457. Une rupture de contrat exige une nouvelle version.
+- Les accès sont protégés par permission, authentification, portée d'organisation, validation d'entrée, limitation de débit et journalisation adaptée aux données sensibles.
+
+### Questions à trancher par ADR avant leur implémentation
+
+- Garantir la livraison sans perte des événements entre le commit et la mise en file (évaluer une outbox transactionnelle, les reprises et le rejeu).
+- Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.
+- Délimiter les contrats transactionnels inter-modules : une réservation synchrone peut participer à la transaction de vente uniquement si elle partage la même connexion et si ce comportement est explicitement documenté et testé.
+- Confirmer les versions supportées de Laravel, PHP et des outils ainsi que les règles de compatibilité des manifests.
+
+## Structure de dépôt visée
+
+Cette arborescence est une cible de conception ; elle sera matérialisée progressivement par les PR :
+
+```text
+.
+├── .github/                 # workflows, CODEOWNERS, modèles d'issues et de PR
+├── app/                     # application Laravel hôte, aussi mince que possible
+├── packages/
+│   └── afree-base/          # noyau et contrats partagés
+├── modules/
+│   ├── afree_org/
+│   ├── afree_partners/
+│   ├── afree_catalog/
+│   ├── afree_inventory/
+│   ├── afree_crm/
+│   ├── afree_sales/
+│   ├── afree_purchase/
+│   ├── afree_billing/
+│   ├── afree_hr/
+│   └── afree_reporting/
+├── tests/
+│   ├── Architecture/
+│   ├── Integration/
+│   └── EndToEnd/
+├── docker/
+├── docs/
+│   ├── adr/
+│   ├── architecture/
+│   ├── contracts/
+│   └── student-guide/
+├── docker-compose.yml
+├── composer.json             # dépôts Composer locaux de type path
+├── Makefile
+└── README.md
+```
+
+Structure type d'un module : `module.json`, `composer.json`, `README.md`, `CHANGELOG.md`, `src/Contracts/`, `src/Http/`, `src/Application/`, `src/Domain/`, `src/Infrastructure/`, `migrations/`, `routes/`, `docs/openapi.yaml` et `tests/{Unit,Feature,Integration,Contract}/`.
+
+## Collaboration et qualité
+
+- Monorepo avec `main` protégée ; branches courtes `feat/<module>/<issue>-<slug>`, `fix/...` ou `docs/...`.
+- Une PR correspond à une issue, reste petite, est relue par un autre contributeur et par le propriétaire du code. Les contrats, manifests et le socle requièrent aussi la revue de l'équipe socle.
+- Aucun push direct sur `main`. Les contrôles CI requis doivent être verts avant fusion.
+- Conventional Commits ; code et symboles en anglais, documentation utilisateur en français.
+- Les fichiers `CODEOWNERS` et les équipes GitHub seront configurés dès que les collaborateurs et leurs équipes seront confirmés ; aucun groupe fictif n'est présumé dans ce dépôt.
+
+Contrôles prévus dans `make check` et GitHub Actions : validation Composer, syntaxe PHP, Pint, PHPStan/Larastan, Deptrac, validation des manifests, PHPUnit, migrations `up/down/up`, OpenAPI, audit Composer et détection de secrets. Seuils visés : couverture d'au moins 80 % sur Application et Domain, 70 % global.
+
+### Tests de bout en bout
+
+Le scénario de référence est : créer un client, définir un produit et son stock, enregistrer une commande, la valider avec réservation atomique, la livrer, générer une facture, enregistrer le paiement, produire le rapport et retrouver les opérations par identifiant de corrélation. Les variantes d'échec (stock insuffisant, répétition d'événement ou de paiement, permission refusée, autre organisation) vérifient les transactions, l'idempotence et l'isolation.
+
+## Feuille de route de référence
+
+Le cahier des charges propose 16 semaines, soit 8 sprints de deux semaines ; les dates réelles restent à confirmer.
+
+| Sprint | Résultat vérifiable |
+|---|---|
+| 1 | Environnement Docker, CI initiale, contrat et squelette du socle ; un module exemple s'active |
+| 2 | Contrat de module stabilisé, RBAC, organisation, audit et événements de base |
+| 3 | Contrats publiés, premières API et modules `org`, `partners`, `catalog` utilisables |
+| 4 | Première intégration des modules de base et des premiers domaines métier |
+| 5 | Contrats gelés ; vente, achat et facturation raccordés aux contrats réels |
+| 6 | Reporting alimenté et tests inter-modules |
+| 7 | Durcissement sécurité, documentation et MVP candidat ; scénario de bout en bout vert |
+| 8 | Version 1.0.0, démonstration et rétrospective |
+
+Ordre d'intégration cible : `afree_base` → `afree_org` → `afree_partners` et `afree_catalog` (en parallèle) → `afree_hr` et `afree_inventory` → `afree_crm` → `afree_sales` → `afree_purchase` → `afree_billing` → `afree_reporting`.
+
+## Démarrage
+
+Le squelette applicatif n'étant pas encore livré, les commandes ci-dessous sont les commandes de développement visées, pas des commandes déjà exécutables dans cette première version du dépôt :
+
+```bash
+make up
+make check
+make test
+make test-module m=afree_sales
+```
+
+Après livraison du socle, `make up` démarrera l'environnement local ; `make check` exécutera les contrôles requis avant une PR.
+
+## Références techniques consultées
+
+Le cahier des charges reste la source des exigences fonctionnelles et des décisions du projet. Les références externes servent à vérifier les pratiques d'architecture et d'outillage ; elles ne remplacent pas les décisions d'ADR.
+
+- [Laravel — Package Development](https://laravel.com/docs/packages) : service providers et ressources d'un paquet.
+- [Laravel — Sanctum](https://laravel.com/docs/sanctum) : sessions et jetons d'API à capacités limitées.
+- [Laravel — Events](https://laravel.com/docs/events) et [Queues](https://laravel.com/docs/queues) : listeners, traitement asynchrone et gestion des échecs.
+- [Composer — Path repositories](https://getcomposer.org/doc/05-repositories.md#path) : développement de paquets locaux dans un monorepo.
+- [Deptrac](https://deptrac.github.io/deptrac/) : définition et contrôle automatisé des frontières entre couches.
+- [PHP — versions supportées](https://www.php.net/supported-versions.php) et [PostgreSQL — politique de versions](https://www.postgresql.org/support/versioning/) : vérifier le support au moment de figer les images et dépendances.
+- [GitHub — CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) : responsabilités et demandes de revue.
+- [Martin Fowler — Monolith First](https://martinfowler.com/bliki/MonolithFirst.html) : pourquoi commencer par un monolithe, puis faire évoluer les frontières à partir de l'expérience.
+- [Recherche de conférences vidéo sur les monolithes modulaires Laravel](https://www.youtube.com/results?search_query=Laravel+modular+monolith+architecture) : ressource complémentaire à sélectionner et valider collectivement.
+
+## Source du cahier des charges
+
+Document de référence fourni pour le projet : *Afree-ERP — Architecture et cahier des charges technique*, version 1.0, 25 novembre 2026. Le PDF n'est pas recopié dans ce dépôt ; ce README en synthétise l'architecture, le périmètre, les modules et les jalons.
