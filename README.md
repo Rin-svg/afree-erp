@@ -2,7 +2,7 @@
 
 ERP open source modulaire pour les petites entreprises de négoce et de services. Le projet est conçu comme un **monolithe modulaire** : un seul déploiement Laravel, un socle partagé (`afree_base`) et des modules métier dont les frontières sont contrôlées.
 
-> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. Les fonctionnalités ERP métier restent à développer.
+> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Les fonctionnalités ERP métier restent à développer.
 
 > **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
 
@@ -220,7 +220,7 @@ make up
 make activate-demo
 ```
 
-Le démarrage du conteneur initialise les migrations du socle et découvre les modules. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
+Le démarrage du conteneur attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
 
 L'interface hôte répond sur `http://localhost:8080` et Mailpit sur `http://localhost:8025`. Le module exemple expose `GET /api/v1/demo/health` après activation. Pour vérifier le démarrage :
 
@@ -237,6 +237,12 @@ make test
 ```
 
 La désactivation du module (`docker compose exec app php artisan afree:modules:deactivate afree_demo`) conserve volontairement son schéma et ses données.
+
+### Validation Docker
+
+L'environnement Compose (application PHP-FPM, Nginx, PostgreSQL, Redis et Mailpit) a été vérifié avec Docker Desktop sous Windows. PostgreSQL et Redis deviennent sains, les migrations s'exécutent au démarrage et le module de démonstration peut être activé et désactivé sans supprimer ses données. Après activation, `/up` et `GET /api/v1/demo/health` répondent `200`; lorsque le module est désactivé, sa route répond `404`, puis redevient disponible après réactivation.
+
+La suite qualité exécutée dans le conteneur a réussi : 6 tests, 20 assertions, Pint, PHPStan et Deptrac. La CI GitHub `quality` a également réussi sur le dernier correctif Docker. Pour reproduire les contrôles du projet, utilisez `make check` (ou `composer check` dans un environnement Composer préparé).
 
 ## Références techniques consultées
 
