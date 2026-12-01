@@ -73,6 +73,8 @@ PHP 8.3 est la version minimale déclarée par Composer et PHP 8.4 est utilisée
 
 Des dépendances facultatives (par exemple `sales → inventory`) sont permises uniquement si le module consommateur fournit un repli explicite. `afree_reporting` consomme les événements des modules actifs, sans lire directement leurs tables.
 
+Le résolveur vérifie les contraintes SemVer des dépendances facultatives lorsqu'elles sont présentes, les place avant leur consommateur dans l'ordre de chargement, et ignore celles qui ne sont pas installées. L'ordre des modules indépendants est déterministe afin de rendre les validations et démarrages reproductibles.
+
 ## Priorité absolue : construire `afree_base`
 
 Le socle est le point de départ et le contrat partagé par toutes les équipes. Une erreur de conception ici se propage à chaque module ; il faut donc stabiliser son contrat avant de paralléliser le travail métier. Le socle ne dépend d'aucun module métier.

@@ -46,10 +46,49 @@ final class DependencyResolverTest extends TestCase
         (new DependencyResolver)->resolve([$alpha, $beta]);
     }
 
+    public function test_missing_optional_dependencies_are_ignored(): void
+    {
+        $sales = $this->module('afree_sales', [], ['afree_inventory' => '^0.1']);
+
+        $resolved = (new DependencyResolver)->resolve([$sales]);
+
+        self::assertSame(['afree_sales'], array_map(
+            static fn (DiscoveredModule $module): string => $module->manifest->id,
+            $resolved,
+        ));
+    }
+
+    public function test_available_optional_dependencies_are_sorted_before_consumers(): void
+    {
+        $sales = $this->module('afree_sales', [], ['afree_inventory' => '^0.1']);
+        $inventory = $this->module('afree_inventory', []);
+
+        $resolved = (new DependencyResolver)->resolve([$sales, $inventory]);
+
+        self::assertSame(['afree_inventory', 'afree_sales'], array_map(
+            static fn (DiscoveredModule $module): string => $module->manifest->id,
+            $resolved,
+        ));
+    }
+
+    public function test_independent_modules_have_a_deterministic_order(): void
+    {
+        $catalog = $this->module('afree_catalog', []);
+        $partners = $this->module('afree_partners', []);
+
+        $resolved = (new DependencyResolver)->resolve([$partners, $catalog]);
+
+        self::assertSame(['afree_catalog', 'afree_partners'], array_map(
+            static fn (DiscoveredModule $module): string => $module->manifest->id,
+            $resolved,
+        ));
+    }
+
     /**
      * @param  array<string, string>  $dependencies
+     * @param  array<string, string>  $optionalDependencies
      */
-    private function module(string $id, array $dependencies): DiscoveredModule
+    private function module(string $id, array $dependencies, array $optionalDependencies = []): DiscoveredModule
     {
         $name = str_replace('afree_', '', $id);
         $manifest = ModuleManifest::fromArray([
@@ -66,7 +105,7 @@ final class DependencyResolverTest extends TestCase
             ],
             'dependencies' => [
                 'required' => ['afree_base' => '^0.1', ...$dependencies],
-                'optional' => [],
+                'optional' => $optionalDependencies,
             ],
         ], sys_get_temp_dir());
 

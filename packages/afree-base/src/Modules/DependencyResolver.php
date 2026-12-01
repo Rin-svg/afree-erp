@@ -79,6 +79,8 @@ final readonly class DependencyResolver
 
                 $this->assertDependency($id, $dependencyId, $constraint, $byId, false, $dependencies[$id]);
             }
+
+            sort($dependencies[$id], SORT_STRING);
         }
 
         $ordered = [];
@@ -107,7 +109,10 @@ final readonly class DependencyResolver
             $ordered[] = $byId[$id];
         };
 
-        foreach (array_keys($byId) as $id) {
+        $moduleIds = array_keys($byId);
+        sort($moduleIds, SORT_STRING);
+
+        foreach ($moduleIds as $id) {
             $visit($id);
         }
 
