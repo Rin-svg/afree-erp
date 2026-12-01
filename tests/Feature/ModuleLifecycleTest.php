@@ -6,7 +6,9 @@ namespace Tests\Feature;
 
 use Afree\Demo\DemoServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class ModuleLifecycleTest extends TestCase
@@ -41,6 +43,15 @@ final class ModuleLifecycleTest extends TestCase
                 ],
             ]);
 
+        $probeId = (string) Str::uuid();
+        DB::table('demo_probe')->insert([
+            'id' => $probeId,
+            'organization_id' => (string) Str::uuid(),
+            'status' => 'ready',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         $this->artisan('afree:modules:deactivate', ['module' => 'afree_demo'])->assertSuccessful();
 
         $this->assertDatabaseHas('base_modules', [
@@ -48,6 +59,10 @@ final class ModuleLifecycleTest extends TestCase
             'state' => 'disabled',
         ]);
         $this->assertTrue(Schema::hasTable('demo_probe'));
+        $this->assertDatabaseHas('demo_probe', [
+            'id' => $probeId,
+            'status' => 'ready',
+        ]);
         $this->assertDatabaseHas('base_module_history', [
             'module_id' => 'afree_demo',
             'action' => 'activated',

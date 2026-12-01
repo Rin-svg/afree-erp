@@ -215,10 +215,12 @@ Prérequis : PHP 8.3+ avec les extensions Laravel requises, Composer 2 et Docker
 
 ```bash
 make install
-# Remplacer DB_PASSWORD dans le fichier .env par un mot de passe local non partagé.
+# Remplacer DB_PASSWORD dans .env par un mot de passe local non partagé.
 make up
 make activate-demo
 ```
+
+Le démarrage du conteneur initialise les migrations du socle et découvre les modules. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
 
 L'interface hôte répond sur `http://localhost:8080` et Mailpit sur `http://localhost:8025`. Le module exemple expose `GET /api/v1/demo/health` après activation. Pour vérifier le démarrage :
 
