@@ -2,7 +2,7 @@
 
 ERP open source modulaire pour les petites entreprises de négoce et de services. Le projet est conçu comme un **monolithe modulaire** : un seul déploiement Laravel, un socle partagé (`afree_base`) et des modules métier dont les frontières sont contrôlées.
 
-> **État du projet :** squelette initial en cours. L'hôte Laravel, le registre du socle, le contrat de manifestes et le module `afree_demo` sont en place ; les fonctionnalités ERP métier restent à développer.
+> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. Les fonctionnalités ERP métier restent à développer.
 
 > **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
 
@@ -44,7 +44,7 @@ Le monolithe évite le coût opérationnel des microservices à ce stade ; les f
 | Domaine | Choix de référence |
 |---|---|
 | Langage | PHP 8.4 ciblé, PHP 8.3 minimum ; `declare(strict_types=1)` |
-| Framework | Laravel ; version exacte à fixer après vérification des dépendances |
+| Framework | Laravel 12 (`^12.0`), dépendances verrouillées dans `composer.lock` |
 | Base de données | PostgreSQL 16+ |
 | Dépôt et intégration | Monorepo GitHub, GitHub Actions |
 | Authentification | Laravel Sanctum : sessions web et jetons d'API à capacités limitées |
@@ -54,7 +54,7 @@ Le monolithe évite le coût opérationnel des microservices à ce stade ; les f
 | Tests et qualité | PHPUnit 11, PHPStan/Larastan (niveau 6 puis 8), Pint, Deptrac |
 | Contrats API | Un `openapi.yaml` par module, validé par la CI |
 
-Les versions effectives doivent rester compatibles entre elles et être épinglées au démarrage du développement ; les versions ci-dessus reprennent le cahier des charges, pas un environnement déjà installé.
+PHP 8.3 est la version minimale déclarée par Composer et PHP 8.4 est utilisée par la CI. `composer.lock` fixe les versions résolues ; toute mise à jour doit passer par les vérifications de qualité.
 
 ### Les dix modules métier
 
@@ -165,9 +165,9 @@ Structure type d'un module : `module.json`, `composer.json`, `README.md`, `CHANG
 
 ## Collaboration et qualité
 
-- Monorepo avec `main` protégée ; branches courtes `feat/<module>/<issue>-<slug>`, `fix/...` ou `docs/...`.
-- Une PR correspond à une issue, reste petite, est relue par un autre contributeur et par le propriétaire du code. Les contrats, manifests et le socle requièrent aussi la revue de l'équipe socle.
-- Aucun push direct sur `main`. Les contrôles CI requis doivent être verts avant fusion.
+- Monorepo public avec `main` protégée par un ruleset GitHub : seul le propriétaire (`Rin-svg`) peut pousser directement et contourner l'obligation de PR.
+- Les collaborateurs proposent leurs changements sur une branche courte (`feat/<module>/<issue>-<slug>`, `fix/...` ou `docs/...`) et ouvrent une PR vers `main`. La fusion exige une approbation et la réussite du contrôle CI `quality`.
+- La suppression de `main` et les mises à jour non fast-forward sont interdites. Les contrats, manifests et le socle doivent être examinés avec attention avant fusion.
 - Conventional Commits ; code et symboles en anglais, documentation utilisateur en français.
 - Les fichiers `CODEOWNERS` et les équipes GitHub seront configurés dès que les collaborateurs et leurs équipes seront confirmés ; aucun groupe fictif n'est présumé dans ce dépôt.
 
