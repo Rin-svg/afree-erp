@@ -58,6 +58,7 @@ final class ModuleLifecycleTest extends TestCase
             'id' => 'afree_demo',
             'state' => 'disabled',
         ]);
+        $this->getJson('/api/v1/demo/health')->assertNotFound();
         $this->assertTrue(Schema::hasTable('demo_probe'));
         $this->assertDatabaseHas('demo_probe', [
             'id' => $probeId,

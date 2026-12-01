@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Afree\Demo;
 
 use Afree\Base\Contracts\Modules\ModuleServiceProvider;
+use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Illuminate\Support\Facades\Route;
 
 final class DemoServiceProvider extends ModuleServiceProvider
@@ -16,6 +17,8 @@ final class DemoServiceProvider extends ModuleServiceProvider
 
     public function boot(): void
     {
-        Route::prefix('api/v1/demo')->group(__DIR__.'/../routes/api.php');
+        Route::prefix('api/v1/demo')
+            ->middleware(EnsureModuleIsActive::class.':afree_demo')
+            ->group(__DIR__.'/../routes/api.php');
     }
 }

@@ -2,7 +2,7 @@
 
 ERP open source modulaire pour les petites entreprises de négoce et de services. Le projet est conçu comme un **monolithe modulaire** : un seul déploiement Laravel, un socle partagé (`afree_base`) et des modules métier dont les frontières sont contrôlées.
 
-> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, événements d'activation/désactivation après commit, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Les fonctionnalités ERP métier restent à développer.
+> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, événements d'activation/désactivation après commit, vérification à la requête de l'état actif des routes, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Les fonctionnalités ERP métier restent à développer.
 
 > **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
 
@@ -103,6 +103,8 @@ Avant le développement parallèle des modules, la CI doit démontrer qu'un modu
 - passe les tests du socle, le contrôle Deptrac et les vérifications de qualité de base.
 
 **Ne pas commencer par les dix modules métier en parallèle.** Stabiliser d'abord le manifeste, les contrats communs et le cycle de vie du module ; les changements incompatibles passent ensuite par une RFC et une ADR.
+
+Les routes enregistrées par un module utilisent un middleware qui revérifie son état dans le registre à chaque requête : une route reste donc inaccessible dès que le module est désactivé, même si le fournisseur de services avait déjà été chargé par un processus Laravel persistant. Après activation d'un module dans un processus déjà démarré, redémarrer les workers web afin que son fournisseur et ses routes soient chargés.
 
 ## Règles d'architecture non négociables
 
