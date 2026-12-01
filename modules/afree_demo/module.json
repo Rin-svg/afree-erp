@@ -1,0 +1,30 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_demo",
+    "name": "Module de démonstration",
+    "version": "0.1.0",
+    "description": "Valide le contrat, l'activation, les migrations et le chargement d'un module.",
+    "authors": [
+        {
+            "name": "Afree-ERP"
+        }
+    ],
+    "namespace": "Afree\\Demo",
+    "provider": "Afree\\Demo\\DemoServiceProvider",
+    "table_prefix": "demo_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^0.1"
+        },
+        "optional": {}
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "prefix": "demo"
+    },
+    "migrations": "migrations"
+}

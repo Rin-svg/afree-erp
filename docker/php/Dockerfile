@@ -1,0 +1,31 @@
+FROM php:8.4-fpm-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        git \
+        libpq-dev \
+        libzip-dev \
+        unzip \
+    && docker-php-ext-install -j"$(nproc)" bcmath pcntl pdo_pgsql opcache zip \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+COPY composer.json composer.lock ./
+COPY packages/afree-base/composer.json packages/afree-base/composer.json
+COPY modules/afree_demo/composer.json modules/afree_demo/composer.json
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --optimize-autoloader
+
+COPY . .
+RUN composer dump-autoload --no-dev --optimize --no-scripts \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+COPY docker/php/entrypoint.sh /usr/local/bin/afree-entrypoint
+RUN chmod +x /usr/local/bin/afree-entrypoint
+
+ENTRYPOINT ["afree-entrypoint"]
+CMD ["php-fpm"]

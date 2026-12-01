@@ -2,7 +2,7 @@
 
 ERP open source modulaire pour les petites entreprises de négoce et de services. Le projet est conçu comme un **monolithe modulaire** : un seul déploiement Laravel, un socle partagé (`afree_base`) et des modules métier dont les frontières sont contrôlées.
 
-> **État du projet :** initialisation. Ce dépôt commence par son architecture et son cahier de référence ; les composants décrits ci-dessous sont des objectifs, pas des fonctionnalités déjà livrées.
+> **État du projet :** squelette initial en cours. L'hôte Laravel, le registre du socle, le contrat de manifestes et le module `afree_demo` sont en place ; les fonctionnalités ERP métier restent à développer.
 
 > **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
 
@@ -123,18 +123,19 @@ Avant le développement parallèle des modules, la CI doit démontrer qu'un modu
 - Délimiter les contrats transactionnels inter-modules : une réservation synchrone peut participer à la transaction de vente uniquement si elle partage la même connexion et si ce comportement est explicitement documenté et testé.
 - Confirmer les versions supportées de Laravel, PHP et des outils ainsi que les règles de compatibilité des manifests.
 
-## Structure de dépôt visée
+## Structure du dépôt
 
-Cette arborescence est une cible de conception ; elle sera matérialisée progressivement par les PR :
+Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf autres modules et les sous-systèmes métier seront ajoutés par étapes :
 
 ```text
 .
 ├── .github/                 # workflows, CODEOWNERS, modèles d'issues et de PR
 ├── app/                     # application Laravel hôte, aussi mince que possible
 ├── packages/
-│   └── afree-base/          # noyau et contrats partagés
+│   └── afree-base/          # découverte, validation, dépendances et cycle de vie
 ├── modules/
-│   ├── afree_org/
+│   ├── afree_demo/          # module de référence activable
+│   ├── afree_org/           # à développer
 │   ├── afree_partners/
 │   ├── afree_catalog/
 │   ├── afree_inventory/
@@ -143,7 +144,7 @@ Cette arborescence est une cible de conception ; elle sera matérialisée progre
 │   ├── afree_purchase/
 │   ├── afree_billing/
 │   ├── afree_hr/
-│   └── afree_reporting/
+│   └── afree_reporting/     # à développer
 ├── tests/
 │   ├── Architecture/
 │   ├── Integration/
@@ -170,7 +171,7 @@ Structure type d'un module : `module.json`, `composer.json`, `README.md`, `CHANG
 - Conventional Commits ; code et symboles en anglais, documentation utilisateur en français.
 - Les fichiers `CODEOWNERS` et les équipes GitHub seront configurés dès que les collaborateurs et leurs équipes seront confirmés ; aucun groupe fictif n'est présumé dans ce dépôt.
 
-Contrôles prévus dans `make check` et GitHub Actions : validation Composer, syntaxe PHP, Pint, PHPStan/Larastan, Deptrac, validation des manifests, PHPUnit, migrations `up/down/up`, OpenAPI, audit Composer et détection de secrets. Seuils visés : couverture d'au moins 80 % sur Application et Domain, 70 % global.
+`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6) et Deptrac. Les migrations `up/down/up`, la validation OpenAPI, l'audit Composer et la détection de secrets restent à intégrer à la CI. Seuils de couverture visés : au moins 80 % sur Application et Domain, 70 % global.
 
 ### Tests de bout en bout
 
@@ -208,18 +209,32 @@ Principes à appliquer lors de la conception et de l'implémentation :
 
 Les références Dribbble serviront à produire des planches d'inspiration et des propositions originales à valider avant intégration. Le socle UI devra ensuite fournir des composants réutilisables et documentés, afin que les équipes de modules respectent la même expérience.
 
-## Démarrage
+## Démarrage local
 
-Le squelette applicatif n'étant pas encore livré, les commandes ci-dessous sont les commandes de développement visées, pas des commandes déjà exécutables dans cette première version du dépôt :
+Prérequis : PHP 8.3+ avec les extensions Laravel requises, Composer 2 et Docker Compose. Dans un terminal avec `make` :
 
 ```bash
+make install
+# Remplacer DB_PASSWORD dans le fichier .env par un mot de passe local non partagé.
 make up
-make check
-make test
-make test-module m=afree_sales
+make activate-demo
 ```
 
-Après livraison du socle, `make up` démarrera l'environnement local ; `make check` exécutera les contrôles requis avant une PR.
+L'interface hôte répond sur `http://localhost:8080` et Mailpit sur `http://localhost:8025`. Le module exemple expose `GET /api/v1/demo/health` après activation. Pour vérifier le démarrage :
+
+```bash
+docker compose ps
+curl http://localhost:8080/api/v1/demo/health
+```
+
+Commandes qualité :
+
+```bash
+make check
+make test
+```
+
+La désactivation du module (`docker compose exec app php artisan afree:modules:deactivate afree_demo`) conserve volontairement son schéma et ses données.
 
 ## Références techniques consultées
 

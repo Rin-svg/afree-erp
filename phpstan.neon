@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app
+        - packages/afree-base/src
+        - modules/afree_demo/src
+        - tests
+    tmpDir: storage/framework/cache/phpstan

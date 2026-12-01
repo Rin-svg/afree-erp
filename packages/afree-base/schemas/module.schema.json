@@ -1,0 +1,134 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://afree-erp.dev/schemas/module.schema.json",
+    "title": "Afree-ERP module manifest",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "id",
+        "name",
+        "version",
+        "description",
+        "namespace",
+        "provider",
+        "table_prefix",
+        "compatibility",
+        "dependencies"
+    ],
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "id": {
+            "type": "string",
+            "pattern": "^afree_[a-z]+(?:_[a-z]+)*$"
+        },
+        "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+        },
+        "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        },
+        "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+        },
+        "authors": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name"],
+                "properties": {
+                    "name": {"type": "string"},
+                    "github": {"type": "string"}
+                }
+            }
+        },
+        "namespace": {
+            "type": "string",
+            "pattern": "^Afree\\\\[A-Z][A-Za-z0-9]*(?:\\\\[A-Z][A-Za-z0-9]*)*$"
+        },
+        "provider": {
+            "type": "string",
+            "pattern": "^Afree\\\\[A-Z][A-Za-z0-9]*(?:\\\\[A-Z][A-Za-z0-9]*)+$"
+        },
+        "table_prefix": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*_$",
+            "maxLength": 32
+        },
+        "compatibility": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["afree_erp", "php"],
+            "properties": {
+                "afree_erp": {"type": "string", "minLength": 1},
+                "php": {"type": "string", "minLength": 1}
+            }
+        },
+        "dependencies": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["required", "optional"],
+            "properties": {
+                "required": {
+                    "type": "object",
+                    "propertyNames": {"pattern": "^afree_[a-z]+(?:_[a-z]+)*$"},
+                    "additionalProperties": {"type": "string", "minLength": 1}
+                },
+                "optional": {
+                    "type": "object",
+                    "propertyNames": {"pattern": "^afree_[a-z]+(?:_[a-z]+)*$"},
+                    "additionalProperties": {"type": "string", "minLength": 1}
+                }
+            }
+        },
+        "routes": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "api": {"type": "string"},
+                "web": {"type": "string"},
+                "prefix": {"type": "string"}
+            }
+        },
+        "permissions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "label"],
+                "properties": {
+                    "code": {"type": "string"},
+                    "label": {"type": "string"}
+                }
+            }
+        },
+        "migrations": {
+            "type": "string"
+        },
+        "events": {
+            "type": "object"
+        },
+        "services": {
+            "type": "object"
+        },
+        "menus": {
+            "type": "array"
+        },
+        "settings": {
+            "type": "array"
+        },
+        "schedules": {
+            "type": "array"
+        },
+        "openapi": {
+            "type": "string"
+        }
+    }
+}

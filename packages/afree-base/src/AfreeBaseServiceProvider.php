@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Afree\Base;
+
+use Afree\Base\Console\ModulesActivateCommand;
+use Afree\Base\Console\ModulesDeactivateCommand;
+use Afree\Base\Console\ModulesDiscoverCommand;
+use Afree\Base\Console\ModulesValidateCommand;
+use Afree\Base\Modules\DatabaseModuleRegistry;
+use Afree\Base\Modules\DependencyResolver;
+use Afree\Base\Modules\LaravelModuleMigrator;
+use Afree\Base\Modules\ManifestValidator;
+use Afree\Base\Modules\ModuleDiscovery;
+use Afree\Base\Modules\ModuleManager;
+use Afree\Base\Modules\ModuleMigrator;
+use Afree\Base\Modules\ModuleRegistry;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\ServiceProvider;
+
+final class AfreeBaseServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(ManifestValidator::class, fn (): ManifestValidator => new ManifestValidator(
+            __DIR__.'/../schemas/module.schema.json',
+        ));
+
+        $this->app->singleton(ModuleDiscovery::class, fn ($app): ModuleDiscovery => new ModuleDiscovery(
+            $app->basePath('modules'),
+            $app->make(ManifestValidator::class),
+        ));
+
+        $this->app->singleton(
+            DependencyResolver::class,
+            fn (): DependencyResolver => new DependencyResolver(
+                ['afree_base' => '0.1.0'],
+                (string) config('afree.version'),
+            ),
+        );
+        $this->app->singleton(ModuleRegistry::class, fn ($app): ModuleRegistry => new DatabaseModuleRegistry(
+            $app['db']->connection(),
+        ));
+        $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
+        $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
+            $app->make(ModuleDiscovery::class),
+            $app->make(DependencyResolver::class),
+            $app->make(ModuleRegistry::class),
+            $app->make(ModuleMigrator::class),
+            $app['db']->connection(),
+        ));
+    }
+
+    public function boot(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                ModulesActivateCommand::class,
+                ModulesDeactivateCommand::class,
+                ModulesDiscoverCommand::class,
+                ModulesValidateCommand::class,
+            ]);
+        }
+
+        if ($this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->app->booted(function (): void {
+            if (! Schema::hasTable('base_modules')) {
+                return;
+            }
+
+            foreach ($this->app->make(ModuleManager::class)->activeModules() as $module) {
+                $this->app->register($module->manifest->provider);
+            }
+        });
+    }
+}
