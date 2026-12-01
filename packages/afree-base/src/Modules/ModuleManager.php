@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Afree\Base\Modules;
 
 use Afree\Base\Contracts\Modules\ModuleServiceProvider;
+use Afree\Base\Events\Modules\ModuleActivated;
+use Afree\Base\Events\Modules\ModuleDisabled;
 use Afree\Base\Modules\Exceptions\DependencyException;
 use Afree\Base\Modules\Exceptions\ModuleStateException;
 use Illuminate\Database\ConnectionInterface;
@@ -98,6 +100,8 @@ final class ModuleManager
             $this->registry->markInstalled($manifest);
             $this->registry->markActive($manifest);
         });
+
+        event(new ModuleActivated($manifest->id, $manifest->version));
     }
 
     public function deactivate(string $moduleId): void
@@ -135,6 +139,8 @@ final class ModuleManager
         $this->database->transaction(function () use ($target): void {
             $this->registry->markDisabled($target->manifest);
         });
+
+        event(new ModuleDisabled($target->manifest->id, $target->manifest->version));
     }
 
     /**

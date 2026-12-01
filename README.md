@@ -2,7 +2,7 @@
 
 ERP open source modulaire pour les petites entreprises de négoce et de services. Le projet est conçu comme un **monolithe modulaire** : un seul déploiement Laravel, un socle partagé (`afree_base`) et des modules métier dont les frontières sont contrôlées.
 
-> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Les fonctionnalités ERP métier restent à développer.
+> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, événements d'activation/désactivation après commit, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Les fonctionnalités ERP métier restent à développer.
 
 > **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
 
