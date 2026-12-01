@@ -75,6 +75,8 @@ Des dépendances facultatives (par exemple `sales → inventory`) sont permises 
 
 Le résolveur vérifie les contraintes SemVer des dépendances facultatives lorsqu'elles sont présentes, les place avant leur consommateur dans l'ordre de chargement, et ignore celles qui ne sont pas installées. L'ordre des modules indépendants est déterministe afin de rendre les validations et démarrages reproductibles.
 
+Les chemins `routes.api`, `routes.web` et `migrations` du manifeste sont utilisés par le socle pour charger les fichiers déclarés. Ils doivent rester relatifs au dossier du module ; les traversées de répertoires, chemins absents et liens symboliques sont refusés. Les routes API sont préfixées par `/api/v1/<routes.prefix>` et protégées par le contrôle d'état actif du module.
+
 ## Priorité absolue : construire `afree_base`
 
 Le socle est le point de départ et le contrat partagé par toutes les équipes. Une erreur de conception ici se propage à chaque module ; il faut donc stabiliser son contrat avant de paralléliser le travail métier. Le socle ne dépend d'aucun module métier.

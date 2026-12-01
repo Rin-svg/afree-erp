@@ -14,11 +14,13 @@ final class LaravelModuleMigrator implements ModuleMigrator
 
     public function install(DiscoveredModule $module): void
     {
-        $migrationDirectory = $module->path.DIRECTORY_SEPARATOR.'migrations';
+        $migrationPath = $module->manifest->migrationsPath();
 
-        if (! is_dir($migrationDirectory)) {
+        if ($migrationPath === null) {
             return;
         }
+
+        $migrationDirectory = ModulePath::resolve($module->path, $migrationPath, directory: true);
 
         $this->migrator->run([$migrationDirectory], ['pretend' => false]);
     }

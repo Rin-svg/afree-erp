@@ -58,4 +58,22 @@ final readonly class ModuleManifest implements JsonSerializable
     {
         return $this->data;
     }
+
+    public function migrationsPath(): ?string
+    {
+        return $this->data['migrations'] ?? null;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function routeFiles(): array
+    {
+        return $this->data['routes'] ?? [];
+    }
+
+    public function routePrefix(): string
+    {
+        return $this->data['routes']['prefix'] ?? substr($this->id, strlen('afree_'));
+    }
 }

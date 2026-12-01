@@ -8,6 +8,7 @@ use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
+use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
 use Afree\Base\Modules\LaravelModuleMigrator;
@@ -55,6 +56,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([

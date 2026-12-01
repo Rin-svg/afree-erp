@@ -92,9 +92,9 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-                "api": {"type": "string"},
-                "web": {"type": "string"},
-                "prefix": {"type": "string"}
+                "api": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\\.php)?$"},
+                "web": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\\.php)?$"},
+                "prefix": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"}
             }
         },
         "permissions": {
@@ -110,7 +110,8 @@
             }
         },
         "migrations": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$"
         },
         "events": {
             "type": "object"
