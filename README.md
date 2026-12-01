@@ -75,7 +75,7 @@ Des dépendances facultatives (par exemple `sales → inventory`) sont permises 
 
 Le résolveur vérifie les contraintes SemVer des dépendances facultatives lorsqu'elles sont présentes, les place avant leur consommateur dans l'ordre de chargement, et ignore celles qui ne sont pas installées. L'ordre des modules indépendants est déterministe afin de rendre les validations et démarrages reproductibles.
 
-Les chemins `routes.api`, `routes.web` et `migrations` du manifeste sont utilisés par le socle pour charger les fichiers déclarés. Ils doivent rester relatifs au dossier du module ; les traversées de répertoires, chemins absents et liens symboliques sont refusés. Les routes API sont préfixées par `/api/v1/<routes.prefix>` et protégées par le contrôle d'état actif du module.
+Les chemins `routes.api`, `routes.web` et `migrations` du manifeste sont vérifiés dès la validation du manifeste puis utilisés par le socle pour charger les ressources déclarées. Ils doivent rester relatifs au dossier du module ; les traversées de répertoires, chemins absents et liens symboliques sont refusés. Les routes API sont préfixées par `/api/v1/<routes.prefix>` et protégées par le contrôle d'état actif du module.
 
 ## Priorité absolue : construire `afree_base`
 
@@ -107,6 +107,8 @@ Avant le développement parallèle des modules, la CI doit démontrer qu'un modu
 **Ne pas commencer par les dix modules métier en parallèle.** Stabiliser d'abord le manifeste, les contrats communs et le cycle de vie du module ; les changements incompatibles passent ensuite par une RFC et une ADR.
 
 Les routes enregistrées par un module utilisent un middleware qui revérifie son état dans le registre à chaque requête : une route reste donc inaccessible dès que le module est désactivé, même si le fournisseur de services avait déjà été chargé par un processus Laravel persistant. Après activation d'un module dans un processus déjà démarré, redémarrer les workers web afin que son fournisseur et ses routes soient chargés.
+
+Si une migration échoue à l'activation, sa transaction (y compris les changements de schéma transactionnels) est annulée, le registre conserve l'état `error` et l'historique enregistre `installation_failed` avec la classe de l'exception. L'exception d'origine continue d'être remontée et aucun événement d'activation n'est publié.
 
 ## Règles d'architecture non négociables
 

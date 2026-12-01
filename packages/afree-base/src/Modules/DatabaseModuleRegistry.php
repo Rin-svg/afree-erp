@@ -84,14 +84,27 @@ final class DatabaseModuleRegistry implements ModuleRegistry
         ]);
     }
 
+    public function markError(ModuleManifest $manifest, string $exceptionClass): void
+    {
+        $this->setState(
+            $manifest,
+            ModuleState::Error,
+            'installation_failed',
+            ['activated_at' => null],
+            ['phase' => 'installation', 'exception' => $exceptionClass],
+        );
+    }
+
     /**
      * @param  array<string, mixed>  $timestamps
+     * @param  array<string, string>  $context
      */
     private function setState(
         ModuleManifest $manifest,
         ModuleState $state,
         string $action,
         array $timestamps,
+        array $context = [],
     ): void {
         $now = Carbon::now();
         $this->database->table('base_modules')
@@ -108,7 +121,7 @@ final class DatabaseModuleRegistry implements ModuleRegistry
             'module_id' => $manifest->id,
             'action' => $action,
             'version' => $manifest->version,
-            'context' => json_encode([], JSON_THROW_ON_ERROR),
+            'context' => json_encode($context, JSON_THROW_ON_ERROR),
             'created_at' => $now,
         ]);
     }

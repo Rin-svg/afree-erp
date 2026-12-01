@@ -20,4 +20,6 @@ interface ModuleRegistry
     public function markActive(ModuleManifest $manifest): void;
 
     public function markDisabled(ModuleManifest $manifest): void;
+
+    public function markError(ModuleManifest $manifest, string $exceptionClass): void;
 }

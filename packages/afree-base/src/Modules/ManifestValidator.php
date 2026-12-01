@@ -79,6 +79,20 @@ final class ManifestValidator
             JSON_THROW_ON_ERROR,
         );
 
-        return ModuleManifest::fromArray($array, $modulePath);
+        $manifest = ModuleManifest::fromArray($array, $modulePath);
+
+        foreach ($manifest->routeFiles() as $type => $relativePath) {
+            if ($type !== 'prefix') {
+                ModulePath::resolve($modulePath, $relativePath, directory: false);
+            }
+        }
+
+        $migrationPath = $manifest->migrationsPath();
+
+        if ($migrationPath !== null) {
+            ModulePath::resolve($modulePath, $migrationPath, directory: true);
+        }
+
+        return $manifest;
     }
 }

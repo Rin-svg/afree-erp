@@ -10,4 +10,5 @@ enum ModuleState: string
     case Installed = 'installed';
     case Active = 'active';
     case Disabled = 'disabled';
+    case Error = 'error';
 }

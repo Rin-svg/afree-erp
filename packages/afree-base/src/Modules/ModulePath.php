@@ -10,7 +10,11 @@ final class ModulePath
 {
     public static function resolve(string $modulePath, string $relativePath, bool $directory): string
     {
-        if (! preg_match('/\A[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*(?:\.php)?\z/', $relativePath)) {
+        $pattern = $directory
+            ? '/\A[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\z/'
+            : '/\A[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.php\z/';
+
+        if (! preg_match($pattern, $relativePath)) {
             throw new InvalidManifestException("Module path [{$relativePath}] must be a safe relative path.");
         }
 

@@ -8,8 +8,10 @@ use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Events\Modules\ModuleActivated;
 use Afree\Base\Events\Modules\ModuleDisabled;
 use Afree\Base\Modules\Exceptions\DependencyException;
+use Afree\Base\Modules\Exceptions\ModuleException;
 use Afree\Base\Modules\Exceptions\ModuleStateException;
 use Illuminate\Database\ConnectionInterface;
+use Throwable;
 
 final class ModuleManager
 {
@@ -95,11 +97,24 @@ final class ModuleManager
             );
         }
 
-        $this->database->transaction(function () use ($manifest, $module): void {
-            $this->migrator->install($module);
-            $this->registry->markInstalled($manifest);
-            $this->registry->markActive($manifest);
-        });
+        try {
+            $this->database->transaction(function () use ($manifest, $module): void {
+                $this->migrator->install($module);
+                $this->registry->markInstalled($manifest);
+                $this->registry->markActive($manifest);
+            });
+        } catch (Throwable $exception) {
+            try {
+                $this->registry->markError($manifest, $exception::class);
+            } catch (Throwable $registryException) {
+                throw new ModuleException(
+                    "Module [{$moduleId}] installation failed and its error state could not be recorded [".$registryException::class.'].',
+                    previous: $exception,
+                );
+            }
+
+            throw $exception;
+        }
 
         event(new ModuleActivated($manifest->id, $manifest->version));
     }
