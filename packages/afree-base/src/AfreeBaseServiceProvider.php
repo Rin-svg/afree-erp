@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Afree\Base;
 
+use Afree\Base\Authorization\PermissionCatalog;
 use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
@@ -75,6 +76,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app->make(ModuleRegistry::class),
             $app->make(ModuleMigrator::class),
             $app['db']->connection(),
+            $app->make(PermissionCatalog::class),
         ));
     }
 

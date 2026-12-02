@@ -22,6 +22,12 @@
         },
         "optional": {}
     },
+    "permissions": [
+        {
+            "code": "demo.probe.read",
+            "label": "Consulter l'état du module de démonstration"
+        }
+    ],
     "routes": {
         "api": "routes/api.php",
         "prefix": "demo"
