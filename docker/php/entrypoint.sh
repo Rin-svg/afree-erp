@@ -8,10 +8,9 @@ writable_dirs() {
     chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 }
 
-# Only the "app" container prepares the database. The scheduler and queue
-# containers start from the same image with AFREE_PREPARE=false (and as
-# www-data), so three containers never run the same migrations concurrently.
-if [ "${APP_ENV:-local}" != "testing" ] && [ "${AFREE_PREPARE:-true}" = "true" ]; then
+# The scheduler and queue services bypass this entrypoint
+# (entrypoint: ["php"]), so only "app" prepares the database.
+if [ "${APP_ENV:-local}" != "testing" ]; then
     find bootstrap/cache -maxdepth 1 -type f -name '*.php' -delete
     writable_dirs
     php artisan migrate --force

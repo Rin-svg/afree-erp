@@ -25,15 +25,16 @@ services:
       - afree
 
   # Runs the Laravel scheduler, which delivers the outbox every minute
-  # (afree:outbox:relay). Same image and code as "app"; does not migrate.
+  # (afree:outbox:relay). Same image as "app"; it bypasses the entrypoint so
+  # it never migrates, waits until "app" has migrated, and runs as www-data
+  # so the log files it creates stay writable for PHP-FPM.
   scheduler:
     image: afree-erp/app:local
-    command: ["php", "artisan", "schedule:work"]
     env_file:
       - .env
+    entrypoint: ["php"]
+    command: ["artisan", "schedule:work"]
     user: www-data
-    environment:
-      AFREE_PREPARE: "false"
     depends_on:
       app:
         condition: service_healthy
@@ -44,15 +45,14 @@ services:
     networks:
       - afree
 
-  # Processes queued jobs and queued listeners.
+  # Processes queued jobs and queued listeners, like the scheduler.
   queue:
     image: afree-erp/app:local
-    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10", "--max-time=3600"]
     env_file:
       - .env
+    entrypoint: ["php"]
+    command: ["artisan", "queue:work", "--tries=3", "--backoff=10", "--max-time=3600"]
     user: www-data
-    environment:
-      AFREE_PREPARE: "false"
     depends_on:
       app:
         condition: service_healthy
@@ -88,6 +88,53 @@ services:
       retries: 20
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    networks:
+      - afree
+
+  db-test:
+    image: postgres:16-alpine
+    profiles: ["testing"]
+    environment:
+      POSTGRES_DB: afree_test
+      POSTGRES_USER: afree_test
+      POSTGRES_PASSWORD: afree_test_only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - afree
+
+  test:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    profiles: ["testing"]
+    env_file:
+      - .env
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      DB_CONNECTION: pgsql
+      DB_HOST: db-test
+      DB_PORT: 5432
+      DB_DATABASE: afree_test
+      DB_USERNAME: afree_test
+      DB_PASSWORD: afree_test_only
+      DB_URL: ""
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      BROADCAST_CONNECTION: null
+    depends_on:
+      db-test:
+        condition: service_healthy
+    volumes:
+      - .:/var/www/html
+      - vendor-data:/var/www/html/vendor
+    command: ["composer", "check"]
     networks:
       - afree
 
