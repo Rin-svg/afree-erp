@@ -111,7 +111,7 @@ final class ModuleMenusTest extends TestCase
         $modulePath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'afree-module-'.bin2hex(random_bytes(8));
         mkdir($modulePath);
         $manifest = json_decode((string) file_get_contents(base_path('modules/afree_demo/module.json')), flags: JSON_THROW_ON_ERROR);
-        unset($manifest->routes, $manifest->migrations, $manifest->events);
+        unset($manifest->routes, $manifest->migrations, $manifest->events, $manifest->openapi);
         $manifest->menus = $menus;
         file_put_contents($modulePath.'/module.json', json_encode($manifest, JSON_THROW_ON_ERROR));
 

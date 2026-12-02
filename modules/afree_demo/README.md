@@ -1,13 +1,36 @@
 # afree_demo
 
-Module de démonstration du contrat Afree-ERP v0.1.0. Il vérifie la découverte par `module.json`, le chargement du service provider, l'activation des routes et l'exécution des migrations préfixées.
+Module de référence du contrat Afree-ERP v0.1.0. Il sert d'exemple aux dix équipes de modules et vérifie, en CI, que le socle tient ses promesses.
 
-Après démarrage de l'application et migration du socle :
+## Ce qu'il montre
+
+| Élément | Où le trouver |
+|---|---|
+| Manifeste complet : permissions, menus, événements publiés et consommés, OpenAPI | `module.json` |
+| Migrations préfixées `demo_` et réversibles (le socle refuse toute table hors préfixe) | `migrations/` |
+| Modèle isolé par organisation (`BelongsToOrganization`) | `src/Infrastructure/Probe.php` |
+| Cas d'usage transactionnel : numéro sans trou, événement via l'outbox, audit | `src/Application/RecordProbe.php` |
+| Contrôleur mince, validation et erreurs RFC 9457 | `src/Http/ProbeController.php` |
+| Événement public versionné | `src/Contracts/Events/ProbeRecorded.php` |
+| Listener déclaré dans le manifeste et idempotent | `src/Listeners/RecordProbeActivity.php` |
+| Contrat d'API | `docs/openapi.yaml` |
+
+## Utilisation
+
+Après le démarrage de l'application et la migration du socle :
 
 ```bash
 php artisan afree:modules:validate
-php artisan afree:modules:discover
 php artisan afree:modules:activate afree_demo
+php artisan afree:tokens:issue admin@example.com "Essai" --ability=demo.probe.read --ability=demo.probe.create
 ```
 
-Le module actif expose `GET /api/v1/demo/health`. Sa migration crée `demo_probe`; désactiver le module conserve son schéma et ses données.
+Avec le jeton obtenu :
+
+```bash
+curl -H "Authorization: Bearer <jeton>" -H "Content-Type: application/json" \
+     -d '{"status":"ready"}' http://localhost:8080/api/v1/demo/probes
+curl -H "Authorization: Bearer <jeton>" http://localhost:8080/api/v1/demo/probes
+```
+
+`GET /api/v1/demo/health` répond sans authentification tant que le module est actif. Désactiver le module (`afree:modules:deactivate afree_demo`) rend ses routes, ses menus, ses permissions et ses listeners inactifs, mais conserve son schéma et ses données ; à la réactivation, la numérotation reprend où elle en était.

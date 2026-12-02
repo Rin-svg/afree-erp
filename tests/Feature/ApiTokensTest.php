@@ -52,7 +52,7 @@ final class ApiTokensTest extends TestCase
 
         $this->withToken($token)->getJson('/api/v1/demo/probes')
             ->assertOk()
-            ->assertExactJson(['data' => ['count' => 1]]);
+            ->assertJsonCount(1, 'data');
     }
 
     public function test_a_token_cannot_use_a_permission_outside_its_abilities(): void

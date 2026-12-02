@@ -45,7 +45,7 @@ final class ManifestValidatorTest extends TestCase
             file_get_contents(dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.'afree_demo'.DIRECTORY_SEPARATOR.'module.json'),
             flags: JSON_THROW_ON_ERROR,
         );
-        unset($manifest->routes);
+        unset($manifest->routes, $manifest->openapi);
         $manifest->migrations = 'missing';
         file_put_contents($manifestPath, json_encode($manifest, JSON_THROW_ON_ERROR));
 

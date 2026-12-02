@@ -91,6 +91,10 @@ final class ManifestValidator
         $this->assertEventsBelongToModule($manifest, $manifestPath);
         $this->assertMenusAreConsistent($manifest, $manifestPath);
 
+        if (isset($array['openapi'])) {
+            ModulePath::resolve($modulePath, $array['openapi'], directory: false, extensions: ['yaml', 'yml']);
+        }
+
         $migrationPath = $manifest->migrationsPath();
 
         if ($migrationPath !== null) {

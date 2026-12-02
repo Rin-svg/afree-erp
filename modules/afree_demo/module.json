@@ -25,7 +25,11 @@
     "permissions": [
         {
             "code": "demo.probe.read",
-            "label": "Consulter l'état du module de démonstration"
+            "label": "Consulter les sondes de démonstration"
+        },
+        {
+            "code": "demo.probe.create",
+            "label": "Enregistrer une sonde de démonstration"
         }
     ],
     "menus": [
@@ -42,5 +46,6 @@
         "api": "routes/api.php",
         "prefix": "demo"
     },
-    "migrations": "migrations"
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
 }

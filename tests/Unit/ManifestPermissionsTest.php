@@ -65,7 +65,7 @@ final class ManifestPermissionsTest extends TestCase
             (string) file_get_contents($root.'/modules/afree_demo/module.json'),
             flags: JSON_THROW_ON_ERROR,
         );
-        unset($manifest->routes, $manifest->migrations);
+        unset($manifest->routes, $manifest->migrations, $manifest->openapi);
         $manifest->permissions = $permissions;
         file_put_contents($manifestPath, json_encode($manifest, JSON_THROW_ON_ERROR));
 
