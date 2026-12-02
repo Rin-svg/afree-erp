@@ -7,6 +7,8 @@ namespace Tests\Feature;
 use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Events\Modules\ModuleActivated;
 use Afree\Base\Modules\DiscoveredModule;
+use Afree\Base\Modules\Exceptions\DependencyException;
+use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Demo\DemoServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -134,13 +136,13 @@ final class ModuleLifecycleTest extends TestCase
             $dependencyPath,
             'afree_fixture_dependency',
             'Afree\\Fixture\\DependencyServiceProvider',
-            'fixture_dependency_',
+            'fixturedependency_',
         );
         $this->createFixtureModule(
             $consumerPath,
             'afree_fixture_consumer',
             'Afree\\Fixture\\ConsumerServiceProvider',
-            'fixture_consumer_',
+            'fixtureconsumer_',
             ['afree_fixture_dependency' => '^0.1.0'],
         );
 
@@ -165,8 +167,12 @@ final class ModuleLifecycleTest extends TestCase
                 'id' => 'afree_fixture_consumer',
                 'state' => 'active',
             ]);
-            $this->artisan('afree:modules:deactivate', ['module' => 'afree_fixture_dependency'])
-                ->assertFailed();
+            try {
+                $this->app->make(ModuleManager::class)->deactivate('afree_fixture_dependency');
+                $this->fail('A required active dependency must not be disabled.');
+            } catch (DependencyException $exception) {
+                $this->assertStringContainsString('cannot be disabled', $exception->getMessage());
+            }
         } finally {
             unlink($dependencyPath.DIRECTORY_SEPARATOR.'module.json');
             unlink($consumerPath.DIRECTORY_SEPARATOR.'module.json');
