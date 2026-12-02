@@ -9,8 +9,10 @@ use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
 use Afree\Base\Contracts\Observability\CorrelationContext;
+use Afree\Base\Contracts\Organizations\OrganizationContext;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
+use Afree\Base\Http\Middleware\ResolveOrganization;
 use Afree\Base\Http\Problems\ProblemDetailsRenderer;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
@@ -21,6 +23,7 @@ use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
 use Afree\Base\Observability\ContextCorrelation;
+use Afree\Base\Organizations\ContextOrganization;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Exceptions\Handler as FoundationExceptionHandler;
@@ -54,6 +57,13 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app['db']->connection(),
         ));
         $this->app->singleton(CorrelationContext::class, ContextCorrelation::class);
+        $this->app->singleton(OrganizationContext::class, ContextOrganization::class);
+        $this->app->bind(ResolveOrganization::class, fn ($app): ResolveOrganization => new ResolveOrganization(
+            $app->make(OrganizationContext::class),
+            $app->make('auth'),
+            $app['db']->connection(),
+            (bool) config('afree.organizations.single_organization_fallback', true),
+        ));
         $this->app->singleton(ProblemDetailsRenderer::class, fn ($app): ProblemDetailsRenderer => new ProblemDetailsRenderer(
             $app->make(CorrelationContext::class),
             (bool) config('app.debug'),
@@ -72,6 +82,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
+        $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
         $this->registerHttpConcerns();
 
         if ($this->app->runningInConsole()) {
