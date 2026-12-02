@@ -17,6 +17,7 @@ use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Events\Idempotency;
+use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Base\Contracts\Numbering\DocumentNumberer;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
@@ -35,6 +36,7 @@ use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
+use Afree\Base\Navigation\ModuleNavigation;
 use Afree\Base\Numbering\LockingDocumentNumberer;
 use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
@@ -110,6 +112,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app->singleton(Idempotency::class, fn ($app): Idempotency => new DatabaseIdempotency(
             $app['db']->connection(),
         ));
+        $this->app->bind(Navigation::class, ModuleNavigation::class);
         $this->app->singleton(OutboxSettings::class, fn (): OutboxSettings => OutboxSettings::fromConfig(
             (array) config('afree.outbox', []),
         ));
@@ -127,6 +130,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
         $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
         $this->registerHttpConcerns();

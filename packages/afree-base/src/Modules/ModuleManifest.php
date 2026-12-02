@@ -117,6 +117,14 @@ final readonly class ModuleManifest implements JsonSerializable
         return $this->data['events']['subscribes'] ?? [];
     }
 
+    /**
+     * @return list<array{id: string, label: string, path: string, permission?: string, parent?: string, icon?: string, order?: int}>
+     */
+    public function menus(): array
+    {
+        return array_values($this->data['menus'] ?? []);
+    }
+
     public function routePrefix(): string
     {
         return $this->data['routes']['prefix'] ?? substr($this->id, strlen('afree_'));

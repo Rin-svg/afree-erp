@@ -142,7 +142,21 @@
             "type": "object"
         },
         "menus": {
-            "type": "array"
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "label", "path"],
+                "properties": {
+                    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+$", "maxLength": 128},
+                    "label": {"type": "string", "minLength": 1, "maxLength": 80},
+                    "path": {"type": "string", "pattern": "^/[A-Za-z0-9/_-]*$"},
+                    "permission": {"type": "string"},
+                    "parent": {"type": "string"},
+                    "icon": {"type": "string", "pattern": "^[a-z0-9-]{1,40}$"},
+                    "order": {"type": "integer", "minimum": 0, "maximum": 10000}
+                }
+            }
         },
         "settings": {
             "type": "array"

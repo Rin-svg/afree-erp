@@ -28,6 +28,10 @@
             "label": "Consulter l'état du module de démonstration"
         }
     ],
+    "menus": [
+        {"id": "demo.section", "label": "Démonstration", "path": "/demo", "icon": "flask", "order": 900},
+        {"id": "demo.probes", "label": "Sondes", "path": "/demo/probes", "parent": "demo.section", "permission": "demo.probe.read", "order": 10}
+    ],
     "events": {
         "publishes": ["demo.probe_recorded.v1"],
         "subscribes": {
