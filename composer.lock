@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "171321469e91bfca45436974451e0a85",
+    "content-hash": "7138f5f71e222740010732c96769f487",
     "packages": [
         {
             "name": "afree/base",
@@ -12,13 +12,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/afree-base",
-                "reference": "22f4d49635b523272bfafcdd21171b81df63cd9c"
+                "reference": "d6a2431e4b42d60315b2c6850f79dcf525072738"
             },
             "require": {
                 "composer/semver": "^3.4",
                 "illuminate/console": "^12.0",
                 "illuminate/database": "^12.0",
                 "illuminate/support": "^12.0",
+                "laravel/sanctum": "^4.0",
                 "opis/json-schema": "^2.5",
                 "php": "^8.3"
             },
