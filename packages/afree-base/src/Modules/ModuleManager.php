@@ -58,48 +58,59 @@ final class ModuleManager
         }
 
         $module = $modules[$moduleId] ?? throw new ModuleStateException("Unknown module [{$moduleId}].");
+
+        $required = [];
+        $collectRequired = function (DiscoveredModule $current) use (&$collectRequired, &$required, $modules): void {
+            $required[$current->manifest->id] = true;
+
+            foreach ($current->manifest->requiredDependencies as $dependencyId => $_constraint) {
+                if (isset($modules[$dependencyId])) {
+                    $collectRequired($modules[$dependencyId]);
+                }
+            }
+        };
+        $collectRequired($module);
+
+        foreach ($ordered as $dependency) {
+            if (isset($required[$dependency->manifest->id])) {
+                $this->activateModule($dependency);
+            }
+        }
+    }
+
+    private function activateModule(DiscoveredModule $module): void
+    {
         $manifest = $module->manifest;
+        $moduleId = $manifest->id;
         $this->registry->recordDiscovered($manifest);
 
         if ($this->registry->state($moduleId) === ModuleState::Active) {
             return;
         }
 
-        foreach ($manifest->requiredDependencies as $dependencyId => $_constraint) {
-            if ($dependencyId === 'afree_base') {
-                continue;
-            }
-
-            if ($this->registry->state($dependencyId) !== ModuleState::Active) {
-                throw new DependencyException(
-                    "Module [{$moduleId}] cannot be activated because required module [{$dependencyId}] is not active.",
+        try {
+            if (! class_exists($manifest->provider)) {
+                throw new ModuleStateException(
+                    "Provider [{$manifest->provider}] for module [{$moduleId}] could not be autoloaded.",
                 );
             }
-        }
 
-        if (! class_exists($manifest->provider)) {
-            throw new ModuleStateException(
-                "Provider [{$manifest->provider}] for module [{$moduleId}] could not be autoloaded.",
-            );
-        }
+            $provider = $manifest->provider;
 
-        $provider = $manifest->provider;
+            if (! is_subclass_of($provider, ModuleServiceProvider::class)) {
+                throw new ModuleStateException(
+                    "Provider [{$manifest->provider}] must extend [".ModuleServiceProvider::class.'].',
+                );
+            }
 
-        if (! is_subclass_of($provider, ModuleServiceProvider::class)) {
-            throw new ModuleStateException(
-                "Provider [{$manifest->provider}] must extend [".ModuleServiceProvider::class.'].',
-            );
-        }
+            $declaredModuleId = $provider::declaredModuleId();
 
-        $declaredModuleId = $provider::declaredModuleId();
+            if ($declaredModuleId !== $moduleId) {
+                throw new ModuleStateException(
+                    "Provider [{$manifest->provider}] declares module id [{$declaredModuleId}], expected [{$moduleId}].",
+                );
+            }
 
-        if ($declaredModuleId !== $moduleId) {
-            throw new ModuleStateException(
-                "Provider [{$manifest->provider}] declares module id [{$declaredModuleId}], expected [{$moduleId}].",
-            );
-        }
-
-        try {
             $this->database->transaction(function () use ($manifest, $module): void {
                 $this->migrator->install($module);
                 $this->permissions->sync($manifest->id, $manifest->permissions());

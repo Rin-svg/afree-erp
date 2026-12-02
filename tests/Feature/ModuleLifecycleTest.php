@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Events\Modules\ModuleActivated;
 use Afree\Base\Modules\DiscoveredModule;
 use Afree\Base\Modules\ModuleMigrator;
@@ -121,5 +122,108 @@ final class ModuleLifecycleTest extends TestCase
             'exception' => \RuntimeException::class,
         ], json_decode($history->context, true, flags: JSON_THROW_ON_ERROR));
         Event::assertNotDispatched(ModuleActivated::class);
+    }
+
+    public function test_activation_activates_required_dependencies_in_dependency_order(): void
+    {
+        $this->registerFixtureProviders();
+        $modulesPath = base_path('modules');
+        $dependencyPath = $modulesPath.DIRECTORY_SEPARATOR.'afree_fixture_dependency';
+        $consumerPath = $modulesPath.DIRECTORY_SEPARATOR.'afree_fixture_consumer';
+        $this->createFixtureModule(
+            $dependencyPath,
+            'afree_fixture_dependency',
+            'Afree\\Fixture\\DependencyServiceProvider',
+            'fixture_dependency_',
+        );
+        $this->createFixtureModule(
+            $consumerPath,
+            'afree_fixture_consumer',
+            'Afree\\Fixture\\ConsumerServiceProvider',
+            'fixture_consumer_',
+            ['afree_fixture_dependency' => '^0.1.0'],
+        );
+
+        $activated = [];
+        Event::listen(ModuleActivated::class, static function (ModuleActivated $event) use (&$activated): void {
+            $activated[] = $event->moduleId;
+        });
+
+        try {
+            $this->artisan('afree:modules:activate', ['module' => 'afree_fixture_consumer'])
+                ->assertSuccessful();
+
+            $this->assertSame(
+                ['afree_fixture_dependency', 'afree_fixture_consumer'],
+                $activated,
+            );
+            $this->assertDatabaseHas('base_modules', [
+                'id' => 'afree_fixture_dependency',
+                'state' => 'active',
+            ]);
+            $this->assertDatabaseHas('base_modules', [
+                'id' => 'afree_fixture_consumer',
+                'state' => 'active',
+            ]);
+            $this->artisan('afree:modules:deactivate', ['module' => 'afree_fixture_dependency'])
+                ->assertFailed();
+        } finally {
+            unlink($dependencyPath.DIRECTORY_SEPARATOR.'module.json');
+            unlink($consumerPath.DIRECTORY_SEPARATOR.'module.json');
+            rmdir($dependencyPath);
+            rmdir($consumerPath);
+        }
+    }
+
+    private function registerFixtureProviders(): void
+    {
+        class_alias(FixtureDependencyProvider::class, 'Afree\\Fixture\\DependencyServiceProvider');
+        class_alias(FixtureConsumerProvider::class, 'Afree\\Fixture\\ConsumerServiceProvider');
+    }
+
+    /**
+     * @param  array<string, string>  $additionalDependencies
+     */
+    private function createFixtureModule(
+        string $path,
+        string $id,
+        string $provider,
+        string $tablePrefix,
+        array $additionalDependencies = [],
+    ): void {
+        mkdir($path);
+        file_put_contents($path.DIRECTORY_SEPARATOR.'module.json', json_encode([
+            'id' => $id,
+            'name' => $id,
+            'version' => '0.1.0',
+            'description' => 'Lifecycle dependency test fixture.',
+            'namespace' => 'Afree\\Fixture',
+            'provider' => $provider,
+            'table_prefix' => $tablePrefix,
+            'compatibility' => [
+                'afree_erp' => '>=0.1.0 <1.0.0',
+                'php' => '>=8.3',
+            ],
+            'dependencies' => [
+                'required' => ['afree_base' => '^0.1', ...$additionalDependencies],
+                'optional' => [],
+            ],
+        ], JSON_THROW_ON_ERROR));
+    }
+}
+
+final class FixtureDependencyProvider extends ModuleServiceProvider
+{
+    public static function declaredModuleId(): string
+    {
+        return 'afree_fixture_dependency';
+    }
+}
+
+final class FixtureConsumerProvider extends ModuleServiceProvider
+{
+    public static function declaredModuleId(): string
+    {
+        return 'afree_fixture_consumer';
     }
 }

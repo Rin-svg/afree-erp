@@ -32,7 +32,7 @@ check-docker:
 
 # Wipes only the isolated test database before checking core migrations.
 check-migrations:
-	docker compose --profile testing run --rm test sh -lc 'php artisan db:wipe --force && php artisan migrate --force && php artisan migrate:reset --force && php artisan migrate --force && php artisan afree:modules:activate afree_demo'
+	docker compose --profile testing run --rm test sh -lc 'php artisan db:wipe --force && php artisan migrate --force && php artisan afree:modules:activate afree_demo && php artisan afree:modules:deactivate afree_demo && php artisan migrate:rollback --path=modules/afree_demo/migrations --force && php artisan migrate --force && php artisan afree:modules:activate afree_demo'
 
 relay:
 	docker compose exec app php artisan afree:outbox:relay

@@ -55,7 +55,8 @@ jobs:
           php artisan db:wipe --force
           php artisan migrate --force
           php artisan afree:modules:activate afree_demo
-          php artisan migrate:reset --force
+          php artisan afree:modules:deactivate afree_demo
+          php artisan migrate:rollback --path=modules/afree_demo/migrations --force
           php artisan migrate --force
           php artisan afree:modules:activate afree_demo
       - name: Dependencies have no known vulnerabilities
