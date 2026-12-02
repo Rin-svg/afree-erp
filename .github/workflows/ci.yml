@@ -34,6 +34,13 @@ jobs:
       DB_PASSWORD: secret
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history so the secret scan covers every commit.
+          fetch-depth: 0
+      - name: No secrets in the repository history
+        run: >-
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.2
+          git /repo --no-banner --redact --verbose
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
