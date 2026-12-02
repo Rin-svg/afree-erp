@@ -283,7 +283,7 @@ make test
 
 La désactivation du module (`docker compose exec app php artisan afree:modules:deactivate afree_demo`) conserve volontairement son schéma et ses données.
 
-Pour exécuter les contrôles dans Docker, utilisez `make check-docker` : cette commande démarre un service de test et un PostgreSQL isolé (`afree_test`), sans accéder à la base applicative `afree`. `make check-migrations` utilise également cette base isolée et la réinitialise. Ne lancez pas `composer check` avec `docker compose exec app` : le service `app` est configuré pour la base locale de l'application.
+Pour exécuter les contrôles dans Docker, utilisez `make check-docker` : cette commande démarre un service de test et un PostgreSQL isolé (`afree_test`), sans accéder à la base applicative `afree`. Le service de test installe les outils de développement (PHPUnit, Pint, PHPStan, Deptrac) dans son propre volume `vendor-test`, puisque l'image de l'application ne contient que les dépendances de production ; le premier lancement les télécharge. `make check-migrations` utilise également cette base isolée et la réinitialise. Ne lancez pas `composer check` avec `docker compose exec app` : le service `app` est configuré pour la base locale de l'application.
 
 ### Validation Docker
 

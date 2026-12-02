@@ -128,13 +128,29 @@ services:
       QUEUE_CONNECTION: sync
       MAIL_MAILER: array
       BROADCAST_CONNECTION: null
+      # bootstrap/cache is shared with "app": the dev package manifest written
+      # by composer install here would make the app load dev-only providers.
+      APP_PACKAGES_CACHE: /tmp/afree-test-packages.php
+      APP_SERVICES_CACHE: /tmp/afree-test-services.php
     depends_on:
       db-test:
         condition: service_healthy
+    # The app image installs production dependencies only, while the checks
+    # need the dev tools (PHPUnit, Pint, PHPStan, Deptrac). They go to a
+    # separate volume so the app keeps its own vendor directory. Files the
+    # checks write in storage/ are handed back to PHP-FPM's www-data.
     volumes:
       - .:/var/www/html
-      - vendor-data:/var/www/html/vendor
-    command: ["composer", "check"]
+      - vendor-test:/var/www/html/vendor
+      - composer-cache:/root/.composer/cache
+    command:
+      - sh
+      - -c
+      - >-
+        composer install --no-interaction --prefer-dist --no-progress
+        && composer check; status=$$?;
+        chown -R www-data:www-data storage bootstrap/cache;
+        exit $$status
     networks:
       - afree
 
@@ -164,3 +180,5 @@ volumes:
   postgres-data:
   redis-data:
   vendor-data:
+  vendor-test:
+  composer-cache:
