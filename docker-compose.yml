@@ -1,5 +1,6 @@
 services:
   app:
+    image: afree-erp/app:local
     build:
       context: .
       dockerfile: docker/php/Dockerfile
@@ -10,9 +11,55 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    # Healthy once migrations are done and PHP-FPM accepts connections.
+    healthcheck:
+      test: ["CMD-SHELL", "php -r '$$s = @fsockopen(\"127.0.0.1\", 9000); exit($$s ? 0 : 1);'"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
     volumes:
       - .:/var/www/html
       - vendor-data:/var/www/html/vendor
+    networks:
+      - afree
+
+  # Runs the Laravel scheduler, which delivers the outbox every minute
+  # (afree:outbox:relay). Same image and code as "app"; does not migrate.
+  scheduler:
+    image: afree-erp/app:local
+    command: ["php", "artisan", "schedule:work"]
+    env_file:
+      - .env
+    user: www-data
+    environment:
+      AFREE_PREPARE: "false"
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - .:/var/www/html
+      - vendor-data:/var/www/html/vendor
+    restart: unless-stopped
+    networks:
+      - afree
+
+  # Processes queued jobs and queued listeners.
+  queue:
+    image: afree-erp/app:local
+    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10", "--max-time=3600"]
+    env_file:
+      - .env
+    user: www-data
+    environment:
+      AFREE_PREPARE: "false"
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - .:/var/www/html
+      - vendor-data:/var/www/html/vendor
+    restart: unless-stopped
     networks:
       - afree
 
