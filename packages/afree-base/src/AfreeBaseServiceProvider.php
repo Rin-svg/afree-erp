@@ -13,8 +13,10 @@ use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
 use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
+use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
+use Afree\Base\Events\Outbox\OutboxEventPublisher;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Http\Middleware\ResolveOrganization;
@@ -87,6 +89,11 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app->make(CorrelationContext::class),
             $app->runningInConsole() ? null : $app->make('request'),
             array_values(array_map('strval', (array) config('afree.audit.sensitive_keys', []))),
+        ));
+        $this->app->singleton(EventPublisher::class, fn ($app): EventPublisher => new OutboxEventPublisher(
+            $app['db']->connection(),
+            $app->make(OrganizationContext::class),
+            $app->make(CorrelationContext::class),
         ));
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
