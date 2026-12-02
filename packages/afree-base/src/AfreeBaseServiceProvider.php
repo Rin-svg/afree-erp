@@ -13,6 +13,7 @@ use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
 use Afree\Base\Console\OutboxRelayCommand;
 use Afree\Base\Console\OutboxReplayCommand;
+use Afree\Base\Console\TokensIssueCommand;
 use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
@@ -28,6 +29,7 @@ use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Http\Middleware\ResolveOrganization;
 use Afree\Base\Http\Problems\ProblemDetailsRenderer;
+use Afree\Base\Identity\PersonalAccessToken;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
 use Afree\Base\Modules\LaravelModuleMigrator;
@@ -51,6 +53,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 use Throwable;
 
 final class AfreeBaseServiceProvider extends ServiceProvider
@@ -83,6 +86,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app->make('auth'),
             $app['db']->connection(),
             (bool) config('afree.organizations.single_organization_fallback', true),
+            config('auth.guards.sanctum') !== null ? ['sanctum'] : [],
         ));
         $this->app->singleton(ProblemDetailsRenderer::class, fn ($app): ProblemDetailsRenderer => new ProblemDetailsRenderer(
             $app->make(CorrelationContext::class),
@@ -137,6 +141,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
         $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
         $this->registerHttpConcerns();
@@ -150,6 +155,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 ModulesValidateCommand::class,
                 OutboxRelayCommand::class,
                 OutboxReplayCommand::class,
+                TokensIssueCommand::class,
             ]);
 
             $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {

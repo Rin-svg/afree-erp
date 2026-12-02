@@ -8,6 +8,7 @@
         "afree/base": "0.1.0",
         "afree/demo": "0.1.0",
         "laravel/framework": "^12.0",
+        "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
         "opis/json-schema": "^2.5"
     },

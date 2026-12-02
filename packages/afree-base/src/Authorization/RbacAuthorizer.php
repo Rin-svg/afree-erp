@@ -12,11 +12,15 @@ use Afree\Base\Modules\ModuleState;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\ConnectionInterface;
+use Laravel\Sanctum\Contracts\HasAbilities;
 
 /**
  * Grants a permission when one of the user's roles, inside the user's own
  * organization, grants it (or is an administrator role) and the module that
  * declares the permission is active. Everything else is denied.
+ *
+ * A request authenticated with an API token is further limited to the
+ * token's abilities: a token narrows its user's rights, never widens them.
  *
  * Grants are loaded once per user and kept for the lifetime of the instance,
  * which is scoped to a request or a job.
@@ -42,6 +46,17 @@ final class RbacAuthorizer implements Authorizer
 
         if ($user instanceof User && ! $user->is_active) {
             return false;
+        }
+
+        // Session users carry no token (null) or a transient one that allows
+        // everything; only real API tokens restrict the permission.
+        if ($user instanceof User) {
+            /** @var HasAbilities|null $token */
+            $token = $user->currentAccessToken();
+
+            if ($token !== null && $token->cant($permission)) {
+                return false;
+            }
         }
 
         $moduleId = $this->catalog()[$permission] ?? null;

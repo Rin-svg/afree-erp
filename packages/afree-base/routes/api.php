@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1/base')
-    ->middleware(['auth', 'afree.organization'])
+    ->middleware(['auth:sanctum', 'afree.organization'])
     ->group(static function (): void {
         Route::get('/menu', static fn (Request $request, Navigation $navigation): array => [
             'data' => $navigation->for($request->user()),

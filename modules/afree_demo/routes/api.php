@@ -11,7 +11,7 @@ Route::get('/health', static fn (): array => [
     ],
 ]);
 
-Route::middleware(['auth', 'can:demo.probe.read'])->get('/probes', static fn (OrganizationContext $organizations): array => [
+Route::middleware(['auth:sanctum', 'can:demo.probe.read'])->get('/probes', static fn (OrganizationContext $organizations): array => [
     'data' => [
         'count' => DB::table('demo_probe')->where('organization_id', $organizations->require())->count(),
     ],
