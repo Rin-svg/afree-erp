@@ -11,6 +11,7 @@ use Afree\Base\Console\ModulesValidateCommand;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
+use Afree\Base\Http\Problems\ProblemDetailsRenderer;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
 use Afree\Base\Modules\LaravelModuleMigrator;
@@ -20,9 +21,14 @@ use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
 use Afree\Base\Observability\ContextCorrelation;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Foundation\Exceptions\Handler as FoundationExceptionHandler;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
 
 final class AfreeBaseServiceProvider extends ServiceProvider
 {
@@ -48,6 +54,10 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app['db']->connection(),
         ));
         $this->app->singleton(CorrelationContext::class, ContextCorrelation::class);
+        $this->app->singleton(ProblemDetailsRenderer::class, fn ($app): ProblemDetailsRenderer => new ProblemDetailsRenderer(
+            $app->make(CorrelationContext::class),
+            (bool) config('app.debug'),
+        ));
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
             $app->make(ModuleDiscovery::class),
@@ -91,5 +101,17 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     private function registerHttpConcerns(): void
     {
         $this->app->make(HttpKernel::class)->prependMiddleware(AssignCorrelationId::class);
+
+        $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
+            if (! $handler instanceof FoundationExceptionHandler) {
+                return;
+            }
+
+            $handler->renderable(
+                fn (Throwable $exception, Request $request): ?JsonResponse => $this->app
+                    ->make(ProblemDetailsRenderer::class)
+                    ->render($exception, $request),
+            );
+        });
     }
 }
