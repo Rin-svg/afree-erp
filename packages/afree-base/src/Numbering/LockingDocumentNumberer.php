@@ -10,6 +10,7 @@ use Afree\Base\Contracts\Numbering\SequenceDefinition;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
 use DateTimeInterface;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use RuntimeException;
 
@@ -30,6 +31,9 @@ final class LockingDocumentNumberer implements DocumentNumberer
         private readonly OrganizationContext $organizations,
     ) {}
 
+    /**
+     * @throws QueryException when the counter cannot be locked (lock timeout, deadlock)
+     */
     public function next(SequenceDefinition $sequence, ?DateTimeInterface $documentDate = null): string
     {
         if ($this->database->transactionLevel() === 0) {

@@ -6,6 +6,7 @@ namespace Afree\Base\Contracts\Numbering;
 
 use Afree\Base\Contracts\Organizations\MissingOrganizationContext;
 use DateTimeInterface;
+use Illuminate\Database\QueryException;
 
 /**
  * Hands out gapless document numbers per organization, sequence and period.
@@ -23,6 +24,7 @@ interface DocumentNumberer
      *
      * @throws NumberingRequiresTransaction
      * @throws MissingOrganizationContext
+     * @throws QueryException when the counter cannot be locked (lock timeout, deadlock)
      */
     public function next(SequenceDefinition $sequence, ?DateTimeInterface $documentDate = null): string;
 }
