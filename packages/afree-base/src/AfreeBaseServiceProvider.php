@@ -16,8 +16,10 @@ use Afree\Base\Console\OutboxReplayCommand;
 use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
+use Afree\Base\Contracts\Events\Idempotency;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
+use Afree\Base\Events\Inbox\DatabaseIdempotency;
 use Afree\Base\Events\Outbox\OutboxEventPublisher;
 use Afree\Base\Events\Outbox\OutboxSettings;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
@@ -98,6 +100,9 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app['db']->connection(),
             $app->make(OrganizationContext::class),
             $app->make(CorrelationContext::class),
+        ));
+        $this->app->singleton(Idempotency::class, fn ($app): Idempotency => new DatabaseIdempotency(
+            $app['db']->connection(),
         ));
         $this->app->singleton(OutboxSettings::class, fn (): OutboxSettings => OutboxSettings::fromConfig(
             (array) config('afree.outbox', []),
