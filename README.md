@@ -150,7 +150,7 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Erreurs API | `Http\ProvidesProblemDetails` | Les exceptions métier décrivent leur document `application/problem+json`. |
 | Corrélation | `Observability\CorrelationContext` | En-tête `X-Correlation-Id`, propagé aux journaux, jobs, audit et événements. |
 
-Le relais de l'outbox nécessite le planificateur Laravel (`php artisan schedule:work` ou une tâche cron `schedule:run`). Il n'est pas encore lancé par Docker Compose.
+Le relais de l'outbox nécessite le planificateur Laravel. Docker Compose le lance dans le service `scheduler` avec `php artisan schedule:work`; hors Docker, utilisez cette commande ou une tâche cron `schedule:run`.
 
 ## Structure du dépôt
 

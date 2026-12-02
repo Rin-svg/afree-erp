@@ -16,6 +16,23 @@ services:
     networks:
       - afree
 
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    env_file:
+      - .env
+    entrypoint: ["php"]
+    command: ["artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_started
+    volumes:
+      - .:/var/www/html
+      - vendor-data:/var/www/html/vendor
+    networks:
+      - afree
+
   web:
     image: nginx:1.27-alpine
     ports:
