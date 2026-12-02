@@ -273,6 +273,8 @@ make test
 
 La désactivation du module (`docker compose exec app php artisan afree:modules:deactivate afree_demo`) conserve volontairement son schéma et ses données.
 
+Pour exécuter les contrôles dans Docker, utilisez `make check-docker` : cette commande démarre un service de test et un PostgreSQL isolé (`afree_test`), sans accéder à la base applicative `afree`. `make check-migrations` utilise également cette base isolée et la réinitialise. Ne lancez pas `composer check` avec `docker compose exec app` : le service `app` est configuré pour la base locale de l'application.
+
 ### Validation Docker
 
 L'environnement Compose (application PHP-FPM, Nginx, PostgreSQL, Redis et Mailpit) a été vérifié avec Docker Desktop sous Windows. PostgreSQL et Redis deviennent sains, les migrations s'exécutent au démarrage et le module de démonstration peut être activé et désactivé sans supprimer ses données. Après activation, `/up` et `GET /api/v1/demo/health` répondent `200`; lorsque le module est désactivé, sa route répond `404`, puis redevient disponible après réactivation.
