@@ -36,6 +36,7 @@ use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
+use Afree\Base\Modules\TablePrefixGuard;
 use Afree\Base\Navigation\ModuleNavigation;
 use Afree\Base\Numbering\LockingDocumentNumberer;
 use Afree\Base\Observability\ContextCorrelation;
@@ -116,6 +117,11 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app->singleton(OutboxSettings::class, fn (): OutboxSettings => OutboxSettings::fromConfig(
             (array) config('afree.outbox', []),
         ));
+        $this->app->singleton(TablePrefixGuard::class, function (): TablePrefixGuard {
+            $repository = config('database.migrations', 'migrations');
+
+            return new TablePrefixGuard(is_array($repository) ? (string) ($repository['table'] ?? 'migrations') : (string) $repository);
+        });
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
             $app->make(ModuleDiscovery::class),

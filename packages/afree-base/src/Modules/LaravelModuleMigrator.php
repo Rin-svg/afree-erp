@@ -10,6 +10,7 @@ final class LaravelModuleMigrator implements ModuleMigrator
 {
     public function __construct(
         private readonly Migrator $migrator,
+        private readonly TablePrefixGuard $guard,
     ) {}
 
     public function install(DiscoveredModule $module): void
@@ -21,7 +22,11 @@ final class LaravelModuleMigrator implements ModuleMigrator
         }
 
         $migrationDirectory = ModulePath::resolve($module->path, $migrationPath, directory: true);
-
-        $this->migrator->run([$migrationDirectory], ['pretend' => false]);
+        $this->guard->guard(
+            $this->migrator->resolveConnection($this->migrator->getConnection()),
+            $module->manifest->id,
+            $module->manifest->tablePrefix,
+            fn (): array => $this->migrator->run([$migrationDirectory], ['pretend' => false]),
+        );
     }
 }
