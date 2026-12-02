@@ -39,7 +39,8 @@ final class ModulePermissionsTest extends TestCase
 
         $this->assertSame(
             ['demo.probe.read' => 'New label', 'other.thing.read' => 'Other'],
-            DB::table('base_permissions')->orderBy('code')->pluck('label', 'code')->all(),
+            DB::table('base_permissions')->where('module_id', '!=', 'afree_base')
+                ->orderBy('code')->pluck('label', 'code')->all(),
         );
         $this->assertSame('afree_demo', $catalog->moduleOf('demo.probe.read'));
         $this->assertNull($catalog->moduleOf('demo.probe.delete'));

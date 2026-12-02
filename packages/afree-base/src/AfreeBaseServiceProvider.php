@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Afree\Base;
 
 use Afree\Base\Authorization\PermissionCatalog;
+use Afree\Base\Authorization\RbacAuthorizer;
 use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
+use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
@@ -25,6 +27,8 @@ use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
 use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Exceptions\Handler as FoundationExceptionHandler;
@@ -69,6 +73,11 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app->make(CorrelationContext::class),
             (bool) config('app.debug'),
         ));
+        $this->app->scoped(RbacAuthorizer::class, fn ($app): RbacAuthorizer => new RbacAuthorizer(
+            $app['db']->connection(),
+            $app->make(ModuleRegistry::class),
+        ));
+        $this->app->scoped(Authorizer::class, fn ($app): Authorizer => $app->make(RbacAuthorizer::class));
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
             $app->make(ModuleDiscovery::class),
@@ -86,6 +95,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
         $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
         $this->registerHttpConcerns();
+        $this->registerPermissionGate();
 
         if ($this->app->runningInConsole()) {
             $this->commands([
@@ -109,6 +119,23 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 $this->app->register($module->manifest->provider);
             }
         });
+    }
+
+    /**
+     * Permission codes become Gate abilities. Other abilities (policies,
+     * Gate::define) are left untouched by returning null.
+     */
+    private function registerPermissionGate(): void
+    {
+        $this->app->make(Gate::class)->before(
+            function (?Authenticatable $user, string $ability): ?bool {
+                if (preg_match(Authorizer::PERMISSION_PATTERN, $ability) !== 1) {
+                    return null;
+                }
+
+                return $this->app->make(Authorizer::class)->allows($user, $ability);
+            },
+        );
     }
 
     private function registerHttpConcerns(): void

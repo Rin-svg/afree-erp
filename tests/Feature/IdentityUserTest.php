@@ -35,6 +35,7 @@ final class IdentityUserTest extends TestCase
         $this->assertNotSame('correct horse battery staple', $user->getAuthPassword());
         $this->assertTrue(Hash::check('correct horse battery staple', $user->getAuthPassword()));
         $this->assertArrayNotHasKey('password', $user->toArray());
+        $this->assertTrue($user->is_active, 'A new user must be active before being reloaded.');
         $this->assertTrue($user->fresh()?->is_active);
     }
 

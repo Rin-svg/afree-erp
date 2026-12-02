@@ -24,6 +24,16 @@ final class User extends Authenticatable implements HasOrganization
 
     protected $table = 'base_users';
 
+    /**
+     * Mirrors the column default so a freshly created user is active before
+     * being reloaded from the database.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     protected $fillable = [
         'organization_id',
         'name',
