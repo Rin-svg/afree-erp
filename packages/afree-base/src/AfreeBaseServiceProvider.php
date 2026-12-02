@@ -8,6 +8,8 @@ use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
+use Afree\Base\Contracts\Observability\CorrelationContext;
+use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
@@ -17,6 +19,8 @@ use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
+use Afree\Base\Observability\ContextCorrelation;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -43,6 +47,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app->singleton(ModuleRegistry::class, fn ($app): ModuleRegistry => new DatabaseModuleRegistry(
             $app['db']->connection(),
         ));
+        $this->app->singleton(CorrelationContext::class, ContextCorrelation::class);
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
             $app->make(ModuleDiscovery::class),
@@ -57,6 +62,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
+        $this->registerHttpConcerns();
 
         if ($this->app->runningInConsole()) {
             $this->commands([
@@ -80,5 +86,10 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 $this->app->register($module->manifest->provider);
             }
         });
+    }
+
+    private function registerHttpConcerns(): void
+    {
+        $this->app->make(HttpKernel::class)->prependMiddleware(AssignCorrelationId::class);
     }
 }
