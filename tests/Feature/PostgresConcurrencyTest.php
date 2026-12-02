@@ -11,6 +11,7 @@ use Afree\Base\Contracts\Numbering\SequenceDefinition;
 use Afree\Base\Contracts\Numbering\SequenceReset;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
+use Afree\Base\Events\ModuleSubscriptions;
 use Afree\Base\Events\Outbox\OutboxRelay;
 use Afree\Base\Events\Outbox\OutboxSettings;
 use Afree\Base\Numbering\LockingDocumentNumberer;
@@ -145,6 +146,8 @@ final class PostgresConcurrencyTest extends TestCase
             $this->app->make(OrganizationContext::class),
             $this->app->make(CorrelationContext::class),
             new OutboxSettings,
+            $this->app->make(ModuleSubscriptions::class),
+            $this->app,
         );
 
         // Another relay holds the first message.

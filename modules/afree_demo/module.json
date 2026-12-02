@@ -28,6 +28,12 @@
             "label": "Consulter l'état du module de démonstration"
         }
     ],
+    "events": {
+        "publishes": ["demo.probe_recorded.v1"],
+        "subscribes": {
+            "demo.probe_recorded.v1": ["Afree\\Demo\\Listeners\\RecordProbeActivity"]
+        }
+    },
     "routes": {
         "api": "routes/api.php",
         "prefix": "demo"

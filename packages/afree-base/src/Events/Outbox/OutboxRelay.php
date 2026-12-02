@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Afree\Base\Events\Outbox;
 
 use Afree\Base\Contracts\Events\EventEnvelope;
+use Afree\Base\Contracts\Events\EventListener;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
+use Afree\Base\Events\ModuleSubscriptions;
 use DateTimeImmutable;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use stdClass;
 use Throwable;
+use UnexpectedValueException;
 
 /**
  * Delivers outbox messages to their listeners.
@@ -22,7 +26,9 @@ use Throwable;
  *    FOR UPDATE SKIP LOCKED and pushes their available_at forward by a lease,
  *    so concurrent relays never take the same message.
  * 2. Deliver: each message runs in its own transaction, in the organization
- *    and correlation context of its publisher. Synchronous listener writes
+ *    and correlation context of its publisher, to the listeners declared in
+ *    module.json by the modules active for this run (plus in-process
+ *    Event::listen() listeners). Synchronous listener writes
  *    and the "published" mark commit together.
  * 3. Failure: the delivery transaction is rolled back, the attempt is
  *    recorded and the message becomes due again after an exponential
@@ -39,11 +45,14 @@ final class OutboxRelay
         private readonly OrganizationContext $organizations,
         private readonly CorrelationContext $correlation,
         private readonly OutboxSettings $settings,
+        private readonly ModuleSubscriptions $subscriptions,
+        private readonly Container $container,
     ) {}
 
     public function relay(?int $limit = null): RelayReport
     {
         $report = new RelayReport;
+        $this->subscriptions->refresh();
 
         foreach ($this->claim($limit ?? $this->settings->batchSize) as $message) {
             $this->deliver($message, $report);
@@ -102,6 +111,16 @@ final class OutboxRelay
 
             $this->database->transaction(function () use ($envelope, $attempt): void {
                 $this->events->dispatch($envelope->key(), [$envelope]);
+
+                foreach ($this->subscriptions->listenersFor($envelope->key()) as $class) {
+                    $listener = $this->container->make($class);
+
+                    if (! $listener instanceof EventListener) {
+                        throw new UnexpectedValueException("Listener [{$class}] must implement ".EventListener::class.'.');
+                    }
+
+                    $listener->handle($envelope);
+                }
 
                 $this->database->table('base_outbox')->where('id', $envelope->messageId)->update([
                     'status' => OutboxStatus::Published->value,

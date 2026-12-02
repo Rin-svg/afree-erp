@@ -88,6 +88,7 @@ final class ManifestValidator
         }
 
         $this->assertPermissionsBelongToModule($array['permissions'] ?? [], $manifest, $manifestPath);
+        $this->assertEventsBelongToModule($manifest, $manifestPath);
 
         $migrationPath = $manifest->migrationsPath();
 
@@ -96,6 +97,31 @@ final class ManifestValidator
         }
 
         return $manifest;
+    }
+
+    /**
+     * A module only publishes events named after itself, and its listeners
+     * live in its own namespace.
+     */
+    private function assertEventsBelongToModule(ModuleManifest $manifest, string $manifestPath): void
+    {
+        foreach ($manifest->publishedEvents() as $event) {
+            if (! str_starts_with($event, $manifest->shortName().'.')) {
+                throw new InvalidManifestException(
+                    "Published event [{$event}] in [{$manifestPath}] must start with [{$manifest->shortName()}.].",
+                );
+            }
+        }
+
+        foreach ($manifest->subscriptions() as $event => $listeners) {
+            foreach ($listeners as $listener) {
+                if (! str_starts_with($listener, $manifest->namespace.'\\')) {
+                    throw new InvalidManifestException(
+                        "Listener [{$listener}] for [{$event}] in [{$manifestPath}] must belong to namespace [{$manifest->namespace}].",
+                    );
+                }
+            }
+        }
     }
 
     /**

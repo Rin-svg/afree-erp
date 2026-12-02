@@ -97,6 +97,26 @@ final readonly class ModuleManifest implements JsonSerializable
         return $permissions;
     }
 
+    /**
+     * Event keys ("<name>.v<version>") this module publishes.
+     *
+     * @return list<string>
+     */
+    public function publishedEvents(): array
+    {
+        return array_values($this->data['events']['publishes'] ?? []);
+    }
+
+    /**
+     * Listener classes indexed by the event key they subscribe to.
+     *
+     * @return array<string, list<class-string>>
+     */
+    public function subscriptions(): array
+    {
+        return $this->data['events']['subscribes'] ?? [];
+    }
+
     public function routePrefix(): string
     {
         return $this->data['routes']['prefix'] ?? substr($this->id, strlen('afree_'));
