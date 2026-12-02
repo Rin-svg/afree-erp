@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Afree\Base;
 
+use Afree\Base\Audit\DatabaseAuditTrail;
 use Afree\Base\Authorization\PermissionCatalog;
 use Afree\Base\Authorization\RbacAuthorizer;
 use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
+use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
@@ -78,6 +80,14 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app->make(ModuleRegistry::class),
         ));
         $this->app->scoped(Authorizer::class, fn ($app): Authorizer => $app->make(RbacAuthorizer::class));
+        $this->app->bind(AuditTrail::class, fn ($app): AuditTrail => new DatabaseAuditTrail(
+            $app['db']->connection(),
+            $app->make('auth'),
+            $app->make(OrganizationContext::class),
+            $app->make(CorrelationContext::class),
+            $app->runningInConsole() ? null : $app->make('request'),
+            array_values(array_map('strval', (array) config('afree.audit.sensitive_keys', []))),
+        ));
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
             $app->make(ModuleDiscovery::class),

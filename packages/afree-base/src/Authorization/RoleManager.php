@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Afree\Base\Authorization;
 
+use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Organizations\CrossOrganizationWrite;
 use Afree\Base\Identity\User;
 use Illuminate\Database\ConnectionInterface;
@@ -20,6 +21,7 @@ final class RoleManager
     public function __construct(
         private readonly ConnectionInterface $database,
         private readonly RbacAuthorizer $authorizer,
+        private readonly AuditTrail $audit,
     ) {}
 
     /**
@@ -48,6 +50,12 @@ final class RoleManager
             'updated_at' => $now,
         ]);
 
+        $this->audit->record('base.role.created', 'base_role', $id, ['after' => [
+            'organization_id' => $organizationId,
+            'code' => $code,
+            'name' => $name,
+            'is_administrator' => $administrator,
+        ]]);
         $this->grant($id, ...$permissions);
 
         return $id;
@@ -70,6 +78,7 @@ final class RoleManager
             static fn (string $code): array => ['role_id' => $roleId, 'permission_code' => $code],
             array_values(array_unique($permissions)),
         ));
+        $this->audit->record('base.role.permissions_granted', 'base_role', $roleId, ['granted' => array_values(array_unique($permissions))]);
         $this->authorizer->flush();
     }
 
@@ -79,6 +88,7 @@ final class RoleManager
             ->where('role_id', $roleId)
             ->whereIn('permission_code', $permissions)
             ->delete();
+        $this->audit->record('base.role.permissions_revoked', 'base_role', $roleId, ['revoked' => array_values($permissions)]);
         $this->authorizer->flush();
     }
 
@@ -99,6 +109,7 @@ final class RoleManager
             'role_id' => $roleId,
             'created_at' => Carbon::now(),
         ]);
+        $this->audit->record('base.user.role_assigned', 'base_user', $user->id, ['role_id' => $roleId]);
         $this->authorizer->flush();
     }
 
@@ -108,6 +119,7 @@ final class RoleManager
             ->where('user_id', $user->id)
             ->where('role_id', $roleId)
             ->delete();
+        $this->audit->record('base.user.role_unassigned', 'base_user', $user->id, ['role_id' => $roleId]);
         $this->authorizer->flush();
     }
 }
