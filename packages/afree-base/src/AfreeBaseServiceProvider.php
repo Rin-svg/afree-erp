@@ -11,12 +11,15 @@ use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
+use Afree\Base\Console\OutboxRelayCommand;
+use Afree\Base\Console\OutboxReplayCommand;
 use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
 use Afree\Base\Events\Outbox\OutboxEventPublisher;
+use Afree\Base\Events\Outbox\OutboxSettings;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Http\Middleware\ResolveOrganization;
@@ -31,6 +34,7 @@ use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
 use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -95,6 +99,9 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app->make(OrganizationContext::class),
             $app->make(CorrelationContext::class),
         ));
+        $this->app->singleton(OutboxSettings::class, fn (): OutboxSettings => OutboxSettings::fromConfig(
+            (array) config('afree.outbox', []),
+        ));
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
             $app->make(ModuleDiscovery::class),
@@ -120,7 +127,13 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 ModulesDeactivateCommand::class,
                 ModulesDiscoverCommand::class,
                 ModulesValidateCommand::class,
+                OutboxRelayCommand::class,
+                OutboxReplayCommand::class,
             ]);
+
+            $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+                $schedule->command('afree:outbox:relay')->everyMinute()->withoutOverlapping();
+            });
         }
 
         if ($this->app->runningInConsole()) {
