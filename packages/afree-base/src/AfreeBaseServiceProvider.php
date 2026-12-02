@@ -17,6 +17,7 @@ use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Events\Idempotency;
+use Afree\Base\Contracts\Numbering\DocumentNumberer;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
 use Afree\Base\Events\Inbox\DatabaseIdempotency;
@@ -34,6 +35,7 @@ use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
+use Afree\Base\Numbering\LockingDocumentNumberer;
 use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
 use Illuminate\Console\Scheduling\Schedule;
@@ -100,6 +102,10 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app['db']->connection(),
             $app->make(OrganizationContext::class),
             $app->make(CorrelationContext::class),
+        ));
+        $this->app->singleton(DocumentNumberer::class, fn ($app): DocumentNumberer => new LockingDocumentNumberer(
+            $app['db']->connection(),
+            $app->make(OrganizationContext::class),
         ));
         $this->app->singleton(Idempotency::class, fn ($app): Idempotency => new DatabaseIdempotency(
             $app['db']->connection(),
