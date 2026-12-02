@@ -80,8 +80,6 @@ final class ModuleLifecycleTest extends TestCase
 
     public function test_failed_module_installation_rolls_back_schema_and_records_error_without_activation_event(): void
     {
-        $this->artisan('migrate:fresh')->assertSuccessful();
-
         $failure = new \RuntimeException('Migration failed.');
         $this->app->instance(ModuleMigrator::class, new class($failure) implements ModuleMigrator
         {

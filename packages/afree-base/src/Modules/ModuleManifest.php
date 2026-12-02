@@ -72,6 +72,31 @@ final readonly class ModuleManifest implements JsonSerializable
         return $this->data['routes'] ?? [];
     }
 
+    /**
+     * Module short name used as the first segment of its permission codes
+     * ("afree_sales" -> "sales").
+     */
+    public function shortName(): string
+    {
+        return substr($this->id, strlen('afree_'));
+    }
+
+    /**
+     * Declared permissions, indexed by code.
+     *
+     * @return array<string, string>
+     */
+    public function permissions(): array
+    {
+        $permissions = [];
+
+        foreach ($this->data['permissions'] ?? [] as $permission) {
+            $permissions[$permission['code']] = $permission['label'];
+        }
+
+        return $permissions;
+    }
+
     public function routePrefix(): string
     {
         return $this->data['routes']['prefix'] ?? substr($this->id, strlen('afree_'));

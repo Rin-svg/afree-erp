@@ -2,7 +2,7 @@
 
 ERP open source modulaire pour les petites entreprises de négoce et de services. Le projet est conçu comme un **monolithe modulaire** : un seul déploiement Laravel, un socle partagé (`afree_base`) et des modules métier dont les frontières sont contrôlées.
 
-> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, événements d'activation/désactivation après commit, vérification à la requête de l'état actif des routes, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Les fonctionnalités ERP métier restent à développer.
+> **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, événements d'activation/désactivation après commit, vérification à la requête de l'état actif des routes, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Le socle transversal (étape 7) est en grande partie livré : organisations et isolation automatique, identité, RBAC, audit, corrélation des requêtes, erreurs RFC 9457, objet `Money`, outbox transactionnelle avec consommateurs idempotents et numérotation documentaire sans trou (voir [Socle transversal](#socle-transversal-disponible) et les [ADR](docs/adr/README.md)). Les fonctionnalités ERP métier restent à développer.
 
 > **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
 
@@ -126,10 +126,31 @@ Si une migration échoue à l'activation, sa transaction (y compris les changeme
 
 ### Questions à trancher par ADR avant leur implémentation
 
-- Garantir la livraison sans perte des événements entre le commit et la mise en file (évaluer une outbox transactionnelle, les reprises et le rejeu).
-- Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.
+- ~~Garantir la livraison sans perte des événements entre le commit et la mise en file.~~ Proposé dans l'[ADR 0001](docs/adr/0001-outbox-transactionnelle.md) : outbox transactionnelle, livraison au moins une fois, reprises, file morte, rejeu et consommateurs idempotents.
+- ~~Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.~~ Proposé dans l'[ADR 0002](docs/adr/0002-numerotation-sans-trou.md) : verrou de ligne dans la transaction du document, vérifié sur PostgreSQL avec des processus concurrents.
 - Délimiter les contrats transactionnels inter-modules : une réservation synchrone peut participer à la transaction de vente uniquement si elle partage la même connexion et si ce comportement est explicitement documenté et testé.
 - Confirmer les versions supportées de Laravel, PHP et des outils ainsi que les règles de compatibilité des manifests.
+
+Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation) et [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) documentent les autres choix du socle. Toutes restent « Proposée » jusqu'à leur validation en revue.
+
+### Socle transversal disponible
+
+Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôlé par Deptrac) :
+
+| Besoin | Contrat | À retenir |
+|---|---|---|
+| Montants | `Money\Money` | Centimes entiers bornés à `numeric(14,2)`, chaînes décimales uniquement, arrondi explicite, répartition sans perte. |
+| Organisation courante | `Organizations\OrganizationContext` | Vient de l'utilisateur authentifié ; `runAs()` pour les commandes et jobs. |
+| Isolation des modèles | trait `Organizations\BelongsToOrganization` | Scope automatique, remplissage d'`organization_id`, échec fermé sans organisation. |
+| Permissions | `module.json` → `permissions` | Codes `<module>.<ressource>.<action>`, utilisables avec `can:`, `Gate::allows()` ou `@can`. Effectives seulement si le module est actif. |
+| Audit | `Audit\AuditTrail` | Écrit dans la transaction de l'appelant ; secrets masqués ; table en ajout seul (triggers). |
+| Événements | `Events\EventPublisher`, `Events\EventEnvelope` | Publier dans la transaction ; écouter `<nom>.v<version>` ; relais `afree:outbox:relay` planifié chaque minute. |
+| Idempotence | `Events\Idempotency` | `once(consommateur, messageId, callback)` dans chaque listener. |
+| Numérotation | `Numbering\DocumentNumberer` | À appeler dans la transaction qui enregistre le document, le plus tard possible. |
+| Erreurs API | `Http\ProvidesProblemDetails` | Les exceptions métier décrivent leur document `application/problem+json`. |
+| Corrélation | `Observability\CorrelationContext` | En-tête `X-Correlation-Id`, propagé aux journaux, jobs, audit et événements. |
+
+Le relais de l'outbox nécessite le planificateur Laravel (`php artisan schedule:work` ou une tâche cron `schedule:run`). Il n'est pas encore lancé par Docker Compose.
 
 ## Structure du dépôt
 
@@ -179,7 +200,13 @@ Structure type d'un module : `module.json`, `composer.json`, `README.md`, `CHANG
 - Conventional Commits ; code et symboles en anglais, documentation utilisateur en français.
 - Les fichiers `CODEOWNERS` et les équipes GitHub seront configurés dès que les collaborateurs et leurs équipes seront confirmés ; aucun groupe fictif n'est présumé dans ce dépôt.
 
-`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6) et Deptrac. Les migrations `up/down/up`, la validation OpenAPI, l'audit Composer et la détection de secrets restent à intégrer à la CI. Seuils de couverture visés : au moins 80 % sur Application et Domain, 70 % global.
+`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6), Deptrac et l'audit Composer. La CI vérifie aussi, sur PostgreSQL, que les migrations du socle passent `up/down/up`. La validation OpenAPI et la détection de secrets restent à intégrer.
+
+Les tests tournent sur SQLite en mémoire par défaut et sur PostgreSQL en CI. Les tests du groupe `concurrency` (verrous, `SKIP LOCKED`, numérotation par plusieurs processus) ne s'exécutent que sur PostgreSQL. Pour les lancer en local :
+
+```bash
+DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_DATABASE=afree_test DB_USERNAME=afree DB_PASSWORD=… php artisan test
+``` Seuils de couverture visés : au moins 80 % sur Application et Domain, 70 % global.
 
 ### Tests de bout en bout
 

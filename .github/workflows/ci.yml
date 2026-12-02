@@ -50,6 +50,16 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan afree:modules:validate
       - run: php artisan test
+      - name: Migrations are reversible (up, down, up)
+        run: |
+          php artisan db:wipe --force
+          php artisan migrate --force
+          php artisan afree:modules:activate afree_demo
+          php artisan migrate:reset --force
+          php artisan migrate --force
+          php artisan afree:modules:activate afree_demo
+      - name: Dependencies have no known vulnerabilities
+        run: composer audit --no-interaction
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
       - run: vendor/bin/deptrac analyse

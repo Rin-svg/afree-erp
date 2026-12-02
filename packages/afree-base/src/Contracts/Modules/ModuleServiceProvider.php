@@ -41,7 +41,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
                 : $module->manifest->routePrefix();
 
             Route::prefix($prefix)
-                ->middleware('afree.module:'.$moduleId)
+                ->middleware(['afree.module:'.$moduleId, 'afree.organization'])
                 ->group($routePath);
         }
     }

@@ -4,11 +4,29 @@ declare(strict_types=1);
 
 namespace Afree\Base;
 
+use Afree\Base\Audit\DatabaseAuditTrail;
+use Afree\Base\Authorization\PermissionCatalog;
+use Afree\Base\Authorization\RbacAuthorizer;
 use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
 use Afree\Base\Console\ModulesValidateCommand;
+use Afree\Base\Console\OutboxRelayCommand;
+use Afree\Base\Console\OutboxReplayCommand;
+use Afree\Base\Contracts\Audit\AuditTrail;
+use Afree\Base\Contracts\Authorization\Authorizer;
+use Afree\Base\Contracts\Events\EventPublisher;
+use Afree\Base\Contracts\Events\Idempotency;
+use Afree\Base\Contracts\Numbering\DocumentNumberer;
+use Afree\Base\Contracts\Observability\CorrelationContext;
+use Afree\Base\Contracts\Organizations\OrganizationContext;
+use Afree\Base\Events\Inbox\DatabaseIdempotency;
+use Afree\Base\Events\Outbox\OutboxEventPublisher;
+use Afree\Base\Events\Outbox\OutboxSettings;
+use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
+use Afree\Base\Http\Middleware\ResolveOrganization;
+use Afree\Base\Http\Problems\ProblemDetailsRenderer;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
 use Afree\Base\Modules\LaravelModuleMigrator;
@@ -17,8 +35,20 @@ use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
+use Afree\Base\Numbering\LockingDocumentNumberer;
+use Afree\Base\Observability\ContextCorrelation;
+use Afree\Base\Organizations\ContextOrganization;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Foundation\Exceptions\Handler as FoundationExceptionHandler;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
 
 final class AfreeBaseServiceProvider extends ServiceProvider
 {
@@ -43,6 +73,46 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app->singleton(ModuleRegistry::class, fn ($app): ModuleRegistry => new DatabaseModuleRegistry(
             $app['db']->connection(),
         ));
+        $this->app->singleton(CorrelationContext::class, ContextCorrelation::class);
+        $this->app->singleton(OrganizationContext::class, ContextOrganization::class);
+        $this->app->bind(ResolveOrganization::class, fn ($app): ResolveOrganization => new ResolveOrganization(
+            $app->make(OrganizationContext::class),
+            $app->make('auth'),
+            $app['db']->connection(),
+            (bool) config('afree.organizations.single_organization_fallback', true),
+        ));
+        $this->app->singleton(ProblemDetailsRenderer::class, fn ($app): ProblemDetailsRenderer => new ProblemDetailsRenderer(
+            $app->make(CorrelationContext::class),
+            (bool) config('app.debug'),
+        ));
+        $this->app->scoped(RbacAuthorizer::class, fn ($app): RbacAuthorizer => new RbacAuthorizer(
+            $app['db']->connection(),
+            $app->make(ModuleRegistry::class),
+        ));
+        $this->app->scoped(Authorizer::class, fn ($app): Authorizer => $app->make(RbacAuthorizer::class));
+        $this->app->bind(AuditTrail::class, fn ($app): AuditTrail => new DatabaseAuditTrail(
+            $app['db']->connection(),
+            $app->make('auth'),
+            $app->make(OrganizationContext::class),
+            $app->make(CorrelationContext::class),
+            $app->runningInConsole() ? null : $app->make('request'),
+            array_values(array_map('strval', (array) config('afree.audit.sensitive_keys', []))),
+        ));
+        $this->app->singleton(EventPublisher::class, fn ($app): EventPublisher => new OutboxEventPublisher(
+            $app['db']->connection(),
+            $app->make(OrganizationContext::class),
+            $app->make(CorrelationContext::class),
+        ));
+        $this->app->singleton(DocumentNumberer::class, fn ($app): DocumentNumberer => new LockingDocumentNumberer(
+            $app['db']->connection(),
+            $app->make(OrganizationContext::class),
+        ));
+        $this->app->singleton(Idempotency::class, fn ($app): Idempotency => new DatabaseIdempotency(
+            $app['db']->connection(),
+        ));
+        $this->app->singleton(OutboxSettings::class, fn (): OutboxSettings => OutboxSettings::fromConfig(
+            (array) config('afree.outbox', []),
+        ));
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
             $app->make(ModuleDiscovery::class),
@@ -50,6 +120,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app->make(ModuleRegistry::class),
             $app->make(ModuleMigrator::class),
             $app['db']->connection(),
+            $app->make(PermissionCatalog::class),
         ));
     }
 
@@ -57,6 +128,9 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
+        $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
+        $this->registerHttpConcerns();
+        $this->registerPermissionGate();
 
         if ($this->app->runningInConsole()) {
             $this->commands([
@@ -64,7 +138,13 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 ModulesDeactivateCommand::class,
                 ModulesDiscoverCommand::class,
                 ModulesValidateCommand::class,
+                OutboxRelayCommand::class,
+                OutboxReplayCommand::class,
             ]);
+
+            $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+                $schedule->command('afree:outbox:relay')->everyMinute()->withoutOverlapping();
+            });
         }
 
         if ($this->app->runningInConsole()) {
@@ -79,6 +159,40 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             foreach ($this->app->make(ModuleManager::class)->activeModules() as $module) {
                 $this->app->register($module->manifest->provider);
             }
+        });
+    }
+
+    /**
+     * Permission codes become Gate abilities. Other abilities (policies,
+     * Gate::define) are left untouched by returning null.
+     */
+    private function registerPermissionGate(): void
+    {
+        $this->app->make(Gate::class)->before(
+            function (?Authenticatable $user, string $ability): ?bool {
+                if (preg_match(Authorizer::PERMISSION_PATTERN, $ability) !== 1) {
+                    return null;
+                }
+
+                return $this->app->make(Authorizer::class)->allows($user, $ability);
+            },
+        );
+    }
+
+    private function registerHttpConcerns(): void
+    {
+        $this->app->make(HttpKernel::class)->prependMiddleware(AssignCorrelationId::class);
+
+        $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
+            if (! $handler instanceof FoundationExceptionHandler) {
+                return;
+            }
+
+            $handler->renderable(
+                fn (Throwable $exception, Request $request): ?JsonResponse => $this->app
+                    ->make(ProblemDetailsRenderer::class)
+                    ->render($exception, $request),
+            );
         });
     }
 }

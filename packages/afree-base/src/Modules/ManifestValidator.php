@@ -87,6 +87,8 @@ final class ManifestValidator
             }
         }
 
+        $this->assertPermissionsBelongToModule($array['permissions'] ?? [], $manifest, $manifestPath);
+
         $migrationPath = $manifest->migrationsPath();
 
         if ($migrationPath !== null) {
@@ -94,5 +96,33 @@ final class ManifestValidator
         }
 
         return $manifest;
+    }
+
+    /**
+     * Permission codes follow "<module>.<resource>.<action>" where <module> is
+     * the declaring module's short name, so two modules can never declare the
+     * same code and a module cannot grant itself another module's rights.
+     *
+     * @param  list<array{code: string, label: string}>  $permissions
+     */
+    private function assertPermissionsBelongToModule(array $permissions, ModuleManifest $manifest, string $manifestPath): void
+    {
+        $seen = [];
+
+        foreach ($permissions as $permission) {
+            $code = $permission['code'];
+
+            if (! str_starts_with($code, $manifest->shortName().'.')) {
+                throw new InvalidManifestException(
+                    "Permission [{$code}] in [{$manifestPath}] must start with [{$manifest->shortName()}.].",
+                );
+            }
+
+            if (isset($seen[$code])) {
+                throw new InvalidManifestException("Permission [{$code}] is declared twice in [{$manifestPath}].");
+            }
+
+            $seen[$code] = true;
+        }
     }
 }

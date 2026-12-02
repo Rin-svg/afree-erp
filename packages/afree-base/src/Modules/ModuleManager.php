@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Afree\Base\Modules;
 
+use Afree\Base\Authorization\PermissionCatalog;
 use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Events\Modules\ModuleActivated;
 use Afree\Base\Events\Modules\ModuleDisabled;
@@ -21,6 +22,7 @@ final class ModuleManager
         private readonly ModuleRegistry $registry,
         private readonly ModuleMigrator $migrator,
         private readonly ConnectionInterface $database,
+        private readonly PermissionCatalog $permissions,
     ) {}
 
     /**
@@ -100,6 +102,7 @@ final class ModuleManager
         try {
             $this->database->transaction(function () use ($manifest, $module): void {
                 $this->migrator->install($module);
+                $this->permissions->sync($manifest->id, $manifest->permissions());
                 $this->registry->markInstalled($manifest);
                 $this->registry->markActive($manifest);
             });
