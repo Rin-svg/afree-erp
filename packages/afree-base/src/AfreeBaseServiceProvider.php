@@ -43,6 +43,7 @@ use Afree\Base\Navigation\ModuleNavigation;
 use Afree\Base\Numbering\LockingDocumentNumberer;
 use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -51,6 +52,7 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Exceptions\Handler as FoundationExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -198,6 +200,19 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     private function registerHttpConcerns(): void
     {
         $this->app->make(HttpKernel::class)->prependMiddleware(AssignCorrelationId::class);
+
+        // Must come after the HTTP kernel is resolved: resolving it applies
+        // Laravel's default guest redirect to route('login'), which this
+        // project does not define. API clients are never redirected; the
+        // AuthenticationException becomes a 401 problem document. Web pages
+        // go to the login route once one exists.
+        Authenticate::redirectUsing(static function (Request $request): ?string {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            return Route::has('login') ? route('login') : '/';
+        });
 
         $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
             if (! $handler instanceof FoundationExceptionHandler) {

@@ -55,6 +55,16 @@ final class ApiTokensTest extends TestCase
             ->assertJsonCount(1, 'data');
     }
 
+    public function test_api_clients_without_a_json_accept_header_get_a_401_problem(): void
+    {
+        // A plain curl call: no Accept header, no token. Must not try to
+        // redirect to a login page.
+        $this->get('/api/v1/demo/probes')
+            ->assertUnauthorized()
+            ->assertHeader('Content-Type', 'application/problem+json')
+            ->assertJsonPath('type', 'https://afree-erp.dev/problems/unauthenticated');
+    }
+
     public function test_a_token_cannot_use_a_permission_outside_its_abilities(): void
     {
         $this->grant('demo.probe.read');
