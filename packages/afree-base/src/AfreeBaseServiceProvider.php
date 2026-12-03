@@ -50,6 +50,7 @@ use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
 use Afree\Base\Settings\DatabaseModuleSettings;
 use Afree\Base\Storage\LaravelModuleStorage;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -58,6 +59,7 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Exceptions\Handler as FoundationExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
@@ -149,6 +151,9 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        RateLimiter::for('api', static fn ($request): Limit => Limit::perMinute(
+            $request->user() ? 120 : 60,
+        )->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         $this->app['router']->pushMiddlewareToGroup('web', SecurityHeaders::class);
         $this->app['router']->pushMiddlewareToGroup('api', SecurityHeaders::class);
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
