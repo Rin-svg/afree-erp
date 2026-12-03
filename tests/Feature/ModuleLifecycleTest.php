@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Fixtures\FixtureConsumerProvider;
@@ -85,6 +86,8 @@ final class ModuleLifecycleTest extends TestCase
                     'status' => 'active',
                 ],
             ]);
+        $routeNames = array_keys(Route::getRoutes()->getRoutesByName());
+        $this->assertContains('demo.probes', $routeNames, implode(', ', $routeNames));
         $this->assertSame([], $this->app->make(MenuCatalog::class)->items());
 
         $organizationId = $this->createOrganization();
