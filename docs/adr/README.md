@@ -8,6 +8,7 @@ Chaque ADR consigne une décision structurante, son contexte, les options écart
 | [0002](0002-numerotation-sans-trou.md) | Numérotation documentaire sans trou | Acceptée |
 | [0003](0003-isolation-par-organisation.md) | Isolation des données par organisation | Acceptée |
 | [0004](0004-rbac-permissions-de-module.md) | RBAC fondé sur les permissions déclarées par les modules | Acceptée |
+| [0005](0005-transactions-inter-modules.md) | Transactions et cohérence entre modules | Acceptée |
 
 Les ADR marquées « Acceptée » sont actives pour l'implémentation. Toute évolution incompatible nécessite une nouvelle ADR qui remplace explicitement la précédente.
 
