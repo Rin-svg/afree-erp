@@ -91,14 +91,16 @@ final class ManifestValidator
         $this->assertEventsBelongToModule($manifest, $manifestPath);
         $this->assertMenusAreConsistent($manifest, $manifestPath);
 
-        if (isset($array['openapi'])) {
-            ModulePath::resolve($modulePath, $array['openapi'], directory: false, extensions: ['yaml', 'yml']);
-        }
-
         $migrationPath = $manifest->migrationsPath();
 
         if ($migrationPath !== null) {
             ModulePath::resolve($modulePath, $migrationPath, directory: true);
+        }
+
+        $openApiPath = $manifest->openApiPath();
+
+        if ($openApiPath !== null) {
+            ModulePath::resolve($modulePath, $openApiPath, directory: false, extensions: ['yaml', 'yml']);
         }
 
         return $manifest;
@@ -127,7 +129,7 @@ final class ManifestValidator
 
             if (isset($menu['permission']) && ! isset($manifest->permissions()[$menu['permission']])) {
                 throw new InvalidManifestException(
-                    "Menu [{$menu['id']}] in [{$manifestPath}] uses permission [{$menu['permission']}] that the module does not declare.",
+                    "Menu [{$menu['id']}] in [{$manifestPath}] references undeclared permission [{$menu['permission']}] that the module does not declare.",
                 );
             }
         }

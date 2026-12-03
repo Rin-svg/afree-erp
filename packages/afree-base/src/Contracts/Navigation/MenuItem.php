@@ -19,6 +19,8 @@ final readonly class MenuItem implements JsonSerializable
         public ?string $icon,
         public int $order,
         public array $children = [],
+        public ?string $route = null,
+        public ?string $permission = null,
     ) {}
 
     /**
@@ -26,7 +28,17 @@ final readonly class MenuItem implements JsonSerializable
      */
     public function withChildren(array $children): self
     {
-        return new self($this->id, $this->module, $this->label, $this->path, $this->icon, $this->order, $children);
+        return new self(
+            $this->id,
+            $this->module,
+            $this->label,
+            $this->path,
+            $this->icon,
+            $this->order,
+            $children,
+            $this->route,
+            $this->permission,
+        );
     }
 
     /**

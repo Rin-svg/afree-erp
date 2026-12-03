@@ -1,6 +1,6 @@
 # 0004 — RBAC fondé sur les permissions déclarées par les modules
 
-- Statut : Proposée
+- Statut : Acceptée
 - Date : 2026-12-02
 
 ## Contexte

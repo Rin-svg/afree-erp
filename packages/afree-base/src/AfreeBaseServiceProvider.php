@@ -10,6 +10,9 @@ use Afree\Base\Authorization\RbacAuthorizer;
 use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
+use Afree\Base\Console\ModulesInstallCommand;
+use Afree\Base\Console\ModulesMakeCommand;
+use Afree\Base\Console\ModulesUpdateCommand;
 use Afree\Base\Console\ModulesValidateCommand;
 use Afree\Base\Console\OutboxRelayCommand;
 use Afree\Base\Console\OutboxReplayCommand;
@@ -18,10 +21,14 @@ use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Events\Idempotency;
+use Afree\Base\Contracts\Navigation\MenuCatalog;
 use Afree\Base\Contracts\Navigation\Navigation;
+use Afree\Base\Contracts\Notifications\NotificationSender;
 use Afree\Base\Contracts\Numbering\DocumentNumberer;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
+use Afree\Base\Contracts\Settings\ModuleSettings;
+use Afree\Base\Contracts\Storage\ModuleStorage;
 use Afree\Base\Events\Inbox\DatabaseIdempotency;
 use Afree\Base\Events\Outbox\OutboxEventPublisher;
 use Afree\Base\Events\Outbox\OutboxSettings;
@@ -39,11 +46,16 @@ use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
 use Afree\Base\Modules\TablePrefixGuard;
+use Afree\Base\Navigation\ModuleMenuCatalog;
 use Afree\Base\Navigation\ModuleNavigation;
+use Afree\Base\Notifications\LaravelNotificationSender;
 use Afree\Base\Numbering\LockingDocumentNumberer;
 use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
+use Afree\Base\Settings\DatabaseModuleSettings;
+use Afree\Base\Storage\LaravelModuleStorage;
 use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -52,6 +64,7 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Exceptions\Handler as FoundationExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -120,6 +133,16 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app['db']->connection(),
         ));
         $this->app->bind(Navigation::class, ModuleNavigation::class);
+        $this->app->singleton(MenuCatalog::class, ModuleMenuCatalog::class);
+        $this->app->singleton(NotificationSender::class, LaravelNotificationSender::class);
+        $this->app->singleton(ModuleSettings::class, fn ($app): ModuleSettings => new DatabaseModuleSettings(
+            $app['db']->connection(),
+            $app->make(OrganizationContext::class),
+        ));
+        $this->app->singleton(ModuleStorage::class, fn ($app): ModuleStorage => new LaravelModuleStorage(
+            $app->make('filesystem'),
+            $app->make(OrganizationContext::class),
+        ));
         $this->app->singleton(OutboxSettings::class, fn (): OutboxSettings => OutboxSettings::fromConfig(
             (array) config('afree.outbox', []),
         ));
@@ -144,6 +167,9 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+        RateLimiter::for('api', static fn ($request): Limit => Limit::perMinute(
+            $request->user() ? 120 : 60,
+        )->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
         $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
         $this->registerHttpConcerns();
@@ -154,14 +180,18 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 ModulesActivateCommand::class,
                 ModulesDeactivateCommand::class,
                 ModulesDiscoverCommand::class,
+                ModulesInstallCommand::class,
+                ModulesMakeCommand::class,
+                ModulesUpdateCommand::class,
                 ModulesValidateCommand::class,
                 OutboxRelayCommand::class,
                 OutboxReplayCommand::class,
                 TokensIssueCommand::class,
             ]);
 
-            $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
                 $schedule->command('afree:outbox:relay')->everyMinute()->withoutOverlapping();
+                $this->registerActiveModuleProviders();
             });
         }
 
@@ -170,14 +200,19 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         }
 
         $this->app->booted(function (): void {
-            if (! Schema::hasTable('base_modules')) {
-                return;
-            }
-
-            foreach ($this->app->make(ModuleManager::class)->activeModules() as $module) {
-                $this->app->register($module->manifest->provider);
-            }
+            $this->registerActiveModuleProviders();
         });
+    }
+
+    private function registerActiveModuleProviders(): void
+    {
+        if (! Schema::hasTable('base_modules')) {
+            return;
+        }
+
+        foreach ($this->app->make(ModuleManager::class)->activeModules() as $module) {
+            $this->app->register($module->manifest->provider);
+        }
     }
 
     /**

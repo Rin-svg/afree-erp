@@ -17,6 +17,8 @@ interface ModuleRegistry
 
     public function markInstalled(ModuleManifest $manifest): void;
 
+    public function markUpdated(ModuleManifest $manifest): void;
+
     public function markActive(ModuleManifest $manifest): void;
 
     public function markDisabled(ModuleManifest $manifest): void;

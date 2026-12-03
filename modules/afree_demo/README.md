@@ -21,6 +21,8 @@ Après le démarrage de l'application et la migration du socle :
 
 ```bash
 php artisan afree:modules:validate
+php artisan afree:modules:discover
+php artisan afree:modules:install afree_demo
 php artisan afree:modules:activate afree_demo
 php artisan afree:tokens:issue admin@example.com "Essai" --ability=demo.probe.read --ability=demo.probe.create
 ```
@@ -34,3 +36,4 @@ curl -H "Authorization: Bearer <jeton>" http://localhost:8080/api/v1/demo/probes
 ```
 
 `GET /api/v1/demo/health` répond sans authentification tant que le module est actif. Désactiver le module (`afree:modules:deactivate afree_demo`) rend ses routes, ses menus, ses permissions et ses listeners inactifs, mais conserve son schéma et ses données ; à la réactivation, la numérotation reprend où elle en était.
+`afree:modules:update afree_demo` exécute les migrations en attente sans désactiver le module.

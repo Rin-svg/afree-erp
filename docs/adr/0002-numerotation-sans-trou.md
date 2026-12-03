@@ -1,6 +1,6 @@
 # 0002 — Numérotation documentaire sans trou
 
-- Statut : Proposée
+- Statut : Acceptée
 - Date : 2026-12-02
 
 ## Contexte

@@ -33,14 +33,38 @@
         }
     ],
     "menus": [
-        {"id": "demo.section", "label": "Démonstration", "path": "/demo", "icon": "flask", "order": 900},
-        {"id": "demo.probes", "label": "Sondes", "path": "/demo/probes", "parent": "demo.section", "permission": "demo.probe.read", "order": 10}
-    ],
-    "events": {
-        "publishes": ["demo.probe_recorded.v1"],
-        "subscribes": {
-            "demo.probe_recorded.v1": ["Afree\\Demo\\Listeners\\RecordProbeActivity"]
+        {
+            "id": "demo.section",
+            "label": "Démonstration",
+            "path": "/demo",
+            "icon": "flask",
+            "order": 900
+        },
+        {
+            "id": "demo.probes",
+            "label": "Sondes",
+            "path": "/demo/probes",
+            "route": "demo.probes",
+            "parent": "demo.section",
+            "permission": "demo.probe.read",
+            "order": 10
         }
+    ],
+    "services": {
+        "Afree\\Demo\\Contracts\\DemoStatus": "Afree\\Demo\\ActiveDemoStatus"
+    },
+    "events": {
+        "publishes": [
+            "demo.probe_recorded.v1"
+        ],
+        "subscribes": {
+            "demo.probe_recorded.v1": [
+                "Afree\\Demo\\Listeners\\RecordProbeActivity"
+            ]
+        },
+        "Afree\\Demo\\Events\\DemoProbePinged": [
+            "Afree\\Demo\\Listeners\\RecordDemoProbePing"
+        ]
     },
     "routes": {
         "api": "routes/api.php",

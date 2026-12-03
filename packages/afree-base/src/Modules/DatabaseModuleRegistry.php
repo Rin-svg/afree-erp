@@ -70,6 +70,26 @@ final class DatabaseModuleRegistry implements ModuleRegistry
         ]);
     }
 
+    public function markUpdated(ModuleManifest $manifest): void
+    {
+        $now = Carbon::now();
+        $this->database->table('base_modules')
+            ->where('id', $manifest->id)
+            ->update([
+                'version' => $manifest->version,
+                'manifest' => json_encode($manifest, JSON_THROW_ON_ERROR),
+                'updated_at' => $now,
+            ]);
+
+        $this->database->table('base_module_history')->insert([
+            'module_id' => $manifest->id,
+            'action' => 'updated',
+            'version' => $manifest->version,
+            'context' => json_encode([], JSON_THROW_ON_ERROR),
+            'created_at' => $now,
+        ]);
+    }
+
     public function markActive(ModuleManifest $manifest): void
     {
         $this->setState($manifest, ModuleState::Active, 'activated', [

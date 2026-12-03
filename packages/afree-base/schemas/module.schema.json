@@ -120,6 +120,15 @@
         "events": {
             "type": "object",
             "additionalProperties": false,
+            "patternProperties": {
+                "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+                    }
+                }
+            },
             "properties": {
                 "publishes": {
                     "type": "array",
@@ -139,20 +148,32 @@
             }
         },
         "services": {
-            "type": "object"
+            "type": "object",
+            "propertyNames": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+            },
+            "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+            }
         },
         "menus": {
             "type": "array",
             "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["id", "label", "path"],
+                "required": ["id", "label"],
+                "anyOf": [
+                    {"required": ["path"]},
+                    {"required": ["route"]}
+                ],
                 "properties": {
                     "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+$", "maxLength": 128},
-                    "label": {"type": "string", "minLength": 1, "maxLength": 80},
+                    "label": {"type": "string", "minLength": 1, "maxLength": 120},
                     "path": {"type": "string", "pattern": "^/[A-Za-z0-9/_-]*$"},
-                    "permission": {"type": "string"},
-                    "parent": {"type": "string"},
+                    "route": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$", "maxLength": 200},
+                    "permission": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$", "maxLength": 128},
+                    "parent": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+$", "maxLength": 128},
                     "icon": {"type": "string", "pattern": "^[a-z0-9-]{1,40}$"},
                     "order": {"type": "integer", "minimum": 0, "maximum": 10000}
                 }
@@ -162,7 +183,23 @@
             "type": "array"
         },
         "schedules": {
-            "type": "array"
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["command", "frequency"],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                    },
+                    "frequency": {
+                        "type": "string",
+                        "enum": ["everyMinute", "everyFiveMinutes", "everyTenMinutes", "hourly", "daily", "weekly"]
+                    }
+                }
+            }
         },
         "openapi": {
             "type": "string",

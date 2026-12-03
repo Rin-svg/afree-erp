@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  security-events: read
 
 jobs:
   quality:
@@ -33,21 +34,16 @@ jobs:
       DB_USERNAME: afree
       DB_PASSWORD: secret
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          # Full history so the secret scan covers every commit.
           fetch-depth: 0
-      - name: No secrets in the repository history
-        run: >-
-          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.2
-          git /repo --no-banner --redact --verbose
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           extensions: bcmath, dom, fileinfo, mbstring, pdo_pgsql, zip
           coverage: none
           tools: composer:v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.composer/cache
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -62,7 +58,8 @@ jobs:
           php artisan db:wipe --force
           php artisan migrate --force
           php artisan afree:modules:activate afree_demo
-          php artisan migrate:reset --force
+          php artisan afree:modules:deactivate afree_demo
+          php artisan migrate:rollback --path=modules/afree_demo/migrations --force
           php artisan migrate --force
           php artisan afree:modules:activate afree_demo
       - name: Dependencies have no known vulnerabilities
@@ -70,3 +67,18 @@ jobs:
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
       - run: vendor/bin/deptrac analyse
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Validate OpenAPI specifications
+        run: |
+          for spec in modules/*/docs/openapi.yaml modules/*/docs/openapi.yml; do
+            [ -f "$spec" ] || continue
+            npx --yes @redocly/cli@2.87.0 lint "$spec"
+          done
+      - name: Detect secrets
+        uses: gitleaks/gitleaks-action@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false

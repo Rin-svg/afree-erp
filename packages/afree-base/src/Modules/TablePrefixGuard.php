@@ -121,7 +121,7 @@ final class TablePrefixGuard
             }
 
             throw new ModuleStateException(
-                "Migration of module [{$this->moduleId}] touches table [{$table}] outside its prefix [{$this->prefix}]: {$sql}",
+                "Migration of module [{$this->moduleId}] touches table [{$table}] outside its prefix [{$this->prefix}] and without declared prefix: {$sql}",
             );
         }
     }

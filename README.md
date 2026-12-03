@@ -73,9 +73,11 @@ PHP 8.3 est la version minimale déclarée par Composer et PHP 8.4 est utilisée
 
 Des dépendances facultatives (par exemple `sales → inventory`) sont permises uniquement si le module consommateur fournit un repli explicite. `afree_reporting` consomme les événements des modules actifs, sans lire directement leurs tables.
 
+Les fournisseurs des modules actifs enregistrent les services déclarés dans `services`, les listeners déclarés dans `events` et, en contexte console, les tâches déclarées dans `schedules`. Le `MenuCatalog` expose les entrées déclarées dans `menus` seulement pour les modules actifs, vérifie que leur route nommée existe et masque celles dont la permission n'est pas accordée. Les listeners et tâches revérifient l'état du module à l'exécution ; une désactivation les rend inertes même si un worker long-vivant les avait déjà chargés.
+
 Le résolveur vérifie les contraintes SemVer des dépendances facultatives lorsqu'elles sont présentes, les place avant leur consommateur dans l'ordre de chargement, et ignore celles qui ne sont pas installées. L'ordre des modules indépendants est déterministe afin de rendre les validations et démarrages reproductibles.
 
-Les chemins `routes.api`, `routes.web` et `migrations` du manifeste sont vérifiés dès la validation du manifeste puis utilisés par le socle pour charger les ressources déclarées. Ils doivent rester relatifs au dossier du module ; les traversées de répertoires, chemins absents et liens symboliques sont refusés. Les routes API sont préfixées par `/api/v1/<routes.prefix>` et protégées par le contrôle d'état actif du module.
+Les chemins `routes.api`, `routes.web`, `migrations` et `openapi` du manifeste sont vérifiés dès la validation du manifeste puis utilisés par le socle pour charger les ressources déclarées. Ils doivent rester relatifs au dossier du module ; les traversées de répertoires, chemins absents et liens symboliques sont refusés. Les routes API sont préfixées par `/api/v1/<routes.prefix>` et protégées par le contrôle d'état actif du module.
 
 ## Priorité absolue : construire `afree_base`
 
@@ -87,7 +89,7 @@ Le socle est le point de départ et le contrat partagé par toutes les équipes.
 2. **Contrat de module :** schéma JSON de `module.json`, identifiants, préfixes de tables, capacités déclarées et compatibilité SemVer. Fournir un générateur et un module exemple avant d'exiger ces conventions des dix groupes.
 3. **Découverte et validation :** découvrir les modules du monorepo sans exécuter leur code ; rejeter les manifestes invalides, identifiants ou préfixes dupliqués, chemins hors du dossier autorisé et versions incompatibles.
 4. **Graphe de dépendances :** vérifier les dépendances requises et facultatives, détecter les cycles et calculer un ordre topologique déterministe pour le chargement et les migrations.
-5. **Cycle de vie :** registre d'états (`discovered`, `installed`, `active`, `disabled`, `error`), commandes explicites d'installation, d'activation, de mise à jour et de désactivation. Refuser de désactiver un module encore requis ; conserver ses données lors d'une désactivation.
+5. **Cycle de vie :** registre d'états (`discovered`, `installed`, `active`, `disabled`, `error`), commandes explicites d'installation, d'activation, de mise à jour et de désactivation. L'activation installe les dépendances requises dans l'ordre topologique ; refuser de désactiver un module encore requis et conserver ses données lors d'une désactivation.
 6. **Chargement contrôlé :** providers enregistrés seulement pour les modules actifs ; routes, migrations, permissions, menus, paramètres, événements et tâches viennent des déclarations validées. Les erreurs d'activation doivent être visibles et auditables, jamais transformées en succès silencieux.
 7. **Socle transversal :** identité, RBAC, contexte d'organisation, audit, corrélation des requêtes, erreurs `application/problem+json`, événements, files, notifications, paramètres, stockage et outils de test.
 8. **Gel du contrat et intégration :** valider le socle avec un module de démonstration complet, publier ses faux de contrats, documenter les décisions en ADR puis annoncer une version du contrat que les modules peuvent cibler.
@@ -110,6 +112,8 @@ Les routes enregistrées par un module utilisent un middleware qui revérifie so
 
 Si une migration échoue à l'activation, sa transaction (y compris les changements de schéma transactionnels) est annulée, le registre conserve l'état `error` et l'historique enregistre `installation_failed` avec la classe de l'exception. L'exception d'origine continue d'être remontée et aucun événement d'activation n'est publié.
 
+Après l'exécution des migrations d'un module, le socle vérifie que chaque nouvelle table porte le `table_prefix` déclaré. Une table hors préfixe fait échouer et annuler l'installation.
+
 ## Règles d'architecture non négociables
 
 - **Aucune dépendance du socle vers un module métier.**
@@ -126,12 +130,12 @@ Si une migration échoue à l'activation, sa transaction (y compris les changeme
 
 ### Questions à trancher par ADR avant leur implémentation
 
-- ~~Garantir la livraison sans perte des événements entre le commit et la mise en file.~~ Proposé dans l'[ADR 0001](docs/adr/0001-outbox-transactionnelle.md) : outbox transactionnelle, livraison au moins une fois, reprises, file morte, rejeu et consommateurs idempotents.
-- ~~Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.~~ Proposé dans l'[ADR 0002](docs/adr/0002-numerotation-sans-trou.md) : verrou de ligne dans la transaction du document, vérifié sur PostgreSQL avec des processus concurrents.
+- ~~Garantir la livraison sans perte des événements entre le commit et la mise en file.~~ Accepté dans l'[ADR 0001](docs/adr/0001-outbox-transactionnelle.md) : outbox transactionnelle, livraison au moins une fois, reprises, file morte, rejeu et consommateurs idempotents.
+- ~~Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.~~ Accepté dans l'[ADR 0002](docs/adr/0002-numerotation-sans-trou.md) : verrou de ligne dans la transaction du document, vérifié sur PostgreSQL avec des processus concurrents.
 - Délimiter les contrats transactionnels inter-modules : une réservation synchrone peut participer à la transaction de vente uniquement si elle partage la même connexion et si ce comportement est explicitement documenté et testé.
 - Confirmer les versions supportées de Laravel, PHP et des outils ainsi que les règles de compatibilité des manifests.
 
-Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation) et [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) documentent les autres choix du socle. Toutes restent « Proposée » jusqu'à leur validation en revue.
+Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation) et [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) ont été acceptées après validation des tests du socle. Les quatre décisions transversales principales sont désormais actives : outbox, numérotation, isolation et RBAC.
 
 ### Socle transversal disponible
 
@@ -152,6 +156,10 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Jetons d'API | Sanctum, `afree:tokens:issue` | Les capacités d'un jeton restreignent les permissions de son utilisateur, sans jamais les étendre. |
 | Migrations | `module.json` → `table_prefix` | Toute requête hors préfixe (création, modification, écriture, clé étrangère vers un autre module) est refusée et annulée. |
 | Contrat d'API | `module.json` → `openapi` | Les routes du module et son `openapi.yaml` doivent correspondre exactement (vérifié par les tests). |
+| Navigation | `Navigation\MenuCatalog` | Entrées de menu des seuls modules actifs, permission contrôlée et route nommée vérifiée. |
+| Notifications | `Notifications\NotificationSender` | Envoi par le dispatcher Laravel ; la notification choisit ses canaux. |
+| Paramètres | `Settings\ModuleSettings` | Valeurs JSON persistantes, séparées par organisation, module et clé. |
+| Fichiers | `Storage\ModuleStorage` | Disque privé local, chemins isolés par organisation et module, traversal refusé. |
 | Numérotation | `Numbering\DocumentNumberer` | À appeler dans la transaction qui enregistre le document, le plus tard possible. |
 | Erreurs API | `Http\ProvidesProblemDetails` | Les exceptions métier décrivent leur document `application/problem+json`. |
 | Corrélation | `Observability\CorrelationContext` | En-tête `X-Correlation-Id`, propagé aux journaux, jobs, audit et événements. |
@@ -200,6 +208,8 @@ Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf
 
 Structure type d'un module : `module.json`, `composer.json`, `README.md`, `CHANGELOG.md`, `src/Contracts/`, `src/Http/`, `src/Application/`, `src/Domain/`, `src/Infrastructure/`, `migrations/`, `routes/`, `docs/openapi.yaml` et `tests/{Unit,Feature,Integration,Contract}/`.
 
+Pour créer un module conforme au contrat, lancez `php artisan afree:modules:make afree_inventory`. Le générateur prépare le manifeste, le provider, la route API de santé et le paquet Composer local. Ajoutez ensuite `modules/afree_inventory` comme dépôt Composer de type `path`, exigez `afree/inventory:0.1.0`, puis exécutez `composer update afree/inventory`. Après validation, `afree:modules:install` installe le module et ses dépendances sans l'activer, `afree:modules:activate` l'active, et `afree:modules:update` exécute les migrations en attente sans changer son état.
+
 ## Collaboration et qualité
 
 - Monorepo public avec `main` protégée par un ruleset GitHub : seul le propriétaire (`Rin-svg`) peut pousser directement et contourner l'obligation de PR.
@@ -208,7 +218,7 @@ Structure type d'un module : `module.json`, `composer.json`, `README.md`, `CHANG
 - Conventional Commits ; code et symboles en anglais, documentation utilisateur en français.
 - Les fichiers `CODEOWNERS` et les équipes GitHub seront configurés dès que les collaborateurs et leurs équipes seront confirmés ; aucun groupe fictif n'est présumé dans ce dépôt.
 
-`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6), Deptrac et l'audit Composer. La CI vérifie aussi, sur PostgreSQL, que les migrations du socle passent `up/down/up`, que l'API de chaque module correspond à son contrat OpenAPI, et que l'historique Git ne contient aucun secret (gitleaks).
+`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6), Deptrac et l'audit Composer. La CI vérifie les migrations réversibles sur PostgreSQL, valide les spécifications OpenAPI avec Redocly, vérifie la correspondance des routes avec le contrat et détecte les secrets avec Gitleaks.
 
 Les tests tournent sur SQLite en mémoire par défaut et sur PostgreSQL en CI. Les tests du groupe `concurrency` (verrous, `SKIP LOCKED`, numérotation par plusieurs processus) ne s'exécutent que sur PostgreSQL. Pour les lancer en local :
 

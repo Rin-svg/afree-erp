@@ -36,7 +36,7 @@ final class ModuleNavigation implements Navigation
                     id: $menu['id'],
                     module: $module->manifest->id,
                     label: $menu['label'],
-                    path: $menu['path'],
+                    path: $menu['path'] ?? '/',
                     icon: $menu['icon'] ?? null,
                     order: $menu['order'] ?? 100,
                 );

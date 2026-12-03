@@ -64,12 +64,45 @@ final readonly class ModuleManifest implements JsonSerializable
         return $this->data['migrations'] ?? null;
     }
 
+    public function openApiPath(): ?string
+    {
+        return $this->data['openapi'] ?? null;
+    }
+
     /**
      * @return array<string, string>
      */
     public function routeFiles(): array
     {
         return $this->data['routes'] ?? [];
+    }
+
+    /**
+     * @return array<class-string, class-string>
+     */
+    public function serviceBindings(): array
+    {
+        return $this->data['services'] ?? [];
+    }
+
+    /**
+     * @return array<class-string, list<class-string>>
+     */
+    public function eventListeners(): array
+    {
+        return array_filter(
+            $this->data['events'] ?? [],
+            static fn (string $event): bool => str_contains($event, '\\'),
+            ARRAY_FILTER_USE_KEY,
+        );
+    }
+
+    /**
+     * @return list<array{command: string, frequency: string}>
+     */
+    public function schedules(): array
+    {
+        return $this->data['schedules'] ?? [];
     }
 
     /**
@@ -118,7 +151,7 @@ final readonly class ModuleManifest implements JsonSerializable
     }
 
     /**
-     * @return list<array{id: string, label: string, path: string, permission?: string, parent?: string, icon?: string, order?: int}>
+     * @return list<array{id: string, label: string, path?: string, route?: string, permission?: string, parent?: string, icon?: string, order?: int}>
      */
     public function menus(): array
     {
