@@ -192,6 +192,8 @@ Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf
 
 Structure type d'un module : `module.json`, `composer.json`, `README.md`, `CHANGELOG.md`, `src/Contracts/`, `src/Http/`, `src/Application/`, `src/Domain/`, `src/Infrastructure/`, `migrations/`, `routes/`, `docs/openapi.yaml` et `tests/{Unit,Feature,Integration,Contract}/`.
 
+Pour créer un module conforme au contrat, lancez `php artisan afree:modules:make afree_inventory`. Le générateur prépare le manifeste, le provider, la route API de santé et le paquet Composer local. Ajoutez ensuite `modules/afree_inventory` comme dépôt Composer de type `path`, exigez `afree/inventory:0.1.0`, puis exécutez `composer update afree/inventory` avant de valider et d'activer le module.
+
 ## Collaboration et qualité
 
 - Monorepo public avec `main` protégée par un ruleset GitHub : seul le propriétaire (`Rin-svg`) peut pousser directement et contourner l'obligation de PR.

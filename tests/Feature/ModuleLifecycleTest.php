@@ -34,6 +34,7 @@ final class ModuleLifecycleTest extends TestCase
     {
         $moduleId = 'afree_generated_fixture';
         $modulePath = base_path('modules/'.$moduleId);
+        $this->assertDirectoryDoesNotExist($modulePath);
 
         try {
             $this->artisan('afree:modules:make', ['module' => $moduleId])
@@ -49,7 +50,9 @@ final class ModuleLifecycleTest extends TestCase
                 ->expectsOutputToContain($moduleId)
                 ->assertSuccessful();
         } finally {
-            File::deleteDirectory($modulePath);
+            if (is_dir($modulePath)) {
+                File::deleteDirectory($modulePath);
+            }
         }
     }
 
