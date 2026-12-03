@@ -10,6 +10,7 @@ use Afree\Base\Authorization\RbacAuthorizer;
 use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
+use Afree\Base\Console\ModulesMakeCommand;
 use Afree\Base\Console\ModulesValidateCommand;
 use Afree\Base\Console\OutboxRelayCommand;
 use Afree\Base\Console\OutboxReplayCommand;
@@ -137,6 +138,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 ModulesActivateCommand::class,
                 ModulesDeactivateCommand::class,
                 ModulesDiscoverCommand::class,
+                ModulesMakeCommand::class,
                 ModulesValidateCommand::class,
                 OutboxRelayCommand::class,
                 OutboxReplayCommand::class,

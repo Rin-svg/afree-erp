@@ -14,6 +14,7 @@ use Afree\Demo\DemoServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -27,6 +28,29 @@ final class ModuleLifecycleTest extends TestCase
         $this->artisan('afree:modules:validate')
             ->expectsOutputToContain('afree_demo')
             ->assertSuccessful();
+    }
+
+    public function test_module_generator_creates_a_valid_discoverable_module(): void
+    {
+        $moduleId = 'afree_generated_fixture';
+        $modulePath = base_path('modules/'.$moduleId);
+
+        try {
+            $this->artisan('afree:modules:make', ['module' => $moduleId])
+                ->expectsOutputToContain("Module [{$moduleId}] was created")
+                ->assertSuccessful();
+
+            $this->assertFileExists($modulePath.'/module.json');
+            $this->assertFileExists($modulePath.'/composer.json');
+            $this->assertFileExists($modulePath.'/src/GeneratedFixtureServiceProvider.php');
+            $this->assertFileExists($modulePath.'/routes/api.php');
+
+            $this->artisan('afree:modules:validate')
+                ->expectsOutputToContain($moduleId)
+                ->assertSuccessful();
+        } finally {
+            File::deleteDirectory($modulePath);
+        }
     }
 
     public function test_module_can_be_activated_and_disabled_without_dropping_its_data(): void
@@ -146,18 +170,18 @@ final class ModuleLifecycleTest extends TestCase
             ['afree_fixture_dependency' => '^0.1.0'],
         );
 
-        $activated = [];
-        Event::listen(ModuleActivated::class, static function (ModuleActivated $event) use (&$activated): void {
-            $activated[] = $event->moduleId;
-        });
-
         try {
             $this->artisan('afree:modules:activate', ['module' => 'afree_fixture_consumer'])
                 ->assertSuccessful();
 
             $this->assertSame(
                 ['afree_fixture_dependency', 'afree_fixture_consumer'],
-                $activated,
+                DB::table('base_module_history')
+                    ->whereIn('module_id', ['afree_fixture_dependency', 'afree_fixture_consumer'])
+                    ->where('action', 'activated')
+                    ->orderBy('id')
+                    ->pluck('module_id')
+                    ->all(),
             );
             $this->assertDatabaseHas('base_modules', [
                 'id' => 'afree_fixture_dependency',
@@ -212,7 +236,7 @@ final class ModuleLifecycleTest extends TestCase
             ],
             'dependencies' => [
                 'required' => ['afree_base' => '^0.1', ...$additionalDependencies],
-                'optional' => [],
+                'optional' => new \stdClass,
             ],
         ], JSON_THROW_ON_ERROR));
     }
