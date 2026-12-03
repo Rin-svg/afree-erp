@@ -95,7 +95,7 @@ final class ModuleLifecycleTest extends TestCase
             'password' => 'a-long-passphrase',
         ]);
         $roles = $this->app->make(RoleManager::class);
-        $role = $roles->createRole($organizationId, 'menu-reader', 'Menu reader', ['demo.probe.read']);
+        $role = $roles->createRole($organizationId, 'menu_reader', 'Menu reader', ['demo.probe.read']);
         $roles->assign($user, $role);
         $this->actingAs($user);
         $this->assertSame(
@@ -273,11 +273,9 @@ final class ModuleLifecycleTest extends TestCase
         $manifestPath = $modulePath.DIRECTORY_SEPARATOR.'module.json';
         $manifest = json_decode(
             (string) file_get_contents($manifestPath),
-            true,
-            512,
-            JSON_THROW_ON_ERROR,
+            flags: JSON_THROW_ON_ERROR,
         );
-        $manifest['migrations'] = 'migrations';
+        $manifest->migrations = 'migrations';
         file_put_contents($manifestPath, json_encode($manifest, JSON_THROW_ON_ERROR));
         file_put_contents(
             $modulePath.DIRECTORY_SEPARATOR.'migrations'.DIRECTORY_SEPARATOR.'2026_12_03_000001_create_unprefixed_probe.php',

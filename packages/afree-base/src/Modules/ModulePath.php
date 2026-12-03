@@ -8,11 +8,20 @@ use Afree\Base\Modules\Exceptions\InvalidManifestException;
 
 final class ModulePath
 {
-    public static function resolve(string $modulePath, string $relativePath, bool $directory): string
-    {
+    /**
+     * @param  list<string>  $extensions
+     */
+    public static function resolve(
+        string $modulePath,
+        string $relativePath,
+        bool $directory,
+        array $extensions = ['php'],
+    ): string {
         $pattern = $directory
             ? '/\A[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\z/'
-            : '/\A[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.php\z/';
+            : '/\A[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.(?:'.
+                implode('|', array_map(static fn (string $extension): string => preg_quote($extension, '/'), $extensions)).
+                ')\z/';
 
         if (! preg_match($pattern, $relativePath)) {
             throw new InvalidManifestException("Module path [{$relativePath}] must be a safe relative path.");

@@ -48,5 +48,6 @@
         "api": "routes/api.php",
         "prefix": "demo"
     },
+    "openapi": "docs/openapi.yaml",
     "migrations": "migrations"
 }

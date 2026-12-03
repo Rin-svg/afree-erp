@@ -64,6 +64,11 @@ final readonly class ModuleManifest implements JsonSerializable
         return $this->data['migrations'] ?? null;
     }
 
+    public function openApiPath(): ?string
+    {
+        return $this->data['openapi'] ?? null;
+    }
+
     /**
      * @return array<string, string>
      */

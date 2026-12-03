@@ -193,7 +193,8 @@
             }
         },
         "openapi": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^docs/openapi\\.ya?ml$"
         }
     }
 }

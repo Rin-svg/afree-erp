@@ -96,6 +96,12 @@ final class ManifestValidator
             ModulePath::resolve($modulePath, $migrationPath, directory: true);
         }
 
+        $openApiPath = $manifest->openApiPath();
+
+        if ($openApiPath !== null) {
+            ModulePath::resolve($modulePath, $openApiPath, directory: false, extensions: ['yaml', 'yml']);
+        }
+
         return $manifest;
     }
 

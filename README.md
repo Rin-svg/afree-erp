@@ -77,7 +77,7 @@ Les fournisseurs des modules actifs enregistrent les services déclarés dans `s
 
 Le résolveur vérifie les contraintes SemVer des dépendances facultatives lorsqu'elles sont présentes, les place avant leur consommateur dans l'ordre de chargement, et ignore celles qui ne sont pas installées. L'ordre des modules indépendants est déterministe afin de rendre les validations et démarrages reproductibles.
 
-Les chemins `routes.api`, `routes.web` et `migrations` du manifeste sont vérifiés dès la validation du manifeste puis utilisés par le socle pour charger les ressources déclarées. Ils doivent rester relatifs au dossier du module ; les traversées de répertoires, chemins absents et liens symboliques sont refusés. Les routes API sont préfixées par `/api/v1/<routes.prefix>` et protégées par le contrôle d'état actif du module.
+Les chemins `routes.api`, `routes.web`, `migrations` et `openapi` du manifeste sont vérifiés dès la validation du manifeste puis utilisés par le socle pour charger les ressources déclarées. Ils doivent rester relatifs au dossier du module ; les traversées de répertoires, chemins absents et liens symboliques sont refusés. Les routes API sont préfixées par `/api/v1/<routes.prefix>` et protégées par le contrôle d'état actif du module.
 
 ## Priorité absolue : construire `afree_base`
 
@@ -210,7 +210,7 @@ Pour créer un module conforme au contrat, lancez `php artisan afree:modules:mak
 - Conventional Commits ; code et symboles en anglais, documentation utilisateur en français.
 - Les fichiers `CODEOWNERS` et les équipes GitHub seront configurés dès que les collaborateurs et leurs équipes seront confirmés ; aucun groupe fictif n'est présumé dans ce dépôt.
 
-`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6), Deptrac et l'audit Composer. La CI vérifie aussi, sur PostgreSQL, que les migrations du socle passent `up/down/up`. La validation OpenAPI et la détection de secrets restent à intégrer.
+`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6), Deptrac et l'audit Composer. GitHub Actions valide aussi chaque spécification OpenAPI déclarée avec Redocly et détecte les secrets avec Gitleaks. La CI vérifie enfin, sur PostgreSQL, que les migrations du socle passent `up/down/up`.
 
 Les tests tournent sur SQLite en mémoire par défaut et sur PostgreSQL en CI. Les tests du groupe `concurrency` (verrous, `SKIP LOCKED`, numérotation par plusieurs processus) ne s'exécutent que sur PostgreSQL. Pour les lancer en local :
 

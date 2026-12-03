@@ -1,0 +1,78 @@
+openapi: 3.1.0
+info:
+  title: Afree Demo API
+  version: 0.1.0
+  description: Health and probe endpoints for validating the module contract.
+servers:
+  - url: /api/v1/demo
+tags:
+  - name: Demo
+    description: Endpoints exposed by the demo module.
+paths:
+  /health:
+    get:
+      operationId: getDemoHealth
+      summary: Check whether the demo module is active
+      tags:
+        - Demo
+      security: []
+      responses:
+        '200':
+          description: The module is active.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                      - module
+                      - status
+                    properties:
+                      module:
+                        type: string
+                        const: afree_demo
+                      status:
+                        type: string
+                        const: active
+        '404':
+          description: The module is not active.
+  /probes:
+    get:
+      operationId: listDemoProbes
+      summary: Count probes in the current organization
+      tags:
+        - Demo
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: The number of probes in the current organization.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                      - count
+                    properties:
+                      count:
+                        type: integer
+                        minimum: 0
+        '401':
+          description: Authentication is required.
+        '403':
+          description: The user lacks the demo.probe.read permission.
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: laravel_session
