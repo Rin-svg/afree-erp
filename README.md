@@ -148,8 +148,14 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Isolation des modèles | trait `Organizations\BelongsToOrganization` | Scope automatique, remplissage d'`organization_id`, échec fermé sans organisation. |
 | Permissions | `module.json` → `permissions` | Codes `<module>.<ressource>.<action>`, utilisables avec `can:`, `Gate::allows()` ou `@can`. Effectives seulement si le module est actif. |
 | Audit | `Audit\AuditTrail` | Écrit dans la transaction de l'appelant ; secrets masqués ; table en ajout seul (triggers). |
-| Événements | `Events\EventPublisher`, `Events\EventEnvelope` | Publier dans la transaction ; écouter `<nom>.v<version>` ; relais `afree:outbox:relay` planifié chaque minute. |
+| Événements | `Events\EventPublisher`, `Events\EventEnvelope` | Publier dans la transaction ; relais `afree:outbox:relay` planifié chaque minute. |
+| Abonnements | `module.json` → `events`, `Events\EventListener` | Déclarer `publishes` et `subscribes` ; le relais n'appelle que les listeners des modules actifs, y compris en console. |
 | Idempotence | `Events\Idempotency` | `once(consommateur, messageId, callback)` dans chaque listener. |
+| Tests d'événements | `Testing\EventPublisherFake` | `EventPublisherFake::install($this->app)` ; seuls les événements des transactions validées sont retenus. |
+| Menus | `module.json` → `menus`, `Navigation\Navigation` | `GET /api/v1/base/menu` : entrées des modules actifs, filtrées par permission. |
+| Jetons d'API | Sanctum, `afree:tokens:issue` | Les capacités d'un jeton restreignent les permissions de son utilisateur, sans jamais les étendre. |
+| Migrations | `module.json` → `table_prefix` | Toute requête hors préfixe (création, modification, écriture, clé étrangère vers un autre module) est refusée et annulée. |
+| Contrat d'API | `module.json` → `openapi` | Les routes du module et son `openapi.yaml` doivent correspondre exactement (vérifié par les tests). |
 | Navigation | `Navigation\MenuCatalog` | Entrées de menu des seuls modules actifs, permission contrôlée et route nommée vérifiée. |
 | Notifications | `Notifications\NotificationSender` | Envoi par le dispatcher Laravel ; la notification choisit ses canaux. |
 | Paramètres | `Settings\ModuleSettings` | Valeurs JSON persistantes, séparées par organisation, module et clé. |
@@ -158,7 +164,9 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Erreurs API | `Http\ProvidesProblemDetails` | Les exceptions métier décrivent leur document `application/problem+json`. |
 | Corrélation | `Observability\CorrelationContext` | En-tête `X-Correlation-Id`, propagé aux journaux, jobs, audit et événements. |
 
-Le relais de l'outbox nécessite le planificateur Laravel. Docker Compose le lance dans le service `scheduler` avec `php artisan schedule:work`; hors Docker, utilisez cette commande ou une tâche cron `schedule:run`.
+Le module [`afree_demo`](modules/afree_demo/README.md) est l'exemple de référence : il utilise chacun de ces contrats dans un même cas d'usage.
+
+Le relais de l'outbox nécessite le planificateur Laravel. Docker Compose le lance dans le service `scheduler` (`schedule:work`), à côté du service `queue` (`queue:work`). En dehors de Docker, utiliser `php artisan schedule:work` ou une tâche cron `schedule:run`.
 
 ## Structure du dépôt
 
@@ -210,7 +218,7 @@ Pour créer un module conforme au contrat, lancez `php artisan afree:modules:mak
 - Conventional Commits ; code et symboles en anglais, documentation utilisateur en français.
 - Les fichiers `CODEOWNERS` et les équipes GitHub seront configurés dès que les collaborateurs et leurs équipes seront confirmés ; aucun groupe fictif n'est présumé dans ce dépôt.
 
-`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6), Deptrac et l'audit Composer. GitHub Actions valide aussi chaque spécification OpenAPI déclarée avec Redocly et détecte les secrets avec Gitleaks. La CI vérifie enfin, sur PostgreSQL, que les migrations du socle passent `up/down/up`.
+`make check` et GitHub Actions exécutent la validation Composer, la validation des manifests, PHPUnit, Pint, PHPStan/Larastan (niveau 6), Deptrac et l'audit Composer. La CI vérifie les migrations réversibles sur PostgreSQL, valide les spécifications OpenAPI avec Redocly, vérifie la correspondance des routes avec le contrat et détecte les secrets avec Gitleaks.
 
 Les tests tournent sur SQLite en mémoire par défaut et sur PostgreSQL en CI. Les tests du groupe `concurrency` (verrous, `SKIP LOCKED`, numérotation par plusieurs processus) ne s'exécutent que sur PostgreSQL. Pour les lancer en local :
 
@@ -265,7 +273,9 @@ make up
 make activate-demo
 ```
 
-Le démarrage du conteneur attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
+`make up` démarre `app` (PHP-FPM), `web` (Nginx), `db` (PostgreSQL), `redis`, `mailpit`, ainsi que `scheduler` (relais de l'outbox chaque minute) et `queue` (jobs en file). Seul `app` prépare la base ; `scheduler` et `queue` attendent qu'il soit sain.
+
+Le démarrage du conteneur `app` attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
 
 L'interface hôte répond sur `http://localhost:8080` et Mailpit sur `http://localhost:8025`. Le module exemple expose `GET /api/v1/demo/health` après activation. Pour vérifier le démarrage :
 
@@ -283,7 +293,7 @@ make test
 
 La désactivation du module (`docker compose exec app php artisan afree:modules:deactivate afree_demo`) conserve volontairement son schéma et ses données.
 
-Pour exécuter les contrôles dans Docker, utilisez `make check-docker` : cette commande démarre un service de test et un PostgreSQL isolé (`afree_test`), sans accéder à la base applicative `afree`. `make check-migrations` utilise également cette base isolée et la réinitialise. Ne lancez pas `composer check` avec `docker compose exec app` : le service `app` est configuré pour la base locale de l'application.
+Pour exécuter les contrôles dans Docker, utilisez `make check-docker` : cette commande démarre un service de test et un PostgreSQL isolé (`afree_test`), sans accéder à la base applicative `afree`. Le service de test installe les outils de développement (PHPUnit, Pint, PHPStan, Deptrac) dans son propre volume `vendor-test`, puisque l'image de l'application ne contient que les dépendances de production ; le premier lancement les télécharge. `make check-migrations` utilise également cette base isolée et la réinitialise. Ne lancez pas `composer check` avec `docker compose exec app` : le service `app` est configuré pour la base locale de l'application.
 
 ### Validation Docker
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Afree\Base\Modules;
 
 use Afree\Base\Authorization\PermissionCatalog;
+use Afree\Base\Contracts\Events\EventListener;
 use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Events\Modules\ModuleActivated;
 use Afree\Base\Events\Modules\ModuleDisabled;
@@ -212,6 +213,16 @@ final class ModuleManager
             throw new ModuleStateException(
                 "Provider [{$manifest->provider}] declares module id [{$declaredModuleId}], expected [{$moduleId}].",
             );
+        }
+
+        foreach ($manifest->subscriptions() as $eventKey => $listeners) {
+            foreach ($listeners as $listener) {
+                if (! class_exists($listener) || ! is_subclass_of($listener, EventListener::class)) {
+                    throw new ModuleStateException(
+                        "Listener [{$listener}] for [{$eventKey}] of module [{$moduleId}] must exist and implement [".EventListener::class.'].',
+                    );
+                }
+            }
         }
     }
 

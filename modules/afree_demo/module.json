@@ -25,21 +25,43 @@
     "permissions": [
         {
             "code": "demo.probe.read",
-            "label": "Consulter l'état du module de démonstration"
+            "label": "Consulter les sondes de démonstration"
+        },
+        {
+            "code": "demo.probe.create",
+            "label": "Enregistrer une sonde de démonstration"
         }
     ],
     "menus": [
         {
+            "id": "demo.section",
+            "label": "Démonstration",
+            "path": "/demo",
+            "icon": "flask",
+            "order": 900
+        },
+        {
             "id": "demo.probes",
-            "label": "Sondes du module de démonstration",
+            "label": "Sondes",
+            "path": "/demo/probes",
             "route": "demo.probes",
-            "permission": "demo.probe.read"
+            "parent": "demo.section",
+            "permission": "demo.probe.read",
+            "order": 10
         }
     ],
     "services": {
         "Afree\\Demo\\Contracts\\DemoStatus": "Afree\\Demo\\ActiveDemoStatus"
     },
     "events": {
+        "publishes": [
+            "demo.probe_recorded.v1"
+        ],
+        "subscribes": {
+            "demo.probe_recorded.v1": [
+                "Afree\\Demo\\Listeners\\RecordProbeActivity"
+            ]
+        },
         "Afree\\Demo\\Events\\DemoProbePinged": [
             "Afree\\Demo\\Listeners\\RecordDemoProbePing"
         ]
@@ -48,6 +70,6 @@
         "api": "routes/api.php",
         "prefix": "demo"
     },
-    "openapi": "docs/openapi.yaml",
-    "migrations": "migrations"
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
 }

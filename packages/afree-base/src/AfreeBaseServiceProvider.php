@@ -16,11 +16,13 @@ use Afree\Base\Console\ModulesUpdateCommand;
 use Afree\Base\Console\ModulesValidateCommand;
 use Afree\Base\Console\OutboxRelayCommand;
 use Afree\Base\Console\OutboxReplayCommand;
+use Afree\Base\Console\TokensIssueCommand;
 use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Events\Idempotency;
 use Afree\Base\Contracts\Navigation\MenuCatalog;
+use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Base\Contracts\Notifications\NotificationSender;
 use Afree\Base\Contracts\Numbering\DocumentNumberer;
 use Afree\Base\Contracts\Observability\CorrelationContext;
@@ -34,6 +36,7 @@ use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Http\Middleware\ResolveOrganization;
 use Afree\Base\Http\Problems\ProblemDetailsRenderer;
+use Afree\Base\Identity\PersonalAccessToken;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
 use Afree\Base\Modules\LaravelModuleMigrator;
@@ -42,13 +45,16 @@ use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
+use Afree\Base\Modules\TablePrefixGuard;
 use Afree\Base\Navigation\ModuleMenuCatalog;
+use Afree\Base\Navigation\ModuleNavigation;
 use Afree\Base\Notifications\LaravelNotificationSender;
 use Afree\Base\Numbering\LockingDocumentNumberer;
 use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
 use Afree\Base\Settings\DatabaseModuleSettings;
 use Afree\Base\Storage\LaravelModuleStorage;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -59,8 +65,10 @@ use Illuminate\Foundation\Exceptions\Handler as FoundationExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 use Throwable;
 
 final class AfreeBaseServiceProvider extends ServiceProvider
@@ -93,6 +101,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app->make('auth'),
             $app['db']->connection(),
             (bool) config('afree.organizations.single_organization_fallback', true),
+            config('auth.guards.sanctum') !== null ? ['sanctum'] : [],
         ));
         $this->app->singleton(ProblemDetailsRenderer::class, fn ($app): ProblemDetailsRenderer => new ProblemDetailsRenderer(
             $app->make(CorrelationContext::class),
@@ -123,6 +132,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app->singleton(Idempotency::class, fn ($app): Idempotency => new DatabaseIdempotency(
             $app['db']->connection(),
         ));
+        $this->app->bind(Navigation::class, ModuleNavigation::class);
         $this->app->singleton(MenuCatalog::class, ModuleMenuCatalog::class);
         $this->app->singleton(NotificationSender::class, LaravelNotificationSender::class);
         $this->app->singleton(ModuleSettings::class, fn ($app): ModuleSettings => new DatabaseModuleSettings(
@@ -136,6 +146,11 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app->singleton(OutboxSettings::class, fn (): OutboxSettings => OutboxSettings::fromConfig(
             (array) config('afree.outbox', []),
         ));
+        $this->app->singleton(TablePrefixGuard::class, function (): TablePrefixGuard {
+            $repository = config('database.migrations', 'migrations');
+
+            return new TablePrefixGuard(is_array($repository) ? (string) ($repository['table'] ?? 'migrations') : (string) $repository);
+        });
         $this->app->singleton(ModuleMigrator::class, LaravelModuleMigrator::class);
         $this->app->singleton(ModuleManager::class, fn ($app): ModuleManager => new ModuleManager(
             $app->make(ModuleDiscovery::class),
@@ -150,6 +165,8 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         RateLimiter::for('api', static fn ($request): Limit => Limit::perMinute(
             $request->user() ? 120 : 60,
         )->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
@@ -169,6 +186,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 ModulesValidateCommand::class,
                 OutboxRelayCommand::class,
                 OutboxReplayCommand::class,
+                TokensIssueCommand::class,
             ]);
 
             $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
@@ -217,6 +235,19 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     private function registerHttpConcerns(): void
     {
         $this->app->make(HttpKernel::class)->prependMiddleware(AssignCorrelationId::class);
+
+        // Must come after the HTTP kernel is resolved: resolving it applies
+        // Laravel's default guest redirect to route('login'), which this
+        // project does not define. API clients are never redirected; the
+        // AuthenticationException becomes a 401 problem document. Web pages
+        // go to the login route once one exists.
+        Authenticate::redirectUsing(static function (Request $request): ?string {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            return Route::has('login') ? route('login') : '/';
+        });
 
         $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
             if (! $handler instanceof FoundationExceptionHandler) {

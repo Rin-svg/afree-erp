@@ -90,7 +90,11 @@ final readonly class ModuleManifest implements JsonSerializable
      */
     public function eventListeners(): array
     {
-        return $this->data['events'] ?? [];
+        return array_filter(
+            $this->data['events'] ?? [],
+            static fn (string $event): bool => str_contains($event, '\\'),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /**
@@ -99,14 +103,6 @@ final readonly class ModuleManifest implements JsonSerializable
     public function schedules(): array
     {
         return $this->data['schedules'] ?? [];
-    }
-
-    /**
-     * @return list<array{id: string, label: string, route: string, permission?: string}>
-     */
-    public function menus(): array
-    {
-        return $this->data['menus'] ?? [];
     }
 
     /**
@@ -132,6 +128,34 @@ final readonly class ModuleManifest implements JsonSerializable
         }
 
         return $permissions;
+    }
+
+    /**
+     * Event keys ("<name>.v<version>") this module publishes.
+     *
+     * @return list<string>
+     */
+    public function publishedEvents(): array
+    {
+        return array_values($this->data['events']['publishes'] ?? []);
+    }
+
+    /**
+     * Listener classes indexed by the event key they subscribe to.
+     *
+     * @return array<string, list<class-string>>
+     */
+    public function subscriptions(): array
+    {
+        return $this->data['events']['subscribes'] ?? [];
+    }
+
+    /**
+     * @return list<array{id: string, label: string, path?: string, route?: string, permission?: string, parent?: string, icon?: string, order?: int}>
+     */
+    public function menus(): array
+    {
+        return array_values($this->data['menus'] ?? []);
     }
 
     public function routePrefix(): string

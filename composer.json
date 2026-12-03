@@ -8,6 +8,7 @@
         "afree/base": "0.1.0",
         "afree/demo": "0.1.0",
         "laravel/framework": "^12.0",
+        "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.2.0",
         "opis/json-schema": "^2.5"
     },
@@ -19,7 +20,8 @@
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^11.5.50"
+        "phpunit/phpunit": "^11.5.50",
+        "symfony/yaml": "^7.4"
     },
     "autoload": {
         "psr-4": {

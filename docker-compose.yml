@@ -1,5 +1,6 @@
 services:
   app:
+    image: afree-erp/app:local
     build:
       context: .
       dockerfile: docker/php/Dockerfile
@@ -10,26 +11,55 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    # Healthy once migrations are done and PHP-FPM accepts connections.
+    healthcheck:
+      test: ["CMD-SHELL", "php -r '$$s = @fsockopen(\"127.0.0.1\", 9000); exit($$s ? 0 : 1);'"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
     volumes:
       - .:/var/www/html
       - vendor-data:/var/www/html/vendor
     networks:
       - afree
 
+  # Runs the Laravel scheduler, which delivers the outbox every minute
+  # (afree:outbox:relay). Same image as "app"; it bypasses the entrypoint so
+  # it never migrates, waits until "app" has migrated, and runs as www-data
+  # so the log files it creates stay writable for PHP-FPM.
   scheduler:
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
+    image: afree-erp/app:local
     env_file:
       - .env
     entrypoint: ["php"]
     command: ["artisan", "schedule:work"]
+    user: www-data
     depends_on:
       app:
-        condition: service_started
+        condition: service_healthy
     volumes:
       - .:/var/www/html
       - vendor-data:/var/www/html/vendor
+    restart: unless-stopped
+    networks:
+      - afree
+
+  # Processes queued jobs and queued listeners, like the scheduler.
+  queue:
+    image: afree-erp/app:local
+    env_file:
+      - .env
+    entrypoint: ["php"]
+    command: ["artisan", "queue:work", "--tries=3", "--backoff=10", "--max-time=3600"]
+    user: www-data
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - .:/var/www/html
+      - vendor-data:/var/www/html/vendor
+    restart: unless-stopped
     networks:
       - afree
 
@@ -98,13 +128,29 @@ services:
       QUEUE_CONNECTION: sync
       MAIL_MAILER: array
       BROADCAST_CONNECTION: null
+      # bootstrap/cache is shared with "app": the dev package manifest written
+      # by composer install here would make the app load dev-only providers.
+      APP_PACKAGES_CACHE: /tmp/afree-test-packages.php
+      APP_SERVICES_CACHE: /tmp/afree-test-services.php
     depends_on:
       db-test:
         condition: service_healthy
+    # The app image installs production dependencies only, while the checks
+    # need the dev tools (PHPUnit, Pint, PHPStan, Deptrac). They go to a
+    # separate volume so the app keeps its own vendor directory. Files the
+    # checks write in storage/ are handed back to PHP-FPM's www-data.
     volumes:
       - .:/var/www/html
-      - vendor-data:/var/www/html/vendor
-    command: ["composer", "check"]
+      - vendor-test:/var/www/html/vendor
+      - composer-cache:/root/.composer/cache
+    command:
+      - sh
+      - -c
+      - >-
+        composer install --no-interaction --prefer-dist --no-progress
+        && composer check; status=$$?;
+        chown -R www-data:www-data storage bootstrap/cache;
+        exit $$status
     networks:
       - afree
 
@@ -134,3 +180,5 @@ volumes:
   postgres-data:
   redis-data:
   vendor-data:
+  vendor-test:
+  composer-cache:

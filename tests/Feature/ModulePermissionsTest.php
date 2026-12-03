@@ -25,7 +25,7 @@ final class ModulePermissionsTest extends TestCase
         $this->assertDatabaseHas('base_permissions', [
             'code' => 'demo.probe.read',
             'module_id' => 'afree_demo',
-            'label' => "Consulter l'état du module de démonstration",
+            'label' => 'Consulter les sondes de démonstration',
         ]);
     }
 

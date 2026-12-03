@@ -88,7 +88,8 @@ final class ManifestValidator
         }
 
         $this->assertPermissionsBelongToModule($array['permissions'] ?? [], $manifest, $manifestPath);
-        $this->assertMenusBelongToModule($manifest->menus(), $manifest, $manifestPath);
+        $this->assertEventsBelongToModule($manifest, $manifestPath);
+        $this->assertMenusAreConsistent($manifest, $manifestPath);
 
         $migrationPath = $manifest->migrationsPath();
 
@@ -103,6 +104,68 @@ final class ManifestValidator
         }
 
         return $manifest;
+    }
+
+    /**
+     * Menu ids are prefixed by the module, parents refer to an entry of the
+     * same module, and a menu permission must be one the module declares.
+     */
+    private function assertMenusAreConsistent(ModuleManifest $manifest, string $manifestPath): void
+    {
+        $ids = [];
+
+        foreach ($manifest->menus() as $menu) {
+            if (! str_starts_with($menu['id'], $manifest->shortName().'.')) {
+                throw new InvalidManifestException(
+                    "Menu [{$menu['id']}] in [{$manifestPath}] must start with [{$manifest->shortName()}.].",
+                );
+            }
+
+            if (isset($ids[$menu['id']])) {
+                throw new InvalidManifestException("Menu [{$menu['id']}] is declared twice in [{$manifestPath}].");
+            }
+
+            $ids[$menu['id']] = true;
+
+            if (isset($menu['permission']) && ! isset($manifest->permissions()[$menu['permission']])) {
+                throw new InvalidManifestException(
+                    "Menu [{$menu['id']}] in [{$manifestPath}] references undeclared permission [{$menu['permission']}] that the module does not declare.",
+                );
+            }
+        }
+
+        foreach ($manifest->menus() as $menu) {
+            if (isset($menu['parent']) && ! isset($ids[$menu['parent']])) {
+                throw new InvalidManifestException(
+                    "Menu [{$menu['id']}] in [{$manifestPath}] has an unknown parent [{$menu['parent']}].",
+                );
+            }
+        }
+    }
+
+    /**
+     * A module only publishes events named after itself, and its listeners
+     * live in its own namespace.
+     */
+    private function assertEventsBelongToModule(ModuleManifest $manifest, string $manifestPath): void
+    {
+        foreach ($manifest->publishedEvents() as $event) {
+            if (! str_starts_with($event, $manifest->shortName().'.')) {
+                throw new InvalidManifestException(
+                    "Published event [{$event}] in [{$manifestPath}] must start with [{$manifest->shortName()}.].",
+                );
+            }
+        }
+
+        foreach ($manifest->subscriptions() as $event => $listeners) {
+            foreach ($listeners as $listener) {
+                if (! str_starts_with($listener, $manifest->namespace.'\\')) {
+                    throw new InvalidManifestException(
+                        "Listener [{$listener}] for [{$event}] in [{$manifestPath}] must belong to namespace [{$manifest->namespace}].",
+                    );
+                }
+            }
+        }
     }
 
     /**
@@ -130,39 +193,6 @@ final class ManifestValidator
             }
 
             $seen[$code] = true;
-        }
-    }
-
-    /**
-     * @param  list<array{id: string, label: string, route: string, permission?: string}>  $menus
-     */
-    private function assertMenusBelongToModule(array $menus, ModuleManifest $manifest, string $manifestPath): void
-    {
-        $seen = [];
-        $permissions = $manifest->permissions();
-
-        foreach ($menus as $menu) {
-            $id = $menu['id'];
-
-            if (! str_starts_with($id, $manifest->shortName().'.')) {
-                throw new InvalidManifestException(
-                    "Menu id [{$id}] in [{$manifestPath}] must start with [{$manifest->shortName()}.].",
-                );
-            }
-
-            if (isset($seen[$id])) {
-                throw new InvalidManifestException("Menu id [{$id}] is declared twice in [{$manifestPath}].");
-            }
-
-            $seen[$id] = true;
-
-            $permission = $menu['permission'] ?? null;
-
-            if ($permission !== null && ! isset($permissions[$permission])) {
-                throw new InvalidManifestException(
-                    "Menu [{$id}] in [{$manifestPath}] references undeclared permission [{$permission}].",
-                );
-            }
         }
     }
 }

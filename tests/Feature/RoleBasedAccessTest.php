@@ -153,7 +153,7 @@ final class RoleBasedAccessTest extends TestCase
 
         $this->actingAs($this->user)->getJson('/api/v1/demo/probes')
             ->assertOk()
-            ->assertExactJson(['data' => ['count' => 1]]);
+            ->assertJsonCount(1, 'data');
     }
 
     private function createOrganization(): string

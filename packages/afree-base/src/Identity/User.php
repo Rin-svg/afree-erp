@@ -7,6 +7,7 @@ namespace Afree\Base\Identity;
 use Afree\Base\Contracts\Organizations\HasOrganization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * An account that signs in to Afree-ERP. Each user belongs to exactly one
@@ -20,6 +21,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  */
 final class User extends Authenticatable implements HasOrganization
 {
+    use HasApiTokens;
     use HasUuids;
 
     protected $table = 'base_users';

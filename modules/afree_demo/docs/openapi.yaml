@@ -1,36 +1,35 @@
 openapi: 3.1.0
 info:
-  title: Afree Demo API
+  title: Afree-ERP — module de démonstration
   version: 0.1.0
-  description: Health and probe endpoints for validating the module contract.
+  description: >
+    Module de référence du contrat de module Afree-ERP. Les erreurs suivent la
+    RFC 9457 (application/problem+json) et portent un identifiant de corrélation.
+  license:
+    name: À définir
+    identifier: NOASSERTION
 servers:
   - url: /api/v1/demo
-tags:
-  - name: Demo
-    description: Endpoints exposed by the demo module.
+security:
+  - bearerToken: []
 paths:
   /health:
     get:
-      operationId: getDemoHealth
-      summary: Check whether the demo module is active
-      tags:
-        - Demo
+      operationId: demoHealth
+      summary: État du module
       security: []
       responses:
         '200':
-          description: The module is active.
+          description: Le module est actif.
           content:
             application/json:
               schema:
                 type: object
-                required:
-                  - data
+                required: [data]
                 properties:
                   data:
                     type: object
-                    required:
-                      - module
-                      - status
+                    required: [module, status]
                     properties:
                       module:
                         type: string
@@ -39,40 +38,113 @@ paths:
                         type: string
                         const: active
         '404':
-          description: The module is not active.
+          $ref: '#/components/responses/Problem'
   /probes:
     get:
-      operationId: listDemoProbes
-      summary: Count probes in the current organization
-      tags:
-        - Demo
-      security:
-        - sessionCookie: []
+      operationId: listProbes
+      summary: Lister les sondes de l'organisation
+      description: Nécessite la permission demo.probe.read.
       responses:
         '200':
-          description: The number of probes in the current organization.
+          description: Sondes de l'organisation courante, par numéro.
           content:
             application/json:
               schema:
                 type: object
-                required:
-                  - data
+                required: [data]
                 properties:
                   data:
-                    type: object
-                    required:
-                      - count
-                    properties:
-                      count:
-                        type: integer
-                        minimum: 0
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Probe'
         '401':
-          description: Authentication is required.
+          $ref: '#/components/responses/Problem'
         '403':
-          description: The user lacks the demo.probe.read permission.
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: recordProbe
+      summary: Enregistrer une sonde
+      description: >
+        Nécessite la permission demo.probe.create. Attribue un numéro sans trou,
+        publie l'événement demo.probe_recorded.v1 et écrit une entrée d'audit dans
+        la même transaction.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [ready, archived]
+      responses:
+        '201':
+          description: Sonde enregistrée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Probe'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
-    sessionCookie:
-      type: apiKey
-      in: cookie
-      name: laravel_session
+    bearerToken:
+      type: http
+      scheme: bearer
+      description: Jeton émis par afree:tokens:issue ; ses capacités limitent les permissions.
+  schemas:
+    Probe:
+      type: object
+      required: [id, number, status, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+          examples: [PRB-00001]
+        status:
+          type: string
+          enum: [ready, archived]
+        created_at:
+          type: string
+          format: date-time
+    Problem:
+      type: object
+      required: [type, title, status, correlation_id]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        correlation_id:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+  responses:
+    Problem:
+      description: Erreur au format RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

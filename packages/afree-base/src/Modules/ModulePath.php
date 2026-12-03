@@ -9,7 +9,7 @@ use Afree\Base\Modules\Exceptions\InvalidManifestException;
 final class ModulePath
 {
     /**
-     * @param  list<string>  $extensions
+     * @param  list<string>  $extensions  allowed file extensions (files only)
      */
     public static function resolve(
         string $modulePath,

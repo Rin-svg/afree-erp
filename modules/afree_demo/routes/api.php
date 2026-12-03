@@ -1,7 +1,6 @@
 <?php
 
-use Afree\Base\Contracts\Organizations\OrganizationContext;
-use Illuminate\Support\Facades\DB;
+use Afree\Demo\Http\ProbeController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('demo.health')->get('/health', static fn (): array => [
@@ -11,10 +10,7 @@ Route::name('demo.health')->get('/health', static fn (): array => [
     ],
 ]);
 
-Route::name('demo.probes')
-    ->middleware(['auth', 'can:demo.probe.read'])
-    ->get('/probes', static fn (OrganizationContext $organizations): array => [
-        'data' => [
-            'count' => DB::table('demo_probe')->where('organization_id', $organizations->require())->count(),
-        ],
-    ]);
+Route::middleware('auth:sanctum')->group(static function (): void {
+    Route::name('demo.probes')->get('/probes', [ProbeController::class, 'index'])->middleware('can:demo.probe.read');
+    Route::post('/probes', [ProbeController::class, 'store'])->middleware('can:demo.probe.create');
+});

@@ -27,6 +27,10 @@ final class ModuleMenuCatalog implements MenuCatalog
 
         foreach ($this->modules->activeModules() as $module) {
             foreach ($module->manifest->menus() as $declaration) {
+                if (! isset($declaration['route'])) {
+                    continue;
+                }
+
                 $permission = $declaration['permission'] ?? null;
 
                 if ($permission !== null && ! $this->gate->allows($permission)) {
@@ -41,8 +45,11 @@ final class ModuleMenuCatalog implements MenuCatalog
 
                 $items[] = new MenuItem(
                     id: $declaration['id'],
-                    moduleId: $module->manifest->id,
+                    module: $module->manifest->id,
                     label: $declaration['label'],
+                    path: $declaration['path'] ?? '',
+                    icon: $declaration['icon'] ?? null,
+                    order: $declaration['order'] ?? 100,
                     route: $declaration['route'],
                     permission: $permission,
                 );
