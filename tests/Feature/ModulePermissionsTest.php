@@ -73,6 +73,11 @@ final class ModulePermissionsTest extends TestCase
                 throw new RuntimeException('Registry write failed after permissions sync.');
             }
 
+            public function markUpdated(ModuleManifest $manifest): void
+            {
+                $this->inner->markUpdated($manifest);
+            }
+
             public function markActive(ModuleManifest $manifest): void
             {
                 $this->inner->markActive($manifest);

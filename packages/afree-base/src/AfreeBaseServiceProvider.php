@@ -10,7 +10,9 @@ use Afree\Base\Authorization\RbacAuthorizer;
 use Afree\Base\Console\ModulesActivateCommand;
 use Afree\Base\Console\ModulesDeactivateCommand;
 use Afree\Base\Console\ModulesDiscoverCommand;
+use Afree\Base\Console\ModulesInstallCommand;
 use Afree\Base\Console\ModulesMakeCommand;
+use Afree\Base\Console\ModulesUpdateCommand;
 use Afree\Base\Console\ModulesValidateCommand;
 use Afree\Base\Console\OutboxRelayCommand;
 use Afree\Base\Console\OutboxReplayCommand;
@@ -31,6 +33,7 @@ use Afree\Base\Events\Outbox\OutboxSettings;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Http\Middleware\ResolveOrganization;
+use Afree\Base\Http\Middleware\SecurityHeaders;
 use Afree\Base\Http\Problems\ProblemDetailsRenderer;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
@@ -146,6 +149,8 @@ final class AfreeBaseServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->app['router']->pushMiddlewareToGroup('web', SecurityHeaders::class);
+        $this->app['router']->pushMiddlewareToGroup('api', SecurityHeaders::class);
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
         $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
         $this->registerHttpConcerns();
@@ -156,7 +161,9 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 ModulesActivateCommand::class,
                 ModulesDeactivateCommand::class,
                 ModulesDiscoverCommand::class,
+                ModulesInstallCommand::class,
                 ModulesMakeCommand::class,
+                ModulesUpdateCommand::class,
                 ModulesValidateCommand::class,
                 OutboxRelayCommand::class,
                 OutboxReplayCommand::class,

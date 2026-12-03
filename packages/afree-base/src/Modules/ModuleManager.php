@@ -50,6 +50,43 @@ final class ModuleManager
 
     public function activate(string $moduleId): void
     {
+        foreach ($this->requiredModules($moduleId) as $module) {
+            $this->activateModule($module);
+        }
+    }
+
+    public function install(string $moduleId): void
+    {
+        foreach ($this->requiredModules($moduleId) as $module) {
+            $this->installModule($module);
+        }
+    }
+
+    public function update(string $moduleId): void
+    {
+        $module = $this->findModule($moduleId);
+        $state = $this->registry->state($moduleId);
+
+        if (! in_array($state, [ModuleState::Installed, ModuleState::Active, ModuleState::Disabled], true)) {
+            throw new ModuleStateException(
+                "Module [{$moduleId}] must be installed before it can be updated.",
+            );
+        }
+
+        $this->assertValidProvider($module);
+
+        $this->database->transaction(function () use ($module): void {
+            $this->migrator->install($module);
+            $this->permissions->sync($module->manifest->id, $module->manifest->permissions());
+            $this->registry->markUpdated($module->manifest);
+        });
+    }
+
+    /**
+     * @return list<DiscoveredModule>
+     */
+    private function requiredModules(string $moduleId): array
+    {
         $ordered = $this->validate();
         $modules = [];
 
@@ -57,8 +94,7 @@ final class ModuleManager
             $modules[$module->manifest->id] = $module;
         }
 
-        $module = $modules[$moduleId] ?? throw new ModuleStateException("Unknown module [{$moduleId}].");
-
+        $target = $modules[$moduleId] ?? throw new ModuleStateException("Unknown module [{$moduleId}].");
         $required = [];
         $collectRequired = function (DiscoveredModule $current) use (&$collectRequired, &$required, $modules): void {
             $required[$current->manifest->id] = true;
@@ -69,12 +105,48 @@ final class ModuleManager
                 }
             }
         };
-        $collectRequired($module);
+        $collectRequired($target);
 
-        foreach ($ordered as $dependency) {
-            if (isset($required[$dependency->manifest->id])) {
-                $this->activateModule($dependency);
+        return array_values(array_filter(
+            $ordered,
+            static fn (DiscoveredModule $module): bool => isset($required[$module->manifest->id]),
+        ));
+    }
+
+    private function findModule(string $moduleId): DiscoveredModule
+    {
+        foreach ($this->validate() as $module) {
+            if ($module->manifest->id === $moduleId) {
+                return $module;
             }
+        }
+
+        throw new ModuleStateException("Unknown module [{$moduleId}].");
+    }
+
+    private function installModule(DiscoveredModule $module): void
+    {
+        $manifest = $module->manifest;
+        $moduleId = $manifest->id;
+        $this->registry->recordDiscovered($manifest);
+
+        if (in_array($this->registry->state($moduleId), [
+            ModuleState::Installed,
+            ModuleState::Active,
+            ModuleState::Disabled,
+        ], true)) {
+            return;
+        }
+
+        try {
+            $this->assertValidProvider($module);
+            $this->database->transaction(function () use ($manifest, $module): void {
+                $this->migrator->install($module);
+                $this->permissions->sync($manifest->id, $manifest->permissions());
+                $this->registry->markInstalled($manifest);
+            });
+        } catch (Throwable $exception) {
+            $this->recordInstallationFailure($manifest, $exception);
         }
     }
 
@@ -84,53 +156,78 @@ final class ModuleManager
         $moduleId = $manifest->id;
         $this->registry->recordDiscovered($manifest);
 
-        if ($this->registry->state($moduleId) === ModuleState::Active) {
+        $state = $this->registry->state($moduleId);
+
+        if ($state === ModuleState::Active) {
             return;
         }
 
+        $wasInstalled = in_array($state, [
+            ModuleState::Installed,
+            ModuleState::Disabled,
+        ], true);
+
         try {
-            if (! class_exists($manifest->provider)) {
-                throw new ModuleStateException(
-                    "Provider [{$manifest->provider}] for module [{$moduleId}] could not be autoloaded.",
-                );
-            }
+            $this->assertValidProvider($module);
 
-            $provider = $manifest->provider;
-
-            if (! is_subclass_of($provider, ModuleServiceProvider::class)) {
-                throw new ModuleStateException(
-                    "Provider [{$manifest->provider}] must extend [".ModuleServiceProvider::class.'].',
-                );
-            }
-
-            $declaredModuleId = $provider::declaredModuleId();
-
-            if ($declaredModuleId !== $moduleId) {
-                throw new ModuleStateException(
-                    "Provider [{$manifest->provider}] declares module id [{$declaredModuleId}], expected [{$moduleId}].",
-                );
-            }
-
-            $this->database->transaction(function () use ($manifest, $module): void {
+            $this->database->transaction(function () use ($manifest, $module, $wasInstalled): void {
                 $this->migrator->install($module);
                 $this->permissions->sync($manifest->id, $manifest->permissions());
-                $this->registry->markInstalled($manifest);
+
+                if (! $wasInstalled) {
+                    $this->registry->markInstalled($manifest);
+                }
+
                 $this->registry->markActive($manifest);
             });
         } catch (Throwable $exception) {
-            try {
-                $this->registry->markError($manifest, $exception::class);
-            } catch (Throwable $registryException) {
-                throw new ModuleException(
-                    "Module [{$moduleId}] installation failed and its error state could not be recorded [".$registryException::class.'].',
-                    previous: $exception,
-                );
-            }
-
-            throw $exception;
+            $this->recordInstallationFailure($manifest, $exception);
         }
 
         event(new ModuleActivated($manifest->id, $manifest->version));
+    }
+
+    private function assertValidProvider(DiscoveredModule $module): void
+    {
+        $manifest = $module->manifest;
+        $moduleId = $manifest->id;
+
+        if (! class_exists($manifest->provider)) {
+            throw new ModuleStateException(
+                "Provider [{$manifest->provider}] for module [{$moduleId}] could not be autoloaded.",
+            );
+        }
+
+        $provider = $manifest->provider;
+
+        if (! is_subclass_of($provider, ModuleServiceProvider::class)) {
+            throw new ModuleStateException(
+                "Provider [{$manifest->provider}] must extend [".ModuleServiceProvider::class.'].',
+            );
+        }
+
+        $declaredModuleId = $provider::declaredModuleId();
+
+        if ($declaredModuleId !== $moduleId) {
+            throw new ModuleStateException(
+                "Provider [{$manifest->provider}] declares module id [{$declaredModuleId}], expected [{$moduleId}].",
+            );
+        }
+    }
+
+    private function recordInstallationFailure(ModuleManifest $manifest, Throwable $exception): never
+    {
+        try {
+            $this->registry->markError($manifest, $exception::class);
+        } catch (Throwable $registryException) {
+            throw new ModuleException(
+                "Module [{$manifest->id}] installation failed and its error state could not be recorded [".
+                $registryException::class.'].',
+                previous: $exception,
+            );
+        }
+
+        throw $exception;
     }
 
     public function deactivate(string $moduleId): void

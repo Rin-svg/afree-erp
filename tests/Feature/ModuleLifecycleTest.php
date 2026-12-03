@@ -75,6 +75,9 @@ final class ModuleLifecycleTest extends TestCase
             'state' => 'active',
         ]);
         $this->assertTrue(Schema::hasTable('demo_probe'));
+        $installedAt = DB::table('base_modules')
+            ->where('id', 'afree_demo')
+            ->value('installed_at');
 
         $this->app->register(DemoServiceProvider::class);
         $this->assertSame('active', $this->app->make(DemoStatus::class)->status());
@@ -145,6 +148,56 @@ final class ModuleLifecycleTest extends TestCase
         $this->assertDatabaseHas('base_module_history', [
             'module_id' => 'afree_demo',
             'action' => 'disabled',
+        ]);
+    }
+
+    public function test_modules_can_be_installed_updated_and_activated_separately(): void
+    {
+        $this->artisan('afree:modules:install', ['module' => 'afree_demo'])
+            ->assertSuccessful();
+        $this->assertDatabaseHas('base_modules', [
+            'id' => 'afree_demo',
+            'state' => 'installed',
+        ]);
+        $this->assertTrue(Schema::hasTable('demo_probe'));
+
+        $this->artisan('afree:modules:install', ['module' => 'afree_demo'])
+            ->assertSuccessful();
+        $this->assertDatabaseCount('base_module_history', 1);
+
+        $this->artisan('afree:modules:update', ['module' => 'afree_demo'])
+            ->assertSuccessful();
+        $this->assertDatabaseHas('base_modules', [
+            'id' => 'afree_demo',
+            'state' => 'installed',
+        ]);
+        $this->assertDatabaseHas('base_module_history', [
+            'module_id' => 'afree_demo',
+            'action' => 'updated',
+        ]);
+
+        $this->artisan('afree:modules:activate', ['module' => 'afree_demo'])
+            ->assertSuccessful();
+        $activatedAt = DB::table('base_modules')
+            ->where('id', 'afree_demo')
+            ->value('activated_at');
+        $this->artisan('afree:modules:update', ['module' => 'afree_demo'])
+            ->assertSuccessful();
+        $this->assertDatabaseHas('base_modules', [
+            'id' => 'afree_demo',
+            'state' => 'active',
+            'activated_at' => $activatedAt,
+            'installed_at' => $installedAt,
+        ]);
+
+        $this->artisan('afree:modules:deactivate', ['module' => 'afree_demo'])
+            ->assertSuccessful();
+        $this->artisan('afree:modules:update', ['module' => 'afree_demo'])
+            ->assertSuccessful();
+        $this->assertDatabaseHas('base_modules', [
+            'id' => 'afree_demo',
+            'state' => 'disabled',
+            'installed_at' => $installedAt,
         ]);
     }
 

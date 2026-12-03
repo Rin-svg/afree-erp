@@ -182,11 +182,18 @@ final class ModulesMakeCommand extends Command
 
             Add this directory as a Composer `path` repository in the root `composer.json`,
             require `{$packageName}:0.1.0`, then run `composer update {$packageName}`.
-            Validate and activate the module with:
+            Validate and install the module with:
 
             ```bash
             php artisan afree:modules:validate
+            php artisan afree:modules:install {$moduleId}
             php artisan afree:modules:activate {$moduleId}
+            ```
+
+            Run pending module migrations after upgrading its package with:
+
+            ```bash
+            php artisan afree:modules:update {$moduleId}
             ```
             MARKDOWN.PHP_EOL;
     }

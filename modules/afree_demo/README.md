@@ -7,7 +7,8 @@ Après démarrage de l'application et migration du socle :
 ```bash
 php artisan afree:modules:validate
 php artisan afree:modules:discover
+php artisan afree:modules:install afree_demo
 php artisan afree:modules:activate afree_demo
 ```
 
-Le module actif expose `GET /api/v1/demo/health`. Sa migration crée `demo_probe`; désactiver le module conserve son schéma et ses données.
+Le module actif expose `GET /api/v1/demo/health`. Sa migration crée `demo_probe`; `afree:modules:update` exécute ses migrations en attente. Désactiver le module conserve son schéma et ses données.
