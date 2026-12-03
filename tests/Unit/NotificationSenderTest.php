@@ -8,6 +8,7 @@ use Afree\Base\Notifications\LaravelNotificationSender;
 use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Notifications\Notification;
 use Mockery;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 
 final class NotificationSenderTest extends TestCase
@@ -17,11 +18,13 @@ final class NotificationSenderTest extends TestCase
         $recipient = new \stdClass;
         $notification = new class extends Notification
         {
+            /** @return list<string> */
             public function via(object $notifiable): array
             {
                 return [];
             }
         };
+        /** @var Dispatcher&MockInterface $dispatcher */
         $dispatcher = Mockery::mock(Dispatcher::class);
         $dispatcher->shouldReceive('send')->once()->with($recipient, $notification);
 

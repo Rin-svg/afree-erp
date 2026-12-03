@@ -97,6 +97,14 @@ final readonly class ModuleManifest implements JsonSerializable
     }
 
     /**
+     * @return list<array{id: string, label: string, route: string, permission?: string}>
+     */
+    public function menus(): array
+    {
+        return $this->data['menus'] ?? [];
+    }
+
+    /**
      * Module short name used as the first segment of its permission codes
      * ("afree_sales" -> "sales").
      */

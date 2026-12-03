@@ -88,6 +88,7 @@ final class ManifestValidator
         }
 
         $this->assertPermissionsBelongToModule($array['permissions'] ?? [], $manifest, $manifestPath);
+        $this->assertMenusBelongToModule($manifest->menus(), $manifest, $manifestPath);
 
         $migrationPath = $manifest->migrationsPath();
 
@@ -123,6 +124,39 @@ final class ManifestValidator
             }
 
             $seen[$code] = true;
+        }
+    }
+
+    /**
+     * @param  list<array{id: string, label: string, route: string, permission?: string}>  $menus
+     */
+    private function assertMenusBelongToModule(array $menus, ModuleManifest $manifest, string $manifestPath): void
+    {
+        $seen = [];
+        $permissions = $manifest->permissions();
+
+        foreach ($menus as $menu) {
+            $id = $menu['id'];
+
+            if (! str_starts_with($id, $manifest->shortName().'.')) {
+                throw new InvalidManifestException(
+                    "Menu id [{$id}] in [{$manifestPath}] must start with [{$manifest->shortName()}.].",
+                );
+            }
+
+            if (isset($seen[$id])) {
+                throw new InvalidManifestException("Menu id [{$id}] is declared twice in [{$manifestPath}].");
+            }
+
+            $seen[$id] = true;
+
+            $permission = $menu['permission'] ?? null;
+
+            if ($permission !== null && ! isset($permissions[$permission])) {
+                throw new InvalidManifestException(
+                    "Menu [{$id}] in [{$manifestPath}] references undeclared permission [{$permission}].",
+                );
+            }
         }
     }
 }

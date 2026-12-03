@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Afree\Base\Contracts\Navigation\MenuCatalog;
 use Afree\Base\Events\Modules\ModuleActivated;
 use Afree\Base\Modules\DiscoveredModule;
 use Afree\Base\Modules\Exceptions\DependencyException;
@@ -17,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Fixtures\FixtureConsumerProvider;
@@ -81,6 +83,11 @@ final class ModuleLifecycleTest extends TestCase
                     'status' => 'active',
                 ],
             ]);
+        Gate::before(static fn (mixed $user, string $ability): bool => true);
+        $this->assertSame(
+            'demo.probes',
+            $this->app->make(MenuCatalog::class)->items()[0]->id,
+        );
 
         $probeId = (string) Str::uuid();
         DB::table('demo_probe')->insert([
@@ -98,6 +105,7 @@ final class ModuleLifecycleTest extends TestCase
 
         $this->artisan('afree:modules:deactivate', ['module' => 'afree_demo'])->assertSuccessful();
 
+        $this->assertSame([], $this->app->make(MenuCatalog::class)->items());
         $this->assertDatabaseHas('base_modules', [
             'id' => 'afree_demo',
             'state' => 'disabled',

@@ -146,6 +146,9 @@ abstract class ModuleServiceProvider extends ServiceProvider
                 'hourly' => $event->hourly(),
                 'daily' => $event->daily(),
                 'weekly' => $event->weekly(),
+                default => throw new ModuleStateException(
+                    "Module [{$moduleId}] declares unsupported schedule frequency [{$declaration['frequency']}].",
+                ),
             };
 
             $event->when(

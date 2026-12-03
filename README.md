@@ -73,7 +73,7 @@ PHP 8.3 est la version minimale déclarée par Composer et PHP 8.4 est utilisée
 
 Des dépendances facultatives (par exemple `sales → inventory`) sont permises uniquement si le module consommateur fournit un repli explicite. `afree_reporting` consomme les événements des modules actifs, sans lire directement leurs tables.
 
-Les fournisseurs des modules actifs enregistrent les services déclarés dans `services`, les listeners déclarés dans `events` et, en contexte console, les tâches déclarées dans `schedules`. Les listeners et tâches revérifient l'état du module à l'exécution ; une désactivation les rend inertes même si un worker long-vivant les avait déjà chargés.
+Les fournisseurs des modules actifs enregistrent les services déclarés dans `services`, les listeners déclarés dans `events` et, en contexte console, les tâches déclarées dans `schedules`. Le `MenuCatalog` expose les entrées déclarées dans `menus` seulement pour les modules actifs, vérifie que leur route nommée existe et masque celles dont la permission n'est pas accordée. Les listeners et tâches revérifient l'état du module à l'exécution ; une désactivation les rend inertes même si un worker long-vivant les avait déjà chargés.
 
 Le résolveur vérifie les contraintes SemVer des dépendances facultatives lorsqu'elles sont présentes, les place avant leur consommateur dans l'ordre de chargement, et ignore celles qui ne sont pas installées. L'ordre des modules indépendants est déterministe afin de rendre les validations et démarrages reproductibles.
 
@@ -148,6 +148,7 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Audit | `Audit\AuditTrail` | Écrit dans la transaction de l'appelant ; secrets masqués ; table en ajout seul (triggers). |
 | Événements | `Events\EventPublisher`, `Events\EventEnvelope` | Publier dans la transaction ; écouter `<nom>.v<version>` ; relais `afree:outbox:relay` planifié chaque minute. |
 | Idempotence | `Events\Idempotency` | `once(consommateur, messageId, callback)` dans chaque listener. |
+| Navigation | `Navigation\MenuCatalog` | Entrées de menu des seuls modules actifs, permission contrôlée et route nommée vérifiée. |
 | Notifications | `Notifications\NotificationSender` | Envoi par le dispatcher Laravel ; la notification choisit ses canaux. |
 | Paramètres | `Settings\ModuleSettings` | Valeurs JSON persistantes, séparées par organisation, module et clé. |
 | Fichiers | `Storage\ModuleStorage` | Disque privé local, chemins isolés par organisation et module, traversal refusé. |

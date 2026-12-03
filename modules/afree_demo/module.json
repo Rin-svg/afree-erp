@@ -28,6 +28,14 @@
             "label": "Consulter l'état du module de démonstration"
         }
     ],
+    "menus": [
+        {
+            "id": "demo.probes",
+            "label": "Sondes du module de démonstration",
+            "route": "demo.probes",
+            "permission": "demo.probe.read"
+        }
+    ],
     "services": {
         "Afree\\Demo\\Contracts\\DemoStatus": "Afree\\Demo\\ActiveDemoStatus"
     },

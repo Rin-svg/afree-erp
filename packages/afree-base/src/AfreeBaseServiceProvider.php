@@ -18,6 +18,7 @@ use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Events\Idempotency;
+use Afree\Base\Contracts\Navigation\MenuCatalog;
 use Afree\Base\Contracts\Notifications\NotificationSender;
 use Afree\Base\Contracts\Numbering\DocumentNumberer;
 use Afree\Base\Contracts\Observability\CorrelationContext;
@@ -39,6 +40,7 @@ use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
+use Afree\Base\Navigation\ModuleMenuCatalog;
 use Afree\Base\Notifications\LaravelNotificationSender;
 use Afree\Base\Numbering\LockingDocumentNumberer;
 use Afree\Base\Observability\ContextCorrelation;
@@ -117,6 +119,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app->singleton(Idempotency::class, fn ($app): Idempotency => new DatabaseIdempotency(
             $app['db']->connection(),
         ));
+        $this->app->singleton(MenuCatalog::class, ModuleMenuCatalog::class);
         $this->app->singleton(NotificationSender::class, LaravelNotificationSender::class);
         $this->app->singleton(ModuleSettings::class, fn ($app): ModuleSettings => new DatabaseModuleSettings(
             $app['db']->connection(),
