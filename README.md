@@ -118,7 +118,7 @@ Après l'exécution des migrations d'un module, le socle vérifie que chaque nou
 
 - **Aucune dépendance du socle vers un module métier.**
 - Un module n'accède jamais aux tables, modèles Eloquent ou classes internes d'un autre module ; aucune clé étrangère SQL entre modules. Les références inter-modules sont des UUID vérifiés par un contrat public.
-- Les appels synchrones passent par des interfaces et DTO typés dans `Contracts/`. Les effets de bord passent par des événements métier immuables, versionnés et émis après commit.
+- Les transactions et contrats synchrones inter-modules suivent l'[ADR 0005](docs/adr/0005-transactions-inter-modules.md) : une transaction écrit uniquement dans son module, les appels synchrones restent en lecture/validation, et les changements d'état passent par l'outbox avec une cohérence éventuelle explicite.
 - Les consommateurs asynchrones sont idempotents ; les échecs ont des tentatives, une trace d'audit et une voie de reprise, sans perte silencieuse.
 - Chaque module déclare ses dépendances et capacités dans `module.json`. Les dépendances facultatives ont un adaptateur de repli explicite.
 - Les règles métier résident dans le domaine et les cas d'usage, pas dans les contrôleurs. Une transaction par cas d'usage ; les contrôleurs restent minces.
@@ -132,10 +132,10 @@ Après l'exécution des migrations d'un module, le socle vérifie que chaque nou
 
 - ~~Garantir la livraison sans perte des événements entre le commit et la mise en file.~~ Accepté dans l'[ADR 0001](docs/adr/0001-outbox-transactionnelle.md) : outbox transactionnelle, livraison au moins une fois, reprises, file morte, rejeu et consommateurs idempotents.
 - ~~Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.~~ Accepté dans l'[ADR 0002](docs/adr/0002-numerotation-sans-trou.md) : verrou de ligne dans la transaction du document, vérifié sur PostgreSQL avec des processus concurrents.
-- Délimiter les contrats transactionnels inter-modules : une réservation synchrone peut participer à la transaction de vente uniquement si elle partage la même connexion et si ce comportement est explicitement documenté et testé.
+- ~~Délimiter les contrats transactionnels inter-modules.~~ Accepté dans l'[ADR 0005](docs/adr/0005-transactions-inter-modules.md) : aucune atomicité SQL entre modules ; les processus multi-domaines sont durables, idempotents et compensables.
 - Confirmer les versions supportées de Laravel, PHP et des outils ainsi que les règles de compatibilité des manifests.
 
-Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation) et [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) ont été acceptées après validation des tests du socle. Les quatre décisions transversales principales sont désormais actives : outbox, numérotation, isolation et RBAC.
+Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation), [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) et [0005](docs/adr/0005-transactions-inter-modules.md) (transactions entre modules) sont acceptées. Les cinq décisions transversales principales sont désormais actives : outbox, numérotation, isolation, RBAC et cohérence inter-modules.
 
 ### Socle transversal disponible
 
@@ -152,6 +152,7 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Abonnements | `module.json` → `events`, `Events\EventListener` | Déclarer `publishes` et `subscribes` ; le relais n'appelle que les listeners des modules actifs, y compris en console. |
 | Idempotence | `Events\Idempotency` | `once(consommateur, messageId, callback)` dans chaque listener. |
 | Tests d'événements | `Testing\EventPublisherFake` | `EventPublisherFake::install($this->app)` ; seuls les événements des transactions validées sont retenus. |
+| Faux de contrats | `Contracts\Testing` | Faux en mémoire pour l'outbox, l'idempotence, l'audit, les notifications, les paramètres et le stockage ; détails dans [`docs/contracts/testing.md`](docs/contracts/testing.md). |
 | Menus | `module.json` → `menus`, `Navigation\Navigation` | `GET /api/v1/base/menu` : entrées des modules actifs, filtrées par permission. |
 | Jetons d'API | Sanctum, `afree:tokens:issue` | Les capacités d'un jeton restreignent les permissions de son utilisateur, sans jamais les étendre. |
 | Migrations | `module.json` → `table_prefix` | Toute requête hors préfixe (création, modification, écriture, clé étrangère vers un autre module) est refusée et annulée. |
@@ -228,7 +229,7 @@ DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_DATABASE=afree_test DB_USERNAME=afree D
 
 ### Tests de bout en bout
 
-Le scénario de référence est : créer un client, définir un produit et son stock, enregistrer une commande, la valider avec réservation atomique, la livrer, générer une facture, enregistrer le paiement, produire le rapport et retrouver les opérations par identifiant de corrélation. Les variantes d'échec (stock insuffisant, répétition d'événement ou de paiement, permission refusée, autre organisation) vérifient les transactions, l'idempotence et l'isolation.
+Le scénario de référence est : créer un client, définir un produit et son stock, enregistrer une commande en attente de réservation, confirmer la réservation par événement, livrer, générer une facture, enregistrer le paiement, produire le rapport et retrouver les opérations par identifiant de corrélation. Les variantes d'échec (stock insuffisant, répétition d'événement ou de paiement, permission refusée, autre organisation) vérifient les transactions locales, l'idempotence, les reprises et l'isolation.
 
 ## Feuille de route de référence
 
