@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Events\Modules\ModuleActivated;
 use Afree\Base\Modules\DiscoveredModule;
 use Afree\Base\Modules\Exceptions\DependencyException;
@@ -128,7 +127,8 @@ final class ModuleLifecycleTest extends TestCase
     public function test_failed_module_installation_rolls_back_schema_and_records_error_without_activation_event(): void
     {
         $failure = new \RuntimeException('Migration failed.');
-        $this->app->instance(ModuleMigrator::class, new class($failure) implements ModuleMigrator {
+        $this->app->instance(ModuleMigrator::class, new class($failure) implements ModuleMigrator
+        {
             public function __construct(private readonly \RuntimeException $failure) {}
 
             public function install(DiscoveredModule $module): void
