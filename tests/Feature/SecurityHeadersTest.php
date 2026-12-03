@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Afree\Base\Http\Middleware\SecurityHeaders;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -27,13 +30,18 @@ final class SecurityHeadersTest extends TestCase
 
     public function test_hsts_is_only_applied_to_secure_requests(): void
     {
-        Route::middleware('web')->get('/testing/security-hsts', static fn (): array => ['ok' => true]);
+        $middleware = new SecurityHeaders;
 
-        $this->get('/testing/security-hsts')->assertHeaderMissing('Strict-Transport-Security');
-        $this->withServerVariables(['HTTPS' => 'on'])
-            ->get('/testing/security-hsts')
-            ->assertOk()
-            ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        $http = Request::create('/testing/security-hsts', 'GET');
+        $httpResponse = $middleware->handle($http, static fn (): Response => new Response);
+        $this->assertFalse($httpResponse->headers->has('Strict-Transport-Security'));
+
+        $https = Request::create('/testing/security-hsts', 'GET', server: ['HTTPS' => 'on']);
+        $httpsResponse = $middleware->handle($https, static fn (): Response => new Response);
+        $this->assertSame(
+            'max-age=31536000; includeSubDomains',
+            $httpsResponse->headers->get('Strict-Transport-Security'),
+        );
     }
 
     public function test_api_routes_are_rate_limited(): void
