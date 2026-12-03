@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Afree\Base\Modules;
 
 use Afree\Base\Modules\Exceptions\ModuleStateException;
-use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Migrations\Migrator;
+use Illuminate\Support\Facades\Schema;
 
 final class LaravelModuleMigrator implements ModuleMigrator
 {
     public function __construct(
         private readonly Migrator $migrator,
-        private readonly ConnectionResolverInterface $connections,
     ) {}
 
     public function install(DiscoveredModule $module): void
@@ -24,8 +23,7 @@ final class LaravelModuleMigrator implements ModuleMigrator
         }
 
         $migrationDirectory = ModulePath::resolve($module->path, $migrationPath, directory: true);
-        $connection = $this->connections->connection($this->migrator->getConnection());
-        $schema = $connection->getSchemaBuilder();
+        $schema = Schema::connection($this->migrator->getConnection());
         $existingTables = $schema->getTableListing(schemaQualified: false);
 
         $this->migrator->run([$migrationDirectory], ['pretend' => false]);
