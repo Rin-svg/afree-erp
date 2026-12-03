@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Afree\Base\Contracts\Modules;
 
-use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\Exceptions\ModuleStateException;
+use Afree\Base\Modules\ModuleDiscovery;
 use Afree\Base\Modules\ModulePath;
 use Afree\Base\Modules\ModuleRegistry;
 use Afree\Base\Modules\ModuleState;

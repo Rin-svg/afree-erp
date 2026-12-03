@@ -148,6 +148,9 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Audit | `Audit\AuditTrail` | Écrit dans la transaction de l'appelant ; secrets masqués ; table en ajout seul (triggers). |
 | Événements | `Events\EventPublisher`, `Events\EventEnvelope` | Publier dans la transaction ; écouter `<nom>.v<version>` ; relais `afree:outbox:relay` planifié chaque minute. |
 | Idempotence | `Events\Idempotency` | `once(consommateur, messageId, callback)` dans chaque listener. |
+| Notifications | `Notifications\NotificationSender` | Envoi par le dispatcher Laravel ; la notification choisit ses canaux. |
+| Paramètres | `Settings\ModuleSettings` | Valeurs JSON persistantes, séparées par organisation, module et clé. |
+| Fichiers | `Storage\ModuleStorage` | Disque privé local, chemins isolés par organisation et module, traversal refusé. |
 | Numérotation | `Numbering\DocumentNumberer` | À appeler dans la transaction qui enregistre le document, le plus tard possible. |
 | Erreurs API | `Http\ProvidesProblemDetails` | Les exceptions métier décrivent leur document `application/problem+json`. |
 | Corrélation | `Observability\CorrelationContext` | En-tête `X-Correlation-Id`, propagé aux journaux, jobs, audit et événements. |

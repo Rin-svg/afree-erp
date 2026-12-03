@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Afree\Base\Notifications\LaravelNotificationSender;
+use Illuminate\Contracts\Notifications\Dispatcher;
+use Illuminate\Notifications\Notification;
+use Mockery;
+use PHPUnit\Framework\TestCase;
+
+final class NotificationSenderTest extends TestCase
+{
+    public function test_notifications_are_sent_through_laravels_dispatcher(): void
+    {
+        $recipient = new \stdClass;
+        $notification = new class extends Notification
+        {
+            public function via(object $notifiable): array
+            {
+                return [];
+            }
+        };
+        $dispatcher = Mockery::mock(Dispatcher::class);
+        $dispatcher->shouldReceive('send')->once()->with($recipient, $notification);
+
+        (new LaravelNotificationSender($dispatcher))->send($recipient, $notification);
+    }
+}

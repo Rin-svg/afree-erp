@@ -18,9 +18,12 @@ use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Events\Idempotency;
+use Afree\Base\Contracts\Notifications\NotificationSender;
 use Afree\Base\Contracts\Numbering\DocumentNumberer;
 use Afree\Base\Contracts\Observability\CorrelationContext;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
+use Afree\Base\Contracts\Settings\ModuleSettings;
+use Afree\Base\Contracts\Storage\ModuleStorage;
 use Afree\Base\Events\Inbox\DatabaseIdempotency;
 use Afree\Base\Events\Outbox\OutboxEventPublisher;
 use Afree\Base\Events\Outbox\OutboxSettings;
@@ -37,8 +40,11 @@ use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Base\Modules\ModuleRegistry;
 use Afree\Base\Numbering\LockingDocumentNumberer;
+use Afree\Base\Notifications\LaravelNotificationSender;
 use Afree\Base\Observability\ContextCorrelation;
 use Afree\Base\Organizations\ContextOrganization;
+use Afree\Base\Settings\DatabaseModuleSettings;
+use Afree\Base\Storage\LaravelModuleStorage;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -110,6 +116,15 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         ));
         $this->app->singleton(Idempotency::class, fn ($app): Idempotency => new DatabaseIdempotency(
             $app['db']->connection(),
+        ));
+        $this->app->singleton(NotificationSender::class, LaravelNotificationSender::class);
+        $this->app->singleton(ModuleSettings::class, fn ($app): ModuleSettings => new DatabaseModuleSettings(
+            $app['db']->connection(),
+            $app->make(OrganizationContext::class),
+        ));
+        $this->app->singleton(ModuleStorage::class, fn ($app): ModuleStorage => new LaravelModuleStorage(
+            $app->make('filesystem'),
+            $app->make(OrganizationContext::class),
         ));
         $this->app->singleton(OutboxSettings::class, fn (): OutboxSettings => OutboxSettings::fromConfig(
             (array) config('afree.outbox', []),
