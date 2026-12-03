@@ -10,7 +10,9 @@ use Afree\Base\Modules\DiscoveredModule;
 use Afree\Base\Modules\Exceptions\DependencyException;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
+use Afree\Demo\Contracts\DemoStatus;
 use Afree\Demo\DemoServiceProvider;
+use Afree\Demo\Events\DemoProbePinged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -68,6 +70,7 @@ final class ModuleLifecycleTest extends TestCase
         $this->assertTrue(Schema::hasTable('demo_probe'));
 
         $this->app->register(DemoServiceProvider::class);
+        $this->assertSame('active', $this->app->make(DemoStatus::class)->status());
         $this->getJson('/api/v1/demo/health')
             ->assertOk()
             ->assertExactJson([
@@ -85,6 +88,11 @@ final class ModuleLifecycleTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        event(new DemoProbePinged($probeId));
+        $this->assertDatabaseHas('demo_probe', [
+            'id' => $probeId,
+            'status' => 'pinged',
+        ]);
 
         $this->artisan('afree:modules:deactivate', ['module' => 'afree_demo'])->assertSuccessful();
 
@@ -94,6 +102,12 @@ final class ModuleLifecycleTest extends TestCase
         ]);
         $this->getJson('/api/v1/demo/health')->assertNotFound();
         $this->assertTrue(Schema::hasTable('demo_probe'));
+        $this->assertDatabaseHas('demo_probe', [
+            'id' => $probeId,
+            'status' => 'pinged',
+        ]);
+        DB::table('demo_probe')->where('id', $probeId)->update(['status' => 'ready']);
+        event(new DemoProbePinged($probeId));
         $this->assertDatabaseHas('demo_probe', [
             'id' => $probeId,
             'status' => 'ready',
@@ -171,6 +185,7 @@ final class ModuleLifecycleTest extends TestCase
             'Afree\\Fixture\\ConsumerServiceProvider',
             'fixtureconsumer_',
             ['afree_fixture_dependency' => '^0.1.0'],
+            [['command' => 'afree:modules:validate', 'frequency' => 'everyFiveMinutes']],
         );
 
         try {
@@ -194,12 +209,21 @@ final class ModuleLifecycleTest extends TestCase
                 'id' => 'afree_fixture_consumer',
                 'state' => 'active',
             ]);
+            $this->app->register(FixtureConsumerProvider::class);
+            $scheduled = collect($this->app->make(\Illuminate\Console\Scheduling\Schedule::class)->events())
+                ->first(static fn ($event): bool => str_contains($event->command, 'afree:modules:validate'));
+            $this->assertNotNull($scheduled);
+            $this->assertSame('*/5 * * * *', $scheduled->expression);
+            $this->assertTrue($scheduled->filtersPass($this->app));
+
             try {
                 $this->app->make(ModuleManager::class)->deactivate('afree_fixture_dependency');
                 $this->fail('A required active dependency must not be disabled.');
             } catch (DependencyException $exception) {
                 $this->assertStringContainsString('cannot be disabled', $exception->getMessage());
             }
+            $this->app->make(ModuleManager::class)->deactivate('afree_fixture_consumer');
+            $this->assertFalse($scheduled->filtersPass($this->app));
         } finally {
             unlink($dependencyPath.DIRECTORY_SEPARATOR.'module.json');
             unlink($consumerPath.DIRECTORY_SEPARATOR.'module.json');
@@ -216,6 +240,7 @@ final class ModuleLifecycleTest extends TestCase
 
     /**
      * @param  array<string, string>  $additionalDependencies
+     * @param  list<array{command: string, frequency: string}>  $schedules
      */
     private function createFixtureModule(
         string $path,
@@ -223,6 +248,7 @@ final class ModuleLifecycleTest extends TestCase
         string $provider,
         string $tablePrefix,
         array $additionalDependencies = [],
+        array $schedules = [],
     ): void {
         mkdir($path);
         file_put_contents($path.DIRECTORY_SEPARATOR.'module.json', json_encode([
@@ -241,6 +267,7 @@ final class ModuleLifecycleTest extends TestCase
                 'required' => ['afree_base' => '^0.1', ...$additionalDependencies],
                 'optional' => new \stdClass,
             ],
+            'schedules' => $schedules,
         ], JSON_THROW_ON_ERROR));
     }
 }

@@ -28,6 +28,14 @@
             "label": "Consulter l'état du module de démonstration"
         }
     ],
+    "services": {
+        "Afree\\Demo\\Contracts\\DemoStatus": "Afree\\Demo\\ActiveDemoStatus"
+    },
+    "events": {
+        "Afree\\Demo\\Events\\DemoProbePinged": [
+            "Afree\\Demo\\Listeners\\RecordDemoProbePing"
+        ]
+    },
     "routes": {
         "api": "routes/api.php",
         "prefix": "demo"

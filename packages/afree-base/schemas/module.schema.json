@@ -118,10 +118,27 @@
             "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$"
         },
         "events": {
-            "type": "object"
+            "type": "object",
+            "propertyNames": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+            },
+            "additionalProperties": {
+                "type": "array",
+                "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+                }
+            }
         },
         "services": {
-            "type": "object"
+            "type": "object",
+            "propertyNames": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+            },
+            "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+            }
         },
         "menus": {
             "type": "array"
@@ -130,7 +147,23 @@
             "type": "array"
         },
         "schedules": {
-            "type": "array"
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["command", "frequency"],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                    },
+                    "frequency": {
+                        "type": "string",
+                        "enum": ["everyMinute", "everyFiveMinutes", "everyTenMinutes", "hourly", "daily", "weekly"]
+                    }
+                }
+            }
         },
         "openapi": {
             "type": "string"

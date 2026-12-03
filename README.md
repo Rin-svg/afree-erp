@@ -73,6 +73,8 @@ PHP 8.3 est la version minimale déclarée par Composer et PHP 8.4 est utilisée
 
 Des dépendances facultatives (par exemple `sales → inventory`) sont permises uniquement si le module consommateur fournit un repli explicite. `afree_reporting` consomme les événements des modules actifs, sans lire directement leurs tables.
 
+Les fournisseurs des modules actifs enregistrent les services déclarés dans `services`, les listeners déclarés dans `events` et, en contexte console, les tâches déclarées dans `schedules`. Les listeners et tâches revérifient l'état du module à l'exécution ; une désactivation les rend inertes même si un worker long-vivant les avait déjà chargés.
+
 Le résolveur vérifie les contraintes SemVer des dépendances facultatives lorsqu'elles sont présentes, les place avant leur consommateur dans l'ordre de chargement, et ignore celles qui ne sont pas installées. L'ordre des modules indépendants est déterministe afin de rendre les validations et démarrages reproductibles.
 
 Les chemins `routes.api`, `routes.web` et `migrations` du manifeste sont vérifiés dès la validation du manifeste puis utilisés par le socle pour charger les ressources déclarées. Ils doivent rester relatifs au dossier du module ; les traversées de répertoires, chemins absents et liens symboliques sont refusés. Les routes API sont préfixées par `/api/v1/<routes.prefix>` et protégées par le contrôle d'état actif du module.

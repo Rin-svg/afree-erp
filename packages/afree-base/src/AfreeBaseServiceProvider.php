@@ -144,8 +144,9 @@ final class AfreeBaseServiceProvider extends ServiceProvider
                 OutboxReplayCommand::class,
             ]);
 
-            $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
                 $schedule->command('afree:outbox:relay')->everyMinute()->withoutOverlapping();
+                $this->registerActiveModuleProviders();
             });
         }
 
@@ -154,14 +155,19 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         }
 
         $this->app->booted(function (): void {
-            if (! Schema::hasTable('base_modules')) {
-                return;
-            }
-
-            foreach ($this->app->make(ModuleManager::class)->activeModules() as $module) {
-                $this->app->register($module->manifest->provider);
-            }
+            $this->registerActiveModuleProviders();
         });
+    }
+
+    private function registerActiveModuleProviders(): void
+    {
+        if (! Schema::hasTable('base_modules')) {
+            return;
+        }
+
+        foreach ($this->app->make(ModuleManager::class)->activeModules() as $module) {
+            $this->app->register($module->manifest->provider);
+        }
     }
 
     /**

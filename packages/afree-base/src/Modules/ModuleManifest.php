@@ -73,6 +73,30 @@ final readonly class ModuleManifest implements JsonSerializable
     }
 
     /**
+     * @return array<class-string, class-string>
+     */
+    public function serviceBindings(): array
+    {
+        return $this->data['services'] ?? [];
+    }
+
+    /**
+     * @return array<class-string, list<class-string>>
+     */
+    public function eventListeners(): array
+    {
+        return $this->data['events'] ?? [];
+    }
+
+    /**
+     * @return list<array{command: string, frequency: string}>
+     */
+    public function schedules(): array
+    {
+        return $this->data['schedules'] ?? [];
+    }
+
+    /**
      * Module short name used as the first segment of its permission codes
      * ("afree_sales" -> "sales").
      */
