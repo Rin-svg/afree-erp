@@ -1,6 +1,6 @@
 # 0003 — Isolation des données par organisation
 
-- Statut : Proposée
+- Statut : Acceptée
 - Date : 2026-12-02
 
 ## Contexte

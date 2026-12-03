@@ -4,12 +4,12 @@ Chaque ADR consigne une décision structurante, son contexte, les options écart
 
 | N° | Titre | Statut |
 |---|---|---|
-| [0001](0001-outbox-transactionnelle.md) | Outbox transactionnelle pour les événements inter-modules | Proposée |
-| [0002](0002-numerotation-sans-trou.md) | Numérotation documentaire sans trou | Proposée |
-| [0003](0003-isolation-par-organisation.md) | Isolation des données par organisation | Proposée |
-| [0004](0004-rbac-permissions-de-module.md) | RBAC fondé sur les permissions déclarées par les modules | Proposée |
+| [0001](0001-outbox-transactionnelle.md) | Outbox transactionnelle pour les événements inter-modules | Acceptée |
+| [0002](0002-numerotation-sans-trou.md) | Numérotation documentaire sans trou | Acceptée |
+| [0003](0003-isolation-par-organisation.md) | Isolation des données par organisation | Acceptée |
+| [0004](0004-rbac-permissions-de-module.md) | RBAC fondé sur les permissions déclarées par les modules | Acceptée |
 
-Les ADR restent « Proposée » jusqu'à leur validation en revue de PR par le propriétaire du dépôt.
+Les ADR marquées « Acceptée » sont actives pour l'implémentation. Toute évolution incompatible nécessite une nouvelle ADR qui remplace explicitement la précédente.
 
 ## Modèle
 

@@ -1,6 +1,6 @@
 # 0001 — Outbox transactionnelle pour les événements inter-modules
 
-- Statut : Proposée
+- Statut : Acceptée
 - Date : 2026-12-02
 
 ## Contexte

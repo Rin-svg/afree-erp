@@ -130,12 +130,12 @@ Après l'exécution des migrations d'un module, le socle vérifie que chaque nou
 
 ### Questions à trancher par ADR avant leur implémentation
 
-- ~~Garantir la livraison sans perte des événements entre le commit et la mise en file.~~ Proposé dans l'[ADR 0001](docs/adr/0001-outbox-transactionnelle.md) : outbox transactionnelle, livraison au moins une fois, reprises, file morte, rejeu et consommateurs idempotents.
-- ~~Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.~~ Proposé dans l'[ADR 0002](docs/adr/0002-numerotation-sans-trou.md) : verrou de ligne dans la transaction du document, vérifié sur PostgreSQL avec des processus concurrents.
+- ~~Garantir la livraison sans perte des événements entre le commit et la mise en file.~~ Accepté dans l'[ADR 0001](docs/adr/0001-outbox-transactionnelle.md) : outbox transactionnelle, livraison au moins une fois, reprises, file morte, rejeu et consommateurs idempotents.
+- ~~Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.~~ Accepté dans l'[ADR 0002](docs/adr/0002-numerotation-sans-trou.md) : verrou de ligne dans la transaction du document, vérifié sur PostgreSQL avec des processus concurrents.
 - Délimiter les contrats transactionnels inter-modules : une réservation synchrone peut participer à la transaction de vente uniquement si elle partage la même connexion et si ce comportement est explicitement documenté et testé.
 - Confirmer les versions supportées de Laravel, PHP et des outils ainsi que les règles de compatibilité des manifests.
 
-Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation) et [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) documentent les autres choix du socle. Toutes restent « Proposée » jusqu'à leur validation en revue.
+Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation) et [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) ont été acceptées après validation des tests du socle. Les quatre décisions transversales principales sont désormais actives : outbox, numérotation, isolation et RBAC.
 
 ### Socle transversal disponible
 
