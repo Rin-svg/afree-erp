@@ -112,6 +112,8 @@ Les routes enregistrées par un module utilisent un middleware qui revérifie so
 
 Si une migration échoue à l'activation, sa transaction (y compris les changements de schéma transactionnels) est annulée, le registre conserve l'état `error` et l'historique enregistre `installation_failed` avec la classe de l'exception. L'exception d'origine continue d'être remontée et aucun événement d'activation n'est publié.
 
+Après l'exécution des migrations d'un module, le socle vérifie que chaque nouvelle table porte le `table_prefix` déclaré. Une table hors préfixe fait échouer et annuler l'installation.
+
 ## Règles d'architecture non négociables
 
 - **Aucune dépendance du socle vers un module métier.**

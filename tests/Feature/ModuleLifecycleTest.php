@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Afree\Base\Authorization\RoleManager;
 use Afree\Base\Contracts\Navigation\MenuCatalog;
 use Afree\Base\Events\Modules\ModuleActivated;
+use Afree\Base\Identity\User;
 use Afree\Base\Modules\DiscoveredModule;
 use Afree\Base\Modules\Exceptions\DependencyException;
+use Afree\Base\Modules\Exceptions\ModuleStateException;
 use Afree\Base\Modules\ModuleManager;
 use Afree\Base\Modules\ModuleMigrator;
 use Afree\Demo\Contracts\DemoStatus;
@@ -18,7 +21,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Fixtures\FixtureConsumerProvider;
@@ -83,7 +85,19 @@ final class ModuleLifecycleTest extends TestCase
                     'status' => 'active',
                 ],
             ]);
-        Gate::before(static fn (mixed $user, string $ability): bool => true);
+        $this->assertSame([], $this->app->make(MenuCatalog::class)->items());
+
+        $organizationId = $this->createOrganization();
+        $user = User::query()->create([
+            'organization_id' => $organizationId,
+            'name' => 'Menu reader',
+            'email' => 'menu-reader@example.com',
+            'password' => 'a-long-passphrase',
+        ]);
+        $roles = $this->app->make(RoleManager::class);
+        $role = $roles->createRole($organizationId, 'menu-reader', 'Menu reader', ['demo.probe.read']);
+        $roles->assign($user, $role);
+        $this->actingAs($user);
         $this->assertSame(
             'demo.probes',
             $this->app->make(MenuCatalog::class)->items()[0]->id,
@@ -242,10 +256,95 @@ final class ModuleLifecycleTest extends TestCase
         }
     }
 
+    public function test_module_migrations_must_use_the_declared_table_prefix(): void
+    {
+        $this->registerFixtureProviders();
+        $moduleId = 'afree_fixture_dependency';
+        $modulePath = base_path('modules/'.$moduleId);
+        $this->assertDirectoryDoesNotExist($modulePath);
+        $this->createFixtureModule(
+            $modulePath,
+            $moduleId,
+            'Afree\\Fixture\\DependencyServiceProvider',
+            'fixturedependency_',
+        );
+        mkdir($modulePath.DIRECTORY_SEPARATOR.'migrations');
+
+        $manifestPath = $modulePath.DIRECTORY_SEPARATOR.'module.json';
+        $manifest = json_decode(
+            (string) file_get_contents($manifestPath),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+        $manifest['migrations'] = 'migrations';
+        file_put_contents($manifestPath, json_encode($manifest, JSON_THROW_ON_ERROR));
+        file_put_contents(
+            $modulePath.DIRECTORY_SEPARATOR.'migrations'.DIRECTORY_SEPARATOR.'2026_12_03_000001_create_unprefixed_probe.php',
+            <<<'PHP'
+            <?php
+
+            use Illuminate\Database\Migrations\Migration;
+            use Illuminate\Database\Schema\Blueprint;
+            use Illuminate\Support\Facades\Schema;
+
+            return new class extends Migration
+            {
+                public function up(): void
+                {
+                    Schema::create('unprefixed_probe', function (Blueprint $table): void {
+                        $table->id();
+                    });
+                }
+
+                public function down(): void
+                {
+                    Schema::dropIfExists('unprefixed_probe');
+                }
+            };
+            PHP,
+        );
+
+        try {
+            try {
+                $this->app->make(ModuleManager::class)->activate($moduleId);
+                $this->fail('Tables without the declared module prefix must be rejected.');
+            } catch (ModuleStateException $exception) {
+                $this->assertStringContainsString('without declared prefix', $exception->getMessage());
+            }
+
+            $this->assertFalse(Schema::hasTable('unprefixed_probe'));
+            $this->assertDatabaseHas('base_modules', [
+                'id' => $moduleId,
+                'state' => 'error',
+            ]);
+        } finally {
+            File::deleteDirectory($modulePath);
+        }
+    }
+
     private function registerFixtureProviders(): void
     {
-        class_alias(FixtureDependencyProvider::class, 'Afree\\Fixture\\DependencyServiceProvider');
-        class_alias(FixtureConsumerProvider::class, 'Afree\\Fixture\\ConsumerServiceProvider');
+        if (! class_exists('Afree\\Fixture\\DependencyServiceProvider', false)) {
+            class_alias(FixtureDependencyProvider::class, 'Afree\\Fixture\\DependencyServiceProvider');
+        }
+
+        if (! class_exists('Afree\\Fixture\\ConsumerServiceProvider', false)) {
+            class_alias(FixtureConsumerProvider::class, 'Afree\\Fixture\\ConsumerServiceProvider');
+        }
+    }
+
+    private function createOrganization(): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('base_organizations')->insert([
+            'id' => $id,
+            'name' => 'Menu test '.substr($id, 0, 8),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $id;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Afree\Base\Modules;
 
+use Afree\Base\Modules\Exceptions\ModuleStateException;
 use Illuminate\Database\Migrations\Migrator;
 
 final class LaravelModuleMigrator implements ModuleMigrator
@@ -21,7 +22,25 @@ final class LaravelModuleMigrator implements ModuleMigrator
         }
 
         $migrationDirectory = ModulePath::resolve($module->path, $migrationPath, directory: true);
+        $schema = $this->migrator->getConnection()->getSchemaBuilder();
+        $existingTables = $schema->getTableListing(schemaQualified: false);
 
         $this->migrator->run([$migrationDirectory], ['pretend' => false]);
+
+        $createdTables = array_diff(
+            $schema->getTableListing(schemaQualified: false),
+            $existingTables,
+        );
+        $unprefixedTables = array_values(array_filter(
+            $createdTables,
+            static fn (string $table): bool => ! str_starts_with($table, $module->manifest->tablePrefix),
+        ));
+
+        if ($unprefixedTables !== []) {
+            throw new ModuleStateException(
+                'Module ['.$module->manifest->id.'] created tables without declared prefix ['.
+                $module->manifest->tablePrefix.']: ['.implode(', ', $unprefixedTables).'].',
+            );
+        }
     }
 }
