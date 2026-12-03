@@ -63,17 +63,18 @@ abstract class ModuleServiceProvider extends ServiceProvider
     private function registerServices(string $moduleId, array $bindings): void
     {
         foreach ($bindings as $contract => $implementation) {
-            if (
-                (! interface_exists($contract) && ! class_exists($contract))
-                || ! class_exists($implementation)
-                || ! is_a($implementation, $contract, true)
-            ) {
-                throw new ModuleStateException(
-                    "Module [{$moduleId}] declares invalid service binding [{$contract} => {$implementation}].",
-                );
+            $contractExists = interface_exists($contract) || class_exists($contract);
+            $implementationIsValid = class_exists($implementation) && is_a($implementation, $contract, true);
+
+            if ($contractExists && $implementationIsValid) {
+                $this->app->bind($contract, $implementation);
+
+                continue;
             }
 
-            $this->app->bind($contract, $implementation);
+            throw new ModuleStateException(
+                "Module [{$moduleId}] declares invalid service binding [{$contract} => {$implementation}].",
+            );
         }
     }
 
@@ -85,17 +86,18 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $dispatcher = $this->app->make(Dispatcher::class);
 
         foreach ($events as $eventClass => $listeners) {
-            if (! class_exists($eventClass)) {
+            if (class_exists($eventClass) === false) {
                 throw new ModuleStateException(
                     "Module [{$moduleId}] declares missing event class [{$eventClass}].",
                 );
             }
 
             foreach ($listeners as $listenerClass) {
-                if (
-                    ! class_exists($listenerClass)
-                    || (! method_exists($listenerClass, 'handle') && ! method_exists($listenerClass, '__invoke'))
-                ) {
+                $listenerExists = class_exists($listenerClass);
+                $listenerIsCallable = method_exists($listenerClass, 'handle')
+                    || method_exists($listenerClass, '__invoke');
+
+                if ($listenerExists === false || $listenerIsCallable === false) {
                     throw new ModuleStateException(
                         "Module [{$moduleId}] declares invalid event listener [{$listenerClass}].",
                     );

@@ -13,12 +13,15 @@ use Afree\Base\Modules\ModuleMigrator;
 use Afree\Demo\Contracts\DemoStatus;
 use Afree\Demo\DemoServiceProvider;
 use Afree\Demo\Events\DemoProbePinged;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Fixtures\FixtureConsumerProvider;
+use Tests\Fixtures\FixtureDependencyProvider;
 use Tests\TestCase;
 
 final class ModuleLifecycleTest extends TestCase
@@ -210,7 +213,7 @@ final class ModuleLifecycleTest extends TestCase
                 'state' => 'active',
             ]);
             $this->app->register(FixtureConsumerProvider::class);
-            $scheduled = collect($this->app->make(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            $scheduled = collect($this->app->make(Schedule::class)->events())
                 ->first(static fn ($event): bool => str_contains($event->command, 'afree:modules:validate'));
             $this->assertNotNull($scheduled);
             $this->assertSame('*/5 * * * *', $scheduled->expression);
@@ -269,21 +272,5 @@ final class ModuleLifecycleTest extends TestCase
             ],
             'schedules' => $schedules,
         ], JSON_THROW_ON_ERROR));
-    }
-}
-
-final class FixtureDependencyProvider extends ModuleServiceProvider
-{
-    public static function declaredModuleId(): string
-    {
-        return 'afree_fixture_dependency';
-    }
-}
-
-final class FixtureConsumerProvider extends ModuleServiceProvider
-{
-    public static function declaredModuleId(): string
-    {
-        return 'afree_fixture_consumer';
     }
 }
