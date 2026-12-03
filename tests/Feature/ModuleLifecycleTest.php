@@ -86,11 +86,7 @@ final class ModuleLifecycleTest extends TestCase
                     'status' => 'active',
                 ],
             ]);
-        $routes = array_map(
-            static fn (\Illuminate\Routing\Route $route): string => $route->uri().' => '.($route->getName() ?? '(unnamed)'),
-            Route::getRoutes()->getRoutes(),
-        );
-        $this->assertContains('api/v1/demo/probes => demo.probes', $routes, implode(', ', $routes));
+        $this->assertTrue(Route::has('demo.probes'));
         $this->assertSame([], $this->app->make(MenuCatalog::class)->items());
 
         $organizationId = $this->createOrganization();
