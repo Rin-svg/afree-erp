@@ -103,7 +103,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
                 $dispatcher->listen(
                     $eventClass,
-                    function (string $_eventName, array $payload) use ($moduleId, $listenerClass): void {
+                    function (mixed ...$payload) use ($moduleId, $listenerClass): void {
                         if ($this->app->make(ModuleRegistry::class)->state($moduleId) !== ModuleState::Active) {
                             return;
                         }
