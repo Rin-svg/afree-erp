@@ -75,9 +75,6 @@ final class ModuleLifecycleTest extends TestCase
             'state' => 'active',
         ]);
         $this->assertTrue(Schema::hasTable('demo_probe'));
-        $installedAt = DB::table('base_modules')
-            ->where('id', 'afree_demo')
-            ->value('installed_at');
 
         $this->app->register(DemoServiceProvider::class);
         $this->assertSame('active', $this->app->make(DemoStatus::class)->status());
@@ -160,6 +157,9 @@ final class ModuleLifecycleTest extends TestCase
             'state' => 'installed',
         ]);
         $this->assertTrue(Schema::hasTable('demo_probe'));
+        $installedAt = DB::table('base_modules')
+            ->where('id', 'afree_demo')
+            ->value('installed_at');
 
         $this->artisan('afree:modules:install', ['module' => 'afree_demo'])
             ->assertSuccessful();

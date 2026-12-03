@@ -11,7 +11,9 @@ final class SecurityHeadersTest extends TestCase
 {
     public function test_security_headers_are_applied_to_http_responses(): void
     {
-        $this->get('/up')
+        Route::middleware('web')->get('/testing/security-headers', static fn (): array => ['ok' => true]);
+
+        $this->get('/testing/security-headers')
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'DENY')
@@ -25,9 +27,11 @@ final class SecurityHeadersTest extends TestCase
 
     public function test_hsts_is_only_applied_to_secure_requests(): void
     {
-        $this->get('/up')->assertHeaderMissing('Strict-Transport-Security');
+        Route::middleware('web')->get('/testing/security-hsts', static fn (): array => ['ok' => true]);
+
+        $this->get('/testing/security-hsts')->assertHeaderMissing('Strict-Transport-Security');
         $this->withServerVariables(['HTTPS' => 'on'])
-            ->get('/up')
+            ->get('/testing/security-hsts')
             ->assertOk()
             ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
