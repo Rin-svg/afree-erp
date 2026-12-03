@@ -9,14 +9,13 @@ use Afree\Base\Contracts\Navigation\MenuItem;
 use Afree\Base\Modules\Exceptions\ModuleStateException;
 use Afree\Base\Modules\ModuleManager;
 use Illuminate\Contracts\Auth\Access\Gate;
-use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Route;
 
 final class ModuleMenuCatalog implements MenuCatalog
 {
     public function __construct(
         private readonly ModuleManager $modules,
         private readonly Gate $gate,
-        private readonly Router $router,
     ) {}
 
     /**
@@ -34,7 +33,7 @@ final class ModuleMenuCatalog implements MenuCatalog
                     continue;
                 }
 
-                if (! $this->router->has($declaration['route'])) {
+                if (! Route::has($declaration['route'])) {
                     throw new ModuleStateException(
                         "Module [{$module->manifest->id}] declares menu route [{$declaration['route']}] that is not registered.",
                     );
