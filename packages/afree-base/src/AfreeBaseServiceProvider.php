@@ -33,7 +33,6 @@ use Afree\Base\Events\Outbox\OutboxSettings;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Http\Middleware\ResolveOrganization;
-use Afree\Base\Http\Middleware\SecurityHeaders;
 use Afree\Base\Http\Problems\ProblemDetailsRenderer;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
@@ -154,8 +153,6 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         RateLimiter::for('api', static fn ($request): Limit => Limit::perMinute(
             $request->user() ? 120 : 60,
         )->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
-        $this->app['router']->pushMiddlewareToGroup('web', SecurityHeaders::class);
-        $this->app['router']->pushMiddlewareToGroup('api', SecurityHeaders::class);
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
         $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
         $this->registerHttpConcerns();
