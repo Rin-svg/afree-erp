@@ -1,0 +1,16 @@
+{
+    "name": "afree/partners",
+    "description": "Afree-ERP module afree_partners",
+    "type": "library",
+    "version": "0.1.0",
+    "require": {
+        "php": "^8.3",
+        "afree/base": "0.1.0",
+        "illuminate/support": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Afree\\Partners\\": "src/"
+        }
+    }
+}

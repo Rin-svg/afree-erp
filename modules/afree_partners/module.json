@@ -1,0 +1,30 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_partners",
+    "name": "Partners",
+    "version": "0.1.0",
+    "description": "Afree-ERP business module.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Partners",
+    "provider": "Afree\\Partners\\PartnersServiceProvider",
+    "table_prefix": "afreepartners_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^0.1"
+        },
+        "optional": {}
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "prefix": "partners"
+    },
+    "migrations": "migrations"
+}
