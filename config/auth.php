@@ -42,6 +42,15 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // API tokens are checked against base_personal_access_tokens (see
+        // Afree\Base\Identity\PersonalAccessToken). No provider: a token
+        // already identifies its user, and its abilities narrow that user's
+        // permissions, never widen them.
+        'sanctum' => [
+            'driver' => 'sanctum',
+            'provider' => null,
+        ],
     ],
 
     /*
