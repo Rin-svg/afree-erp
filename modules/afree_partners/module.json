@@ -1,9 +1,9 @@
 {
     "$schema": "../../packages/afree-base/schemas/module.schema.json",
     "id": "afree_partners",
-    "name": "Partners",
+    "name": "Partenaires",
     "version": "0.1.0",
-    "description": "Afree-ERP business module.",
+    "description": "Référentiel commun des clients et fournisseurs, de leurs contacts et de leurs adresses.",
     "authors": [
         {
             "name": "Afree-ERP contributors"
@@ -21,6 +21,34 @@
             "afree_base": "^0.1"
         },
         "optional": {}
+    },
+    "permissions": [
+        { "code": "partners.partner.read", "label": "Consulter les partenaires" },
+        { "code": "partners.partner.create", "label": "Créer un partenaire" },
+        { "code": "partners.partner.update", "label": "Modifier un partenaire" },
+        { "code": "partners.partner.archive", "label": "Archiver un partenaire" },
+        { "code": "partners.partner.import", "label": "Importer des partenaires" },
+        { "code": "partners.contact.read", "label": "Consulter les contacts" },
+        { "code": "partners.contact.manage", "label": "Gérer les contacts" },
+        { "code": "partners.address.read", "label": "Consulter les adresses" },
+        { "code": "partners.address.manage", "label": "Gérer les adresses" }
+    ],
+    "menus": [
+        {
+            "id": "partners.section",
+            "label": "Partenaires",
+            "path": "/partners",
+            "icon": "users",
+            "order": 100
+        }
+    ],
+    "events": {
+        "publishes": [
+            "partners.partner_created.v1",
+            "partners.partner_updated.v1",
+            "partners.partner_archived.v1"
+        ],
+        "subscribes": {}
     },
     "routes": {
         "api": "routes/api.php",
