@@ -24,5 +24,5 @@ Le README impose des permissions nommées `module.ressource.action`, une exposit
 
 - Les droits sont chargés une fois par requête ou par job (liaison *scoped*). `RoleManager` vide ce cache après chaque modification.
 - La désactivation d'un module retire immédiatement l'effet de ses permissions, sans supprimer les attributions : elles reprennent effet à la réactivation.
-- L'authentification API par jetons (Sanctum) reste à brancher. Le `Gate` fonctionne déjà avec tout utilisateur authentifié qui implémente `HasOrganization`.
-- Tests : `ManifestPermissionsTest`, `ModulePermissionsTest` et `RoleBasedAccessTest`.
+- L'authentification API par jetons (Sanctum) est branchée : le guard `sanctum` est déclaré dans `config/auth.php`, les routes API utilisent `auth:sanctum` et `afree:tokens:issue` délivre des jetons à capacités limitées. Un jeton ne peut utiliser que les capacités reçues, et seulement celles que les rôles de son utilisateur accordent.
+- Tests : `ManifestPermissionsTest`, `ModulePermissionsTest`, `RoleBasedAccessTest`, `ApiTokensTest` et `DemoModuleScenarioTest`.
