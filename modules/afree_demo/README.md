@@ -13,6 +13,7 @@ Module de référence du contrat Afree-ERP v0.1.0. Il sert d'exemple aux dix éq
 | Contrôleur mince, validation et erreurs RFC 9457 | `src/Http/ProbeController.php` |
 | Événement public versionné | `src/Contracts/Events/ProbeRecorded.php` |
 | Listener déclaré dans le manifeste et idempotent | `src/Listeners/RecordProbeActivity.php` |
+| Publication après commit vérifiée avec le faux du bus (`EventPublisherFake`) | `tests/Feature/DemoEventPublicationTest.php` |
 | Contrat d'API | `docs/openapi.yaml` |
 
 ## Utilisation
