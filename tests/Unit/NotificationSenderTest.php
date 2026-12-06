@@ -8,11 +8,14 @@ use Afree\Base\Notifications\LaravelNotificationSender;
 use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Notifications\Notification;
 use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 
 final class NotificationSenderTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     public function test_notifications_are_sent_through_laravels_dispatcher(): void
     {
         $recipient = new \stdClass;
