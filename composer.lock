@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b5756770b2c8632a986aa2577691a950",
+    "content-hash": "a8d50c0b46da82a9a6bd94e072ff3b0a",
     "packages": [
         {
             "name": "afree/base",
@@ -63,6 +63,31 @@
                 }
             },
             "description": "Demonstration module used to verify the Afree-ERP module contract",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "afree/partners",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/afree_partners",
+                "reference": "d2b98fd012a8adee952579100457affb3874f1ba"
+            },
+            "require": {
+                "afree/base": "0.1.0",
+                "illuminate/support": "^12.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Afree\\Partners\\": "src/"
+                }
+            },
+            "description": "Afree-ERP module afree_partners",
             "transport-options": {
                 "symlink": true,
                 "relative": true
