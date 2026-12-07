@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Afree\Partners\Http\AddressController;
+use Afree\Partners\Http\ContactController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', static fn (): array => [
@@ -10,3 +12,21 @@ Route::get('/health', static fn (): array => [
         'status' => 'active',
     ],
 ]);
+
+$uuid = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
+
+Route::middleware('auth:sanctum')->where(['partner' => $uuid, 'contact' => $uuid, 'address' => $uuid])->group(static function (): void {
+    // Contacts of a partner
+    Route::get('/{partner}/contacts', [ContactController::class, 'index'])->middleware('can:partners.contact.read');
+    Route::get('/{partner}/contacts/{contact}', [ContactController::class, 'show'])->middleware('can:partners.contact.read');
+    Route::post('/{partner}/contacts', [ContactController::class, 'store'])->middleware('can:partners.contact.manage');
+    Route::patch('/{partner}/contacts/{contact}', [ContactController::class, 'update'])->middleware('can:partners.contact.manage');
+    Route::delete('/{partner}/contacts/{contact}', [ContactController::class, 'destroy'])->middleware('can:partners.contact.manage');
+
+    // Addresses of a partner
+    Route::get('/{partner}/addresses', [AddressController::class, 'index'])->middleware('can:partners.address.read');
+    Route::get('/{partner}/addresses/{address}', [AddressController::class, 'show'])->middleware('can:partners.address.read');
+    Route::post('/{partner}/addresses', [AddressController::class, 'store'])->middleware('can:partners.address.manage');
+    Route::patch('/{partner}/addresses/{address}', [AddressController::class, 'update'])->middleware('can:partners.address.manage');
+    Route::delete('/{partner}/addresses/{address}', [AddressController::class, 'destroy'])->middleware('can:partners.address.manage');
+});

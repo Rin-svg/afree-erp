@@ -1,0 +1,348 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Partenaires
+  version: 0.1.0
+  description: >
+    Référentiel des clients et fournisseurs. Cette première version décrit les
+    contacts et adresses d'un partenaire ; les autres routes du module y seront
+    ajoutées. Les erreurs suivent la RFC 9457 (application/problem+json).
+servers:
+  - url: /api/v1/partners
+security:
+  - bearerToken: []
+paths:
+  /health:
+    get:
+      operationId: partnersHealth
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+
+  /{partner}/contacts:
+    parameters:
+      - $ref: '#/components/parameters/PartnerId'
+    get:
+      operationId: listPartnerContacts
+      summary: Lister les contacts d'un partenaire
+      description: Nécessite partners.contact.read. Le contact principal est listé en premier.
+      responses:
+        '200':
+          description: Contacts du partenaire.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Contact'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addPartnerContact
+      summary: Ajouter un contact
+      description: >
+        Nécessite partners.contact.manage. Le premier contact devient principal ;
+        un nouveau contact principal remplace le précédent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/ContactResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /{partner}/contacts/{contact}:
+    parameters:
+      - $ref: '#/components/parameters/PartnerId'
+      - name: contact
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPartnerContact
+      summary: Consulter un contact
+      responses:
+        '200':
+          $ref: '#/components/responses/ContactResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updatePartnerContact
+      summary: Modifier un contact
+      description: Nécessite partners.contact.manage. Seuls les champs envoyés sont modifiés.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/ContactResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removePartnerContact
+      summary: Supprimer un contact
+      description: Si c'était le contact principal, le plus ancien contact restant le devient.
+      responses:
+        '204':
+          description: Contact supprimé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+
+  /{partner}/addresses:
+    parameters:
+      - $ref: '#/components/parameters/PartnerId'
+    get:
+      operationId: listPartnerAddresses
+      summary: Lister les adresses d'un partenaire
+      description: Nécessite partners.address.read.
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [billing, delivery]
+      responses:
+        '200':
+          description: Adresses du partenaire.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Address'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addPartnerAddress
+      summary: Ajouter une adresse
+      description: >
+        Nécessite partners.address.manage. Pour chaque type, la première adresse
+        est l'adresse par défaut ; une nouvelle adresse par défaut remplace la précédente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/AddressResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /{partner}/addresses/{address}:
+    parameters:
+      - $ref: '#/components/parameters/PartnerId'
+      - name: address
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPartnerAddress
+      summary: Consulter une adresse
+      responses:
+        '200':
+          $ref: '#/components/responses/AddressResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updatePartnerAddress
+      summary: Modifier une adresse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/AddressResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removePartnerAddress
+      summary: Supprimer une adresse
+      description: Si c'était l'adresse par défaut, la plus ancienne adresse restante du même type le devient.
+      responses:
+        '204':
+          description: Adresse supprimée.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  parameters:
+    PartnerId:
+      name: partner
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Contact:
+      type: object
+      required: [id, partner_id, first_name, last_name, is_primary, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        partner_id: { type: string, format: uuid }
+        first_name: { type: string }
+        last_name: { type: string }
+        job_title: { type: [string, 'null'] }
+        email: { type: [string, 'null'], format: email }
+        phone: { type: [string, 'null'] }
+        is_primary: { type: boolean }
+        created_at: { type: string, format: date-time }
+    ContactInput:
+      type: object
+      properties:
+        first_name: { type: string, maxLength: 100 }
+        last_name: { type: string, maxLength: 100 }
+        job_title: { type: [string, 'null'], maxLength: 100 }
+        email: { type: [string, 'null'], format: email }
+        phone: { type: [string, 'null'], maxLength: 50 }
+        is_primary: { type: boolean }
+    Address:
+      type: object
+      required: [id, partner_id, type, line1, city, country, is_default, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        partner_id: { type: string, format: uuid }
+        type: { type: string, enum: [billing, delivery] }
+        line1: { type: string }
+        line2: { type: [string, 'null'] }
+        city: { type: string }
+        postal_code: { type: [string, 'null'] }
+        country: { type: string, examples: [CM] }
+        is_default: { type: boolean }
+        created_at: { type: string, format: date-time }
+    AddressInput:
+      type: object
+      properties:
+        type: { type: string, enum: [billing, delivery] }
+        line1: { type: string, maxLength: 255 }
+        line2: { type: [string, 'null'], maxLength: 255 }
+        city: { type: string, maxLength: 100 }
+        postal_code: { type: [string, 'null'], maxLength: 20 }
+        country: { type: string, minLength: 2, maxLength: 2 }
+        is_default: { type: boolean }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlation_id: { type: string }
+  responses:
+    ContactResponse:
+      description: Un contact.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Contact'
+    AddressResponse:
+      description: Une adresse.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Address'
+    Problem:
+      description: Erreur au format RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

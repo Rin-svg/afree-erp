@@ -54,5 +54,6 @@
         "api": "routes/api.php",
         "prefix": "partners"
     },
-    "migrations": "migrations"
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
 }
