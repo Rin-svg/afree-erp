@@ -17,6 +17,7 @@ WORKDIR /var/www/html
 
 COPY composer.json composer.lock ./
 COPY packages/afree-base/composer.json packages/afree-base/composer.json
+COPY modules/afree_catalog/composer.json modules/afree_catalog/composer.json
 COPY modules/afree_demo/composer.json modules/afree_demo/composer.json
 COPY modules/afree_partners/composer.json modules/afree_partners/composer.json
 RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --optimize-autoloader
