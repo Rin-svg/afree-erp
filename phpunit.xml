@@ -17,6 +17,7 @@
             <directory>app</directory>
             <directory>packages/afree-base/src</directory>
             <directory>modules/afree_demo/src</directory>
+            <directory>modules/afree_partners/src</directory>
         </include>
     </source>
     <php>
