@@ -74,7 +74,9 @@ final class ModuleApiContractTest extends TestCase
                     continue;
                 }
 
-                $documented[] = strtoupper($method).' '.$spec['servers'][0]['url'].$path;
+                // Laravel registers the collection route without a trailing
+                // slash, so both sides are normalized before comparing.
+                $documented[] = rtrim(strtoupper($method).' '.$spec['servers'][0]['url'].$path, '/');
                 $this->assertNotEmpty($operation['responses'] ?? null, "[{$id}] {$method} {$path} has no responses");
                 $this->assertArrayHasKey('operationId', $operation, "[{$id}] {$method} {$path} has no operationId");
                 $operationIds[] = $operation['operationId'];
@@ -92,12 +94,13 @@ final class ModuleApiContractTest extends TestCase
      */
     private function moduleApiRoutes(DiscoveredModule $module): array
     {
-        $prefix = 'api/v1/'.$module->manifest->routePrefix().'/';
+        $prefix = 'api/v1/'.$module->manifest->routePrefix();
         $routes = [];
 
         /** @var Route $route */
         foreach ($this->app['router']->getRoutes()->getRoutes() as $route) {
-            if (! str_starts_with($route->uri(), $prefix)) {
+            // The collection route has no trailing slash ("api/v1/partners").
+            if ($route->uri() !== $prefix && ! str_starts_with($route->uri(), $prefix.'/')) {
                 continue;
             }
 
