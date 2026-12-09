@@ -1,0 +1,47 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_catalog",
+    "name": "Catalogue produits et services",
+    "version": "0.1.0",
+    "description": "Référentiel des articles vendus et achetés, avec prix, taxes et historique des produits.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Catalog",
+    "provider": "Afree\\Catalog\\CatalogServiceProvider",
+    "table_prefix": "catalog_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^0.1"
+        },
+        "optional": {}
+    },
+    "permissions": [
+        { "code": "catalog.history.read", "label": "Consulter l'historique des produits" }
+    ],
+    "services": {
+        "Afree\\Catalog\\Contracts\\Services\\ProductHistoryQuery": "Afree\\Catalog\\Infrastructure\\EloquentProductHistoryQuery",
+        "Afree\\Catalog\\Contracts\\Services\\ProductPriceHistoryQuery": "Afree\\Catalog\\Infrastructure\\EloquentProductPriceHistoryQuery"
+    },
+    "events": {
+        "publishes": [
+            "catalog.product_created.v1",
+            "catalog.product_updated.v1",
+            "catalog.product_price_changed.v1",
+            "catalog.product_archived.v1"
+        ],
+        "subscribes": {
+            "catalog.product_created.v1": ["Afree\\Catalog\\Listeners\\RecordProductHistory"],
+            "catalog.product_updated.v1": ["Afree\\Catalog\\Listeners\\RecordProductHistory"],
+            "catalog.product_price_changed.v1": ["Afree\\Catalog\\Listeners\\RecordProductHistory"],
+            "catalog.product_archived.v1": ["Afree\\Catalog\\Listeners\\RecordProductHistory"]
+        }
+    },
+    "migrations": "migrations"
+}
