@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Afree\Partners\Http\AddressController;
 use Afree\Partners\Http\ContactController;
+use Afree\Partners\Http\PartnerController;
+use Afree\Partners\Http\PartnerImportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', static fn (): array => [
@@ -16,6 +18,14 @@ Route::get('/health', static fn (): array => [
 $uuid = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 
 Route::middleware('auth:sanctum')->where(['partner' => $uuid, 'contact' => $uuid, 'address' => $uuid])->group(static function (): void {
+    // Partners
+    Route::get('/', [PartnerController::class, 'index'])->middleware('can:partners.partner.read');
+    Route::post('/', [PartnerController::class, 'store'])->middleware('can:partners.partner.create');
+    Route::post('/import', [PartnerImportController::class, 'store'])->middleware('can:partners.partner.import');
+    Route::get('/{partner}', [PartnerController::class, 'show'])->middleware('can:partners.partner.read');
+    Route::patch('/{partner}', [PartnerController::class, 'update'])->middleware('can:partners.partner.update');
+    Route::post('/{partner}/archive', [PartnerController::class, 'archive'])->middleware('can:partners.partner.archive');
+
     // Contacts of a partner
     Route::get('/{partner}/contacts', [ContactController::class, 'index'])->middleware('can:partners.contact.read');
     Route::get('/{partner}/contacts/{contact}', [ContactController::class, 'show'])->middleware('can:partners.contact.read');
