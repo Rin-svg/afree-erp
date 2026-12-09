@@ -7,5 +7,6 @@ parameters:
         - app
         - packages/afree-base/src
         - modules/afree_demo/src
+        - modules/afree_partners/src
         - tests
     tmpDir: storage/framework/cache/phpstan
