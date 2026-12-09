@@ -1,30 +1,232 @@
 openapi: 3.1.0
 info:
   title: Afree-ERP — module Partenaires
-  version: 0.1.0
+  version: 0.2.0
   description: >
-    Référentiel des clients et fournisseurs. Cette première version décrit les
-    contacts et adresses d'un partenaire ; les autres routes du module y seront
-    ajoutées. Les erreurs suivent la RFC 9457 (application/problem+json).
+    Référentiel commun des clients et fournisseurs de l'organisation courante,
+    avec leurs contacts et leurs adresses, ainsi que l'import CSV. Toutes les
+    erreurs suivent la RFC 9457 (application/problem+json).
 servers:
   - url: /api/v1/partners
 security:
   - bearerToken: []
+tags:
+  - name: Partenaires
+    description: Référentiel des clients et fournisseurs.
+  - name: Contacts
+    description: Personnes de contact d'un partenaire.
+  - name: Adresses
+    description: Adresses de facturation et de livraison.
+  - name: Import
+    description: Chargement en masse depuis un fichier CSV.
 paths:
   /health:
     get:
       operationId: partnersHealth
+      tags: [Partenaires]
       summary: État du module
       security: []
       responses:
         '200':
           description: Le module est actif.
+        '429':
+          $ref: '#/components/responses/Problem'
+
+  /:
+    get:
+      operationId: listPartners
+      tags: [Partenaires]
+      summary: Lister les partenaires
+      description: >
+        Nécessite partners.partner.read. Tri stable par nom puis identifiant ;
+        la pagination est stable d'une requête à l'autre.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, archived]
+        - name: q
+          in: query
+          required: false
+          description: Recherche partielle sur le nom.
+          schema:
+            type: string
+            maxLength: 255
+        - name: is_customer
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: is_supplier
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Page de partenaires.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Partner'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPartner
+      tags: [Partenaires]
+      summary: Créer un partenaire
+      description: >
+        Nécessite partners.partner.create. Le partenaire est créé actif ; il doit
+        être client et/ou fournisseur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/PartnerResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /import:
+    post:
+      operationId: importPartners
+      tags: [Import]
+      summary: Importer des partenaires depuis un fichier CSV
+      description: >
+        Nécessite partners.partner.import. Première ligne : en-tête avec au
+        moins la colonne name (insensible à la casse) ; colonnes reconnues :
+        is_customer, is_supplier, email, phone, tax_number. Chaque ligne est
+        créée ou refusée avec son numéro et la raison ; un nom déjà présent
+        (dans la base ou plus haut dans le fichier) est un doublon refusé.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Rapport de l'import.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ImportReport'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /{partner}:
+    parameters:
+      - $ref: '#/components/parameters/PartnerId'
+    get:
+      operationId: getPartner
+      tags: [Partenaires]
+      summary: Consulter un partenaire
+      description: Nécessite partners.partner.read.
+      responses:
+        '200':
+          $ref: '#/components/responses/PartnerResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updatePartner
+      tags: [Partenaires]
+      summary: Modifier un partenaire
+      description: >
+        Nécessite partners.partner.update. Seuls les champs envoyés sont
+        modifiés ; un partenaire archivé ne peut plus être modifié (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/PartnerResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /{partner}/archive:
+    parameters:
+      - $ref: '#/components/parameters/PartnerId'
+    post:
+      operationId: archivePartner
+      tags: [Partenaires]
+      summary: Archiver un partenaire
+      description: >
+        Nécessite partners.partner.archive. Un partenaire archivé reste
+        consultable mais n'accepte plus de modification. L'opération est
+        idempotente.
+      responses:
+        '200':
+          $ref: '#/components/responses/PartnerResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
 
   /{partner}/contacts:
     parameters:
       - $ref: '#/components/parameters/PartnerId'
     get:
       operationId: listPartnerContacts
+      tags: [Contacts]
       summary: Lister les contacts d'un partenaire
       description: Nécessite partners.contact.read. Le contact principal est listé en premier.
       responses:
@@ -48,6 +250,7 @@ paths:
           $ref: '#/components/responses/Problem'
     post:
       operationId: addPartnerContact
+      tags: [Contacts]
       summary: Ajouter un contact
       description: >
         Nécessite partners.contact.manage. Le premier contact devient principal ;
@@ -83,6 +286,7 @@ paths:
           format: uuid
     get:
       operationId: getPartnerContact
+      tags: [Contacts]
       summary: Consulter un contact
       responses:
         '200':
@@ -95,6 +299,7 @@ paths:
           $ref: '#/components/responses/Problem'
     patch:
       operationId: updatePartnerContact
+      tags: [Contacts]
       summary: Modifier un contact
       description: Nécessite partners.contact.manage. Seuls les champs envoyés sont modifiés.
       requestBody:
@@ -118,6 +323,7 @@ paths:
           $ref: '#/components/responses/Problem'
     delete:
       operationId: removePartnerContact
+      tags: [Contacts]
       summary: Supprimer un contact
       description: Si c'était le contact principal, le plus ancien contact restant le devient.
       responses:
@@ -137,6 +343,7 @@ paths:
       - $ref: '#/components/parameters/PartnerId'
     get:
       operationId: listPartnerAddresses
+      tags: [Adresses]
       summary: Lister les adresses d'un partenaire
       description: Nécessite partners.address.read.
       parameters:
@@ -167,6 +374,7 @@ paths:
           $ref: '#/components/responses/Problem'
     post:
       operationId: addPartnerAddress
+      tags: [Adresses]
       summary: Ajouter une adresse
       description: >
         Nécessite partners.address.manage. Pour chaque type, la première adresse
@@ -202,6 +410,7 @@ paths:
           format: uuid
     get:
       operationId: getPartnerAddress
+      tags: [Adresses]
       summary: Consulter une adresse
       responses:
         '200':
@@ -214,6 +423,7 @@ paths:
           $ref: '#/components/responses/Problem'
     patch:
       operationId: updatePartnerAddress
+      tags: [Adresses]
       summary: Modifier une adresse
       requestBody:
         required: true
@@ -236,6 +446,7 @@ paths:
           $ref: '#/components/responses/Problem'
     delete:
       operationId: removePartnerAddress
+      tags: [Adresses]
       summary: Supprimer une adresse
       description: Si c'était l'adresse par défaut, la plus ancienne adresse restante du même type le devient.
       responses:
@@ -264,6 +475,54 @@ components:
         type: string
         format: uuid
   schemas:
+    PageMeta:
+      type: object
+      required: [current_page, per_page, total, last_page]
+      properties:
+        current_page: { type: integer, minimum: 1 }
+        per_page: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        last_page: { type: integer, minimum: 1 }
+    Partner:
+      type: object
+      required: [id, name, is_customer, is_supplier, status, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        is_customer: { type: boolean }
+        is_supplier: { type: boolean }
+        email: { type: [string, 'null'], format: email }
+        phone: { type: [string, 'null'] }
+        tax_number: { type: [string, 'null'] }
+        status: { type: string, enum: [active, archived] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    PartnerInput:
+      type: object
+      description: >
+        name est obligatoire à la création. À la modification, seuls les champs
+        envoyés sont pris en compte.
+      properties:
+        name: { type: string, maxLength: 255 }
+        is_customer: { type: boolean, default: false }
+        is_supplier: { type: boolean, default: false }
+        email: { type: [string, 'null'], format: email }
+        phone: { type: [string, 'null'], maxLength: 50 }
+        tax_number: { type: [string, 'null'], maxLength: 64 }
+    ImportReport:
+      type: object
+      required: [imported, rejected, errors]
+      properties:
+        imported: { type: integer, minimum: 0 }
+        rejected: { type: integer, minimum: 0 }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [line, message]
+            properties:
+              line: { type: integer, minimum: 1 }
+              message: { type: string }
     Contact:
       type: object
       required: [id, partner_id, first_name, last_name, is_primary, created_at]
@@ -320,6 +579,16 @@ components:
         detail: { type: string }
         correlation_id: { type: string }
   responses:
+    PartnerResponse:
+      description: Un partenaire.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Partner'
     ContactResponse:
       description: Un contact.
       content:
