@@ -12,6 +12,9 @@
     "namespace": "Afree\\Partners",
     "provider": "Afree\\Partners\\PartnersServiceProvider",
     "table_prefix": "afreepartners_",
+    "services": {
+        "Afree\\Partners\\Contracts\\PartnerDirectory": "Afree\\Partners\\PartnerDirectoryLookup"
+    },
     "compatibility": {
         "afree_erp": ">=0.1.0 <1.0.0",
         "php": ">=8.3"
