@@ -6,6 +6,7 @@
     "require": {
         "php": "^8.3",
         "afree/base": "0.1.0",
+        "afree/catalog": "0.1.0",
         "afree/demo": "0.1.0",
         "afree/partners": "0.1.0",
         "laravel/framework": "^12.0",
@@ -40,6 +41,13 @@
         {
             "type": "path",
             "url": "packages/afree-base",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "modules/afree_catalog",
             "options": {
                 "symlink": true
             }
