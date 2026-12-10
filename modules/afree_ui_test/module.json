@@ -1,0 +1,42 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_ui_test",
+    "name": "Module de test de l’interface",
+    "version": "0.1.0",
+    "description": "Vérifie l’interface web de base et le chargement des routes d’un module actif.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Ui\\Test",
+    "provider": "Afree\\Ui\\Test\\UiTestServiceProvider",
+    "table_prefix": "afreeuitest_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^0.1"
+        },
+        "optional": {}
+    },
+    "menus": [
+        {
+            "id": "ui_test.dashboard",
+            "label": "Module de test",
+            "path": "/ui-test",
+            "route": "ui_test.dashboard",
+            "icon": "flask",
+            "order": 10
+        }
+    ],
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "ui-test"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}

@@ -46,9 +46,12 @@ abstract class ModuleServiceProvider extends ServiceProvider
             $prefix = $type === 'api'
                 ? 'api/v1/'.$module->manifest->routePrefix()
                 : $module->manifest->routePrefix();
+            $middleware = $type === 'api'
+                ? ['throttle:api', 'afree.module:'.$moduleId, 'afree.organization']
+                : ['web', 'afree.module:'.$moduleId, 'afree.organization'];
 
             Route::prefix($prefix)
-                ->middleware(['throttle:api', 'afree.module:'.$moduleId, 'afree.organization'])
+                ->middleware($middleware)
                 ->group($routePath);
         }
 

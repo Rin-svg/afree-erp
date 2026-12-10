@@ -272,16 +272,19 @@ make install
 # Remplacer DB_PASSWORD dans .env par un mot de passe local non partagé.
 make up
 make activate-demo
+docker compose exec app php artisan afree:modules:activate afree_ui_test
 ```
 
 `make up` démarre `app` (PHP-FPM), `web` (Nginx), `db` (PostgreSQL), `redis`, `mailpit`, ainsi que `scheduler` (relais de l'outbox chaque minute) et `queue` (jobs en file). Seul `app` prépare la base ; `scheduler` et `queue` attendent qu'il soit sain.
 
 Le démarrage du conteneur `app` attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
 
-L'interface hôte répond sur `http://localhost:8080` et Mailpit sur `http://localhost:8025`. Le module exemple expose `GET /api/v1/demo/health` après activation. Pour vérifier le démarrage :
+Le tableau de bord du socle répond sur `http://localhost:8080`, Mailpit sur `http://localhost:8025` et le module de test expose son interface sur `http://localhost:8080/ui-test` après activation. Le module exemple expose `GET /api/v1/demo/health`. Pour vérifier le démarrage :
 
 ```bash
 docker compose ps
+curl http://localhost:8080
+curl http://localhost:8080/ui-test
 curl http://localhost:8080/api/v1/demo/health
 ```
 

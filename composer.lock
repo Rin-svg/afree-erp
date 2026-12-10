@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cb8c748d02fa3fa1e3e2899d893c8662",
+    "content-hash": "ca606568fcc748d367bd39448f778c13",
     "packages": [
         {
             "name": "afree/base",
@@ -100,7 +100,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/afree_partners",
-                "reference": "d2b98fd012a8adee952579100457affb3874f1ba"
+                "reference": "7f691af6711711207378996ae685891a5dba32fb"
             },
             "require": {
                 "afree/base": "0.1.0",
@@ -114,6 +114,31 @@
                 }
             },
             "description": "Afree-ERP module afree_partners",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "afree/ui-test",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/afree_ui_test",
+                "reference": "18587b0126542c256b539abaa36d3d80fa1b58b9"
+            },
+            "require": {
+                "afree/base": "0.1.0",
+                "illuminate/support": "^12.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Afree\\Ui\\Test\\": "src/"
+                }
+            },
+            "description": "Afree-ERP module afree_ui_test",
             "transport-options": {
                 "symlink": true,
                 "relative": true

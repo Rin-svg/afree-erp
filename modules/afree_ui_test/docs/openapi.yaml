@@ -1,0 +1,33 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module de test de l’interface
+  version: 0.1.0
+  description: Contrat de santé du module de test de l’interface web.
+servers:
+  - url: /api/v1/ui-test
+paths:
+  /health:
+    get:
+      operationId: uiTestHealth
+      summary: État du module de test
+      responses:
+        '200':
+          description: Le module est actif.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [module, status]
+                    properties:
+                      module:
+                        type: string
+                        const: afree_ui_test
+                      status:
+                        type: string
+                        const: active
+        '404':
+          description: Le module est désactivé.
