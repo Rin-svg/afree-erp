@@ -1,0 +1,37 @@
+.ui-test-notes { margin-top: 30px; padding: 26px; border: 1px solid #e9e5e9; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px #2c233008; }
+.ui-test-notes-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.ui-test-notes-heading .eyebrow { display: block; margin-bottom: 7px; }
+.ui-test-notes-heading h2 { margin: 0; color: #29242c; font-size: 20px; font-weight: 700; letter-spacing: -.035em; }
+.ui-test-note-count { padding: 7px 10px; border: 1px solid #eee7ed; border-radius: 999px; color: #714b67; background: #faf6f9; font-size: 10px; font-weight: 650; white-space: nowrap; }
+.ui-test-notes-grid { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.25fr); align-items: start; gap: 20px; }
+.ui-test-note-form { display: grid; gap: 11px; padding: 19px; border: 1px solid #eee9ed; border-radius: 8px; background: #fcfbfc; }
+.ui-test-note-form > label { color: #39343d; font-size: 12px; font-weight: 700; }
+.ui-test-note-form > p { margin: -5px 0 2px; color: #817a84; font-size: 10px; line-height: 1.6; }
+.ui-test-note-form textarea { width: 100%; min-height: 120px; resize: vertical; padding: 12px; border: 1px solid #ded9df; border-radius: 6px; outline: none; color: #29252d; background: #fff; font: inherit; font-size: 12px; line-height: 1.6; }
+.ui-test-note-form textarea:focus { border-color: #9e7894; box-shadow: 0 0 0 3px #714b6715; }
+.ui-test-note-form textarea::placeholder { color: #a49da7; }
+.ui-test-note-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ui-test-note-form-footer small { color: #89828c; font-size: 9px; }
+.ui-test-note-form .landing-button { min-height: 38px; padding: 0 13px; font-size: 10px; }
+.ui-test-note-list { display: grid; gap: 10px; }
+.ui-test-note { padding: 16px; border: 1px solid #eee9ed; border-radius: 8px; background: #fff; }
+.ui-test-note > p { margin: 0; color: #443e47; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ui-test-note footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; padding-top: 10px; border-top: 1px solid #f0edf0; color: #928b95; font-size: 9px; }
+.ui-test-note footer form { margin: 0; }
+.ui-test-note-delete { padding: 4px 7px; border: 0; border-radius: 4px; color: #8d5b68; background: transparent; cursor: pointer; font-size: 9px; font-weight: 650; }
+.ui-test-note-delete:hover { background: #faf1f3; }
+.ui-test-notes-empty { display: grid; min-height: 155px; align-content: center; justify-items: center; padding: 20px; border: 1px dashed #e6dfe5; border-radius: 8px; text-align: center; }
+.ui-test-empty-mark { color: #d99a2b; font-size: 22px; }
+.ui-test-notes-empty strong { margin-top: 9px; color: #504852; font-size: 12px; }
+.ui-test-notes-empty p { margin: 6px 0 0; color: #89828c; font-size: 10px; line-height: 1.6; }
+.ui-test-flash { margin: 0 0 16px; padding: 11px 13px; border: 1px solid #d9eee2; border-radius: 6px; color: #23774d; background: #f5fcf7; font-size: 11px; }
+.ui-test-field-error { margin: 0; color: #a53434; font-size: 10px; }
+
+@media (max-width: 700px) {
+    .ui-test-notes { margin-top: 20px; padding: 17px; }
+    .ui-test-notes-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-test-notes *, .ui-test-notes *::before, .ui-test-notes *::after { transition-duration: .01ms !important; }
+}
