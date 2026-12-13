@@ -155,6 +155,7 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Faux de contrats | `Contracts\Testing` | Faux en mémoire pour l'outbox, l'idempotence, l'audit, les notifications, les paramètres et le stockage ; détails dans [`docs/contracts/testing.md`](docs/contracts/testing.md). |
 | Menus | `module.json` → `menus`, `Navigation\Navigation` | `GET /api/v1/base/menu` : entrées des modules actifs, filtrées par permission. |
 | Jetons d'API | Sanctum, `afree:tokens:issue` | Les capacités d'un jeton restreignent les permissions de son utilisateur, sans jamais les étendre. |
+| Connexion web | `Afree\Base\Identity\User` et guard Laravel `web` | Comptes stockés dans `base_users`, mot de passe haché, session régénérée à la connexion, comptes inactifs refusés et tentatives limitées à 5 par minute. Les écrans web métier exigent une session authentifiée. |
 | Migrations | `module.json` → `table_prefix` | Toute requête hors préfixe (création, modification, écriture, clé étrangère vers un autre module) est refusée et annulée. |
 | Contrat d'API | `module.json` → `openapi` | Les routes du module et son `openapi.yaml` doivent correspondre exactement (vérifié par les tests). |
 | Navigation | `Navigation\MenuCatalog` | Entrées de menu des seuls modules actifs, permission contrôlée et route nommée vérifiée. |
@@ -168,6 +169,8 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 Le module [`afree_demo`](modules/afree_demo/README.md) est l'exemple de référence : il utilise chacun de ces contrats dans un même cas d'usage.
 
 Le relais de l'outbox nécessite le planificateur Laravel. Docker Compose le lance dans le service `scheduler` (`schedule:work`), à côté du service `queue` (`queue:work`). En dehors de Docker, utiliser `php artisan schedule:work` ou une tâche cron `schedule:run`.
+
+Le compte initial est créé par l'administrateur, sans identifiants de démonstration ni inscription publique. Après les migrations, exécuter `php artisan afree:users:create` : l'assistant crée l'organisation si nécessaire et le compte dans la base, demande le mot de passe sans l'afficher et refuse les mots de passe de moins de 12 caractères. Accéder ensuite à `http://localhost:8080/login`.
 
 ## Structure du dépôt
 

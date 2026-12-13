@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Afree\Base\Identity\User;
 use Afree\Ui\Test\UiTestServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class DashboardInterfaceTest extends TestCase
@@ -14,7 +17,8 @@ final class DashboardInterfaceTest extends TestCase
 
     public function test_base_dashboard_renders_without_an_active_business_module(): void
     {
-        $this->get('/')
+        $this->actingAs($this->createUser())
+            ->get('/')
             ->assertOk()
             ->assertSee('Afree-ERP')
             ->assertSee('Vue d’ensemble')
@@ -28,7 +32,11 @@ final class DashboardInterfaceTest extends TestCase
         $this->artisan('afree:modules:activate', ['module' => 'afree_ui_test'])->assertSuccessful();
         $this->app->register(UiTestServiceProvider::class);
 
-        $this->get('/')
+        $this->get('/ui-test')
+            ->assertRedirect(route('login'));
+
+        $this->actingAs($this->createUser())
+            ->get('/')
             ->assertOk()
             ->assertSee('Module de test')
             ->assertSee('href="/ui-test"', escape: false);
@@ -52,5 +60,23 @@ final class DashboardInterfaceTest extends TestCase
 
         $this->get('/ui-test')->assertNotFound();
         $this->getJson('/api/v1/ui-test/health')->assertNotFound();
+    }
+
+    private function createUser(): User
+    {
+        $organizationId = (string) Str::uuid();
+        DB::table('base_organizations')->insert([
+            'id' => $organizationId,
+            'name' => 'Organisation '.substr($organizationId, 0, 8),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return User::query()->create([
+            'organization_id' => $organizationId,
+            'name' => 'Test User',
+            'email' => 'test.user@example.com',
+            'password' => 'a-strong-password',
+        ]);
     }
 }
