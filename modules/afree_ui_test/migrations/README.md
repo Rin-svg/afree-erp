@@ -1,3 +1,5 @@
 # UiTest migrations
 
-Add reversible, prefixed migrations for this module here.
+The team-notes table is prefixed with `afreeuitest_` and stores each entry's
+organization and author UUID. It intentionally has no foreign keys into the
+base module.

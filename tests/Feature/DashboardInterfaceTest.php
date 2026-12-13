@@ -43,9 +43,10 @@ final class DashboardInterfaceTest extends TestCase
 
         $this->get('/ui-test')
             ->assertOk()
-            ->assertSee('Module activé')
-            ->assertSee('Routage modulaire')
-            ->assertSee('Layout partagé chargé par le module');
+            ->assertSee('Notes de l’équipe')
+            ->assertSee('Ajouter une note')
+            ->assertSee('Aucune note pour le moment')
+            ->assertSee('css/ui-test.css');
 
         $this->getJson('/api/v1/ui-test/health')
             ->assertOk()
@@ -62,7 +63,42 @@ final class DashboardInterfaceTest extends TestCase
         $this->getJson('/api/v1/ui-test/health')->assertNotFound();
     }
 
-    private function createUser(): User
+    public function test_team_notes_are_persisted_and_isolated_by_organization(): void
+    {
+        $this->artisan('afree:modules:discover')->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_ui_test'])->assertSuccessful();
+        $this->app->register(UiTestServiceProvider::class);
+
+        $author = $this->createUser();
+        $this->actingAs($author);
+
+        $this->post('/ui-test/notes', ['content' => 'Préparer le point de lundi'])
+            ->assertRedirect('/ui-test');
+
+        $noteId = DB::table('afreeuitest_notes')
+            ->where('organization_id', $author->organization_id)
+            ->value('id');
+
+        $this->assertDatabaseHas('afreeuitest_notes', [
+            'id' => $noteId,
+            'organization_id' => $author->organization_id,
+            'user_id' => $author->id,
+            'content' => 'Préparer le point de lundi',
+        ]);
+        $this->get('/ui-test')->assertSee('Préparer le point de lundi');
+
+        $otherOrganizationUser = $this->createUser('other@example.com');
+        $this->actingAs($otherOrganizationUser);
+        $this->get('/ui-test')->assertDontSee('Préparer le point de lundi');
+        $this->delete('/ui-test/notes/'.$noteId)->assertNotFound();
+        $this->assertDatabaseHas('afreeuitest_notes', ['id' => $noteId]);
+
+        $this->actingAs($author);
+        $this->delete('/ui-test/notes/'.$noteId)->assertRedirect('/ui-test');
+        $this->assertDatabaseMissing('afreeuitest_notes', ['id' => $noteId]);
+    }
+
+    private function createUser(string $email = 'test.user@example.com'): User
     {
         $organizationId = (string) Str::uuid();
         DB::table('base_organizations')->insert([
@@ -75,7 +111,7 @@ final class DashboardInterfaceTest extends TestCase
         return User::query()->create([
             'organization_id' => $organizationId,
             'name' => 'Test User',
-            'email' => 'test.user@example.com',
+            'email' => $email,
             'password' => 'a-strong-password',
         ]);
     }
