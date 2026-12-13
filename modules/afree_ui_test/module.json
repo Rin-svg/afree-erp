@@ -3,7 +3,7 @@
     "id": "afree_ui_test",
     "name": "Module de test de l’interface",
     "version": "0.1.0",
-    "description": "Vérifie l’interface web de base et le chargement des routes d’un module actif.",
+    "description": "Démontre l’interface modulaire avec un carnet de notes partagé par organisation.",
     "authors": [
         {
             "name": "Afree-ERP contributors"

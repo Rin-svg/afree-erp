@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600&amp;display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Caveat:700&amp;display=swap">
+    @yield('head')
     <style>
         :root {
             color-scheme: light;
