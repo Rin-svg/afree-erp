@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Stocks
+  version: 0.1.0
+  description: >
+    Entrepôts, niveaux de stock, mouvements, réservations et inventaires
+    physiques. Cette première version ne décrit que la route de santé ; les
+    autres routes du module y seront ajoutées au fur et à mesure. Les erreurs
+    suivent la RFC 9457 (application/problem+json).
+servers:
+  - url: /api/v1/inventory
+security:
+  - bearerToken: []
+paths:
+  /health:
+    get:
+      operationId: inventoryHealth
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
