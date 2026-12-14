@@ -85,7 +85,7 @@ final class TaxRateQueryFakeTest extends TestCase
         foreach ($this->fakes->productQuery->search(null) as $product) {
             $this->assertNotNull(
                 $this->fakes->taxRateQuery->findById($product->taxRateId),
-                'Le produit ' . $product->sku . ' pointe vers un taux de TVA inexistant',
+                'Le produit '.$product->sku.' pointe vers un taux de TVA inexistant',
             );
         }
     }

@@ -78,7 +78,7 @@ final class UnitQueryFakeTest extends TestCase
         foreach ($this->fakes->productQuery->search(null) as $product) {
             $this->assertNotNull(
                 $this->fakes->unitQuery->findById($product->unitId),
-                'Le produit ' . $product->sku . ' pointe vers une unite inexistante',
+                'Le produit '.$product->sku.' pointe vers une unite inexistante',
             );
         }
     }
