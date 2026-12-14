@@ -224,6 +224,9 @@
                     <span>{{ $item->label }}</span>
                 </a>
             @endforeach
+            <a class="nav-link{{ request()->routeIs('account.api-tokens') ? ' active' : '' }}" href="{{ route('account.api-tokens') }}" @if (request()->routeIs('account.api-tokens')) aria-current="page" @endif>
+                <span>Jetons API</span>
+            </a>
         </nav>
         <div class="header-actions">
             <span class="environment"><span class="status-dot" aria-hidden="true"></span>Environnement de test</span>

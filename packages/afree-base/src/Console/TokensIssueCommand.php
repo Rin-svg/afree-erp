@@ -9,6 +9,7 @@ use Afree\Base\Identity\User;
 use Illuminate\Console\Command;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Issues a Sanctum API token for a user. The token can only use the
@@ -26,10 +27,16 @@ final class TokensIssueCommand extends Command
 
     public function handle(ConnectionInterface $database): int
     {
+        if (app()->isProduction()) {
+            $this->error('In production, issue tokens from the authenticated account security page.');
+
+            return self::FAILURE;
+        }
+
         $user = User::query()->where('email', mb_strtolower(trim((string) $this->argument('email'))))->first();
 
-        if ($user === null) {
-            $this->error('Unknown user.');
+        if ($user === null || ! $user->is_active) {
+            $this->error('Unknown or inactive user.');
 
             return self::FAILURE;
         }
@@ -62,12 +69,26 @@ final class TokensIssueCommand extends Command
         }
 
         $days = $this->option('expires');
-        $expiresAt = is_numeric($days) ? Carbon::now()->addDays(max(1, (int) $days)) : null;
+        $expirationDays = $days === null || $days === ''
+            ? (int) config('afree.api_tokens.default_expiration_days', 90)
+            : filter_var($days, FILTER_VALIDATE_INT);
+        $maximumExpirationDays = (int) config('afree.api_tokens.maximum_expiration_days', 365);
 
-        $token = $user->createToken((string) $this->argument('name'), $abilities, $expiresAt);
+        if (! is_int($expirationDays) || $expirationDays < 1 || $expirationDays > $maximumExpirationDays) {
+            $this->error("Token expiration must be an integer between 1 and {$maximumExpirationDays} days.");
+
+            return self::INVALID;
+        }
+
+        $expiresAt = Carbon::now()->addDays($expirationDays);
+        $token = null;
+
+        DB::transaction(function () use ($user, $abilities, $expiresAt, &$token): void {
+            $token = $user->createToken((string) $this->argument('name'), $abilities, $expiresAt);
+        });
 
         $this->line('Copy this token now, it will not be shown again:');
-        $this->line($token->plainTextToken);
+        $this->line($token?->plainTextToken ?? throw new \LogicException('Token creation failed.'));
 
         return self::SUCCESS;
     }

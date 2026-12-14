@@ -31,4 +31,9 @@ return [
         // organization exists, requests without an authenticated user use it.
         'single_organization_fallback' => (bool) env('AFREE_SINGLE_ORGANIZATION_FALLBACK', true),
     ],
+
+    'api_tokens' => [
+        'default_expiration_days' => (int) env('AFREE_API_TOKEN_DEFAULT_EXPIRATION_DAYS', 90),
+        'maximum_expiration_days' => (int) env('AFREE_API_TOKEN_MAXIMUM_EXPIRATION_DAYS', 365),
+    ],
 ];
