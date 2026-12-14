@@ -6,7 +6,9 @@ namespace Tests\Feature;
 
 use Afree\Base\Authorization\RoleManager;
 use Afree\Base\Identity\User;
+use App\Security\MfaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -40,6 +42,11 @@ final class AccountAdministrationTest extends TestCase
             administrator: true,
         );
         $roles->assign($this->administrator, $administratorRoleId);
+        $this->administrator->forceFill([
+            'mfa_secret' => Crypt::encryptString('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'),
+            'mfa_enabled_at' => now(),
+        ])->save();
+        $this->administrator->refresh();
         $this->memberRoleId = $roles->createRole(
             $this->organizationId,
             'member',
@@ -73,6 +80,14 @@ final class AccountAdministrationTest extends TestCase
             'action' => 'base.user.created',
             'subject_id' => $member->id,
         ]);
+
+        $this->actingAs($this->administrator)->patch(route('admin.users.update', $member->id), [
+            'name' => $member->name,
+            'email' => $member->email,
+            'is_active' => '1',
+            'role_ids' => [$this->memberRoleId],
+        ])->assertRedirect(route('admin.users'));
+        $this->assertSame(0, $member->fresh()?->auth_version);
 
         $foreignOrganizationId = $this->createOrganization();
         $foreignRoleId = $this->app->make(RoleManager::class)->createRole(
@@ -168,6 +183,37 @@ final class AccountAdministrationTest extends TestCase
         $this->actingAs($this->administrator)->get(route('admin.roles'))
             ->assertOk()
             ->assertSee('Rôles et permissions');
+    }
+
+    public function test_administrator_can_reset_another_users_lost_mfa_factor(): void
+    {
+        $member = User::query()->create([
+            'organization_id' => $this->organizationId,
+            'name' => 'Member',
+            'email' => 'mfa-member@example.com',
+            'password' => 'a-long-enough-password',
+        ]);
+        $member->forceFill([
+            'mfa_secret' => Crypt::encryptString('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'),
+            'mfa_enabled_at' => now(),
+        ])->save();
+        $this->app->make(MfaService::class)->replaceRecoveryCodes($member);
+        $token = $member->createToken('mfa-member', ['base.audit.read'])->accessToken;
+
+        $this->actingAs($this->administrator)->delete(route('admin.users.mfa.reset', $member->id))
+            ->assertRedirect(route('admin.users'));
+
+        $member->refresh();
+        $this->assertNull($member->mfa_enabled_at);
+        $this->assertNull($member->mfa_secret);
+        $this->assertSame(1, $member->auth_version);
+        $this->assertDatabaseMissing('base_personal_access_tokens', ['id' => $token->getKey()]);
+        $this->assertDatabaseMissing('base_user_recovery_codes', ['user_id' => $member->id]);
+        $this->assertDatabaseHas('base_audit_log', [
+            'actor_id' => $this->administrator->id,
+            'action' => 'base.user.mfa_reset',
+            'subject_id' => $member->id,
+        ]);
     }
 
     public function test_administrator_can_create_and_update_least_privilege_roles(): void

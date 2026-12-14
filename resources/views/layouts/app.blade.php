@@ -219,6 +219,9 @@
             <a class="nav-link{{ request()->routeIs('dashboard') ? ' active' : '' }}" href="/" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                 <span>Vue d’ensemble</span>
             </a>
+            <a class="nav-link{{ request()->routeIs('account.security') ? ' active' : '' }}" href="{{ route('account.security') }}" @if (request()->routeIs('account.security')) aria-current="page" @endif>
+                <span>Sécurité du compte</span>
+            </a>
             @foreach ($navigation as $item)
                 <a class="nav-link{{ request()->is(ltrim($item->path, '/')) ? ' active' : '' }}" href="{{ $item->path }}" @if (request()->is(ltrim($item->path, '/'))) aria-current="page" @endif>
                     <span>{{ $item->label }}</span>

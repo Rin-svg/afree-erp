@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -109,6 +110,7 @@ final class UserAdministrationController
                 Rule::exists('base_roles', 'id')->where('organization_id', $organizationId),
             ],
         ]);
+        $validated['is_active'] = filter_var($validated['is_active'], FILTER_VALIDATE_BOOL);
 
         DB::transaction(function () use ($validated, $user, $actor, $organizationId, $roles, $audit): void {
             DB::table('base_organizations')->where('id', $organizationId)->lockForUpdate()->firstOrFail();
@@ -152,6 +154,7 @@ final class UserAdministrationController
                 'email' => $validated['email'],
                 'is_active' => $validated['is_active'],
                 'auth_version' => (int) $user->auth_version + ($wasActive !== $validated['is_active'] ? 1 : 0),
+                'remember_token' => $wasActive && ! $validated['is_active'] ? Str::random(60) : $user->remember_token,
             ])->save();
 
             $currentRoleIds = DB::table('base_user_roles')
@@ -185,6 +188,49 @@ final class UserAdministrationController
         });
 
         return redirect()->route('admin.users')->with('status', 'Compte mis à jour.');
+    }
+
+    public function resetMfa(
+        Request $request,
+        string $userId,
+        OrganizationContext $organizations,
+        AuditTrail $audit,
+    ): RedirectResponse {
+        $actor = $this->user($request);
+        $organizationId = $organizations->require();
+        if ($actor->id === $userId) {
+            throw ValidationException::withMessages([
+                'mfa' => 'Un administrateur ne peut pas réinitialiser son propre facteur.',
+            ]);
+        }
+
+        DB::transaction(function () use ($userId, $organizationId, $audit): void {
+            DB::table('base_organizations')->where('id', $organizationId)->lockForUpdate()->firstOrFail();
+            $user = User::query()
+                ->where('organization_id', $organizationId)
+                ->whereKey($userId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($user->mfa_enabled_at === null) {
+                throw ValidationException::withMessages(['mfa' => 'Aucun facteur MFA actif à réinitialiser.']);
+            }
+
+            $user->forceFill([
+                'mfa_secret' => null,
+                'mfa_enabled_at' => null,
+                'mfa_last_counter' => null,
+                'auth_version' => (int) $user->auth_version + 1,
+                'remember_token' => Str::random(60),
+            ])->save();
+            $user->tokens()->delete();
+            DB::table('base_user_recovery_codes')->where('user_id', $user->getKey())->delete();
+            $audit->record('base.user.mfa_reset', 'base_user', (string) $user->getKey(), [
+                'after' => ['mfa_enabled' => false],
+            ]);
+        });
+
+        return redirect()->route('admin.users')->with('status', 'Facteur réinitialisé. Le compte devra le configurer à nouveau.');
     }
 
     private function hasOtherActiveAdministrator(User $user, string $organizationId): bool

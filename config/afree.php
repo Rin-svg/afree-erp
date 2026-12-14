@@ -36,4 +36,9 @@ return [
         'default_expiration_days' => (int) env('AFREE_API_TOKEN_DEFAULT_EXPIRATION_DAYS', 90),
         'maximum_expiration_days' => (int) env('AFREE_API_TOKEN_MAXIMUM_EXPIRATION_DAYS', 365),
     ],
+
+    'trusted_proxies' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('TRUSTED_PROXIES', '')),
+    ))),
 ];

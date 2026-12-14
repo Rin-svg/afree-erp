@@ -7,7 +7,7 @@ Ce document distingue les contrôles présents dans le dépôt des procédures e
 
 ## Décision actuelle
 
-**Ne pas considérer le dépôt comme prêt pour une production contenant des données réelles.** La connexion, l'administration de base des utilisateurs et des rôles et le cycle de vie des jetons sont implémentés. MFA, récupération de compte et procédures de déploiement et d'exploitation de production restent des bloqueurs.
+**Ne pas considérer le dépôt comme prêt pour une production contenant des données réelles.** La connexion, l'administration des utilisateurs/rôles, MFA et récupération de mot de passe sont implémentées. Le déploiement, la configuration et l'exploitation de production restent à valider dans l'environnement cible.
 
 ## Exigences obligatoires
 
@@ -49,16 +49,17 @@ Ce document distingue les contrôles présents dans le dépôt des procédures e
 
 | Domaine | Contrôles présents | Écarts et conséquence |
 |---|---|---|
-| Connexion web | Pas d'inscription publique ; hachage Laravel ; limitation à 5 tentatives par minute et par adresse/IP, plus une limite par IP ; session régénérée à la connexion ; déconnexion invalidante ; comptes inactifs refusés à la connexion. Voir `AuthenticatedSessionController`, `AppServiceProvider` et `WebAuthenticationTest`. | Aucun parcours web de récupération ou de changement de mot de passe trouvé. MFA non implémentée. Le contrôle des paramètres de session de production reste à la charge du déploiement. |
+| Connexion web | Pas d'inscription publique ; hachage Laravel ; limitation à 5 tentatives par minute et par adresse/IP ; session régénérée à la connexion ; déconnexion invalidante ; comptes inactifs refusés. Les administrateurs doivent activer MFA avant d'accéder aux fonctions privilégiées ; TOTP est vérifié à la connexion, les codes de récupération sont à usage unique et les codes TOTP déjà utilisés sont rejetés. `mfa_secret` est chiffré, les codes de récupération hachés. | Le secret de chiffrement dépend de `APP_KEY` : sa gestion et sa rotation doivent être testées avant déploiement. Les paramètres de session de production doivent être configurés et validés. |
+| Récupération du compte | Routes de demande et de réinitialisation de mot de passe ; réponse identique si l'adresse existe ou non ; limitation par IP et durée du jeton limitée à 60 minutes. Une réinitialisation incrémente `auth_version`, révoque les jetons API et conserve MFA afin que le lien seul ne contourne pas le second facteur. | Le transport d'e-mail doit être configuré avec TLS, surveillé et testé en production. Une perte simultanée du facteur et de tous les codes de récupération nécessite une procédure d'assistance contrôlée. |
 | Comptes et rôles | `afree:users:create` est un bootstrap à usage unique du premier administrateur. Les pages protégées `/admin/users` et `/admin/roles` permettent de créer et modifier les comptes, affecter des rôles, gérer les permissions et désactiver/réactiver un utilisateur. Cloisonnement par organisation, audit et conservation d'au moins un administrateur actif sont imposés côté serveur. | Aucun mécanisme d'invitation ou de changement obligatoire du mot de passe temporaire n'est fourni ; la remise des identifiants doit faire l'objet d'une procédure opérateur sûre. Les contrôles d'administration ne remplacent pas une revue périodique des accès. |
-| Autorisation et sessions | RBAC côté serveur ; les jetons ne peuvent pas élargir les droits du compte ; les routes protégées vérifient l'état actif et la version de session. La désactivation révoque les jetons et invalide les anciennes sessions aux requêtes suivantes. Tests dans `AccountAdministrationTest`, `RoleBasedAccessTest` et `ApiTokensTest`. | MFA et récupération d'accès absentes ; les comptes privilégiés ne satisfont donc pas les exigences de production. Une session déjà établie n'est rejetée qu'à sa prochaine requête vers une route protégée. |
+| Autorisation et sessions | RBAC côté serveur ; les jetons ne peuvent pas élargir les droits du compte ; les routes protégées vérifient l'état actif et la version de session. La désactivation révoque les jetons, les cookies de rappel et invalide les sessions aux requêtes suivantes. Les administrateurs sans MFA sont bloqués sur les routes web et API protégées. Tests dans `AccountAdministrationTest`, `MfaAccountTest`, `PasswordRecoveryTest` et `ApiTokensTest`. | Une session déjà établie est rejetée à sa prochaine requête protégée. Un test de déploiement doit confirmer le comportement avec le store de sessions distribué et plusieurs workers. |
 | Jetons API | Sanctum ; jetons stockés sous forme hachée ; permissions sélectionnées parmi celles du compte ; expiration par défaut de 90 jours, maximum configurable de 365 jours ; page de compte pour lister et révoquer ses propres jetons ; émission et révocation auditées. Le CLI d'émission est désactivé en production. | Configurer une durée d'expiration adaptée et tester périodiquement la révocation dans l'environnement de déploiement. |
 | HTTP et navigateur | Middleware de sécurité : CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` et HSTS lorsque la requête est reconnue HTTPS. Protection CSRF fournie par le groupe web Laravel. | HSTS dépend de la reconnaissance correcte de HTTPS par Laravel et son proxy. Valider le proxy de confiance et les en-têtes en conditions de déploiement réelles. |
 | Configuration locale | `.env.example` désactive le mode debug, mais utilise `APP_ENV=local`, HTTP, `SESSION_SECURE_COOKIE=false`, `SESSION_ENCRYPT=false` et Mailpit. | Ces valeurs sont exclusivement locales : ne pas déployer `.env.example` ni `docker-compose.yml` comme configuration de production. Le Compose actuel monte le dépôt dans les conteneurs et publie le web en HTTP et Mailpit. |
 | Contrôle continu | CI exécute tests, migrations réversibles, audit Composer, PHPStan, Pint, Deptrac, lint OpenAPI et Gitleaks. | La CI ne valide pas les secrets/configurations d'une instance de production, la restauration de sauvegarde, le parcours d'administration ou une revue périodique des accès. |
-| Exploitation | Docker Compose fournit PostgreSQL, Redis, workers et planificateur pour le développement. | Aucun guide ou déploiement de production complet (TLS, secrets, sauvegardes/restauration, supervision, rotation et réponse aux incidents) n'est présent dans le dépôt. |
+| Exploitation | `docs/security/production-operations.md` décrit le bootstrap, le déploiement, les accès, les sauvegardes, la surveillance et la réponse aux incidents. Le démarrage refuse certaines configurations de production non sûres ; `TRUSTED_PROXIES` est configurable. | Le dépôt ne fournit pas de Compose ni de plateforme de production. Il faut configurer et éprouver les procédures, le proxy TLS, l'e-mail, les sauvegardes, la supervision et la restauration dans l'environnement réel. |
 
-La migration crée bien `base_password_reset_tokens` et `config/auth.php` définit un broker ; cela ne signifie pas qu'un parcours de réinitialisation existe : aucune route ni contrôleur correspondant n'a été trouvé.
+Les formulaires de récupération utilisent le broker Laravel (`base_password_reset_tokens`) et le lien de réinitialisation conserve l'exigence MFA si elle était déjà activée sur le compte.
 
 ## Procédures requises avant mise en production
 
@@ -71,9 +72,9 @@ Les étapes ci-dessous définissent la procédure cible. Les étapes marquées *
 3. Créer le premier compte nominatif par un canal opérateur authentifié, puis lui attribuer le rôle initial minimal et activer MFA.
 4. Tester une connexion, une action autorisée, une action refusée et l'accès à une autre organisation ; vérifier leurs traces d'audit sans secrets.
 
-Le bootstrap interactif `afree:users:create` crée le premier compte administrateur et son organisation. Les créations suivantes se font via les pages d'administration autorisées. Le processus doit fournir les secrets initiaux par un canal opérateur approuvé et activer MFA avant d'accorder un accès privilégié.
+Le bootstrap interactif `afree:users:create` crée le premier compte administrateur et son organisation. Les créations suivantes se font via les pages d'administration autorisées. Après connexion initiale, l'administrateur doit configurer une application TOTP et conserver les codes de récupération avant d'accéder à l'administration ou aux API privilégiées.
 
-**Blocage actuel :** aucun mécanisme MFA ni procédure de récupération de compte n'est fourni. Ne pas contourner ce manque par des insertions SQL manuelles en production.
+**Blocage actuel :** vérifier l'émission réelle des courriels de récupération, le secret applicatif et les paramètres HTTPS dans l'environnement cible. Ne pas contourner les contrôles par des insertions SQL manuelles en production.
 
 ### Arrivée, changement de rôle et départ — bloquants
 
@@ -84,7 +85,7 @@ Le bootstrap interactif `afree:users:create` crée le premier compte administrat
 
 Les pages d'administration permettent de désactiver un compte, ce qui révoque ses jetons et invalide ses sessions à la prochaine requête protégée. Au départ d'une personne, l'opérateur doit également vérifier les accès externes et les journaux d'audit. La désactivation du compte ne révoque pas les secrets externes détenus par cette personne.
 
-**Blocage actuel :** MFA, récupération de compte et étapes de revue/approbation organisationnelles restent à définir.
+La perte de l'application TOTP se récupère par un code à usage unique. En cas de perte simultanée de tous les codes, une assistance doit vérifier l'identité hors bande et consigner son approbation avant toute remise à zéro de MFA.
 
 ### Émission et révocation des jetons API — bloquante
 
@@ -105,9 +106,9 @@ La page « Jetons API » est le seul parcours de gestion activé en production ;
 ## Critères d'acceptation avant production
 
 - [x] Parcours d'administration sûr : créer/modifier/désactiver/réactiver des comptes, attribuer/révoquer des rôles et permissions, révoquer les jetons, invalider les sessions et auditer les opérations avec contrôles d'organisation.
-- [ ] MFA activée au minimum pour les administrateurs ; parcours de récupération de compte vérifié et limité en débit.
-- [ ] Expiration obligatoire et révocation testée des jetons API ; aucune capacité de jeton ne dépasse les rôles de son propriétaire.
-- [ ] Tests automatisés : compte suspendu refusé sur web et API ; sessions et jetons révoqués inutilisables ; isolation organisationnelle ; refus par défaut ; absence d'énumération de comptes au login et à la récupération.
+- [x] MFA TOTP obligatoire pour les comptes administrateurs ; codes de récupération à usage unique ; parcours de réinitialisation du mot de passe à réponse non révélatrice et limité en débit.
+- [x] Expiration définie lors de l'émission des nouveaux jetons API ; révocation vérifiée ; aucune capacité de jeton ne dépasse les rôles de son propriétaire.
+- [x] Tests automatisés ciblés : compte suspendu refusé, sessions/jetons révoqués, isolation organisationnelle, refus par défaut et réponse de récupération non révélatrice.
 - [ ] Configuration de production vérifiée automatiquement ou par une étape de déploiement : HTTPS, cookies sécurisés, debug désactivé, secrets distincts, proxy limité et services internes non exposés.
 - [ ] Sauvegarde restaurée avec succès ; supervision, alertes et procédure d'incident exercées.
 - [ ] Revue des accès privilégiés, de la conservation des données et des obligations légales de l'installation terminée.

@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MfaController;
+use App\Http\Controllers\PasswordRecoveryController;
 use App\Http\Controllers\RoleAdministrationController;
 use App\Http\Controllers\UserAdministrationController;
 use Illuminate\Support\Facades\Route;
@@ -14,10 +16,30 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:login')
         ->name('login.store');
+    Route::get('/login/mfa', [MfaController::class, 'challenge'])->name('login.mfa');
+    Route::post('/login/mfa', [MfaController::class, 'verifyChallenge'])
+        ->middleware('throttle:mfa-challenge')
+        ->name('login.mfa.verify');
+    Route::get('/forgot-password', [PasswordRecoveryController::class, 'requestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordRecoveryController::class, 'sendResetLink'])
+        ->middleware('throttle:10,1')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordRecoveryController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordRecoveryController::class, 'reset'])
+        ->middleware('throttle:10,1')
+        ->name('password.update');
 });
 
-Route::middleware(['auth', 'afree.active', 'afree.organization'])->group(function (): void {
+Route::middleware(['auth', 'afree.active', 'afree.organization', 'afree.mfa'])->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/account/security', [MfaController::class, 'index'])->name('account.security');
+    Route::post('/account/security/mfa/setup', [MfaController::class, 'startSetup'])->name('account.security.mfa.setup');
+    Route::post('/account/security/mfa/enable', [MfaController::class, 'enable'])
+        ->middleware('throttle:10,1')
+        ->name('account.security.mfa.enable');
+    Route::delete('/account/security/mfa', [MfaController::class, 'disable'])
+        ->middleware('throttle:10,1')
+        ->name('account.security.mfa.disable');
     Route::get('/account/api-tokens', [ApiTokenController::class, 'index'])->name('account.api-tokens');
     Route::post('/account/api-tokens', [ApiTokenController::class, 'store'])
         ->middleware('throttle:10,1')
@@ -36,6 +58,9 @@ Route::middleware(['auth', 'afree.active', 'afree.organization'])->group(functio
         Route::patch('/users/{userId}', [UserAdministrationController::class, 'update'])
             ->middleware('can:base.users.manage')
             ->name('admin.users.update');
+        Route::delete('/users/{userId}/mfa', [UserAdministrationController::class, 'resetMfa'])
+            ->middleware(['can:base.users.manage', 'throttle:10,1'])
+            ->name('admin.users.mfa.reset');
         Route::get('/roles', [RoleAdministrationController::class, 'index'])
             ->middleware('can:base.roles.manage')
             ->name('admin.roles');

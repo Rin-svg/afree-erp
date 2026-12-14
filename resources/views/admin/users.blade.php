@@ -70,6 +70,13 @@
                     <button type="submit">Enregistrer</button>
                 </fieldset>
             </form>
+            @if ($user->mfa_enabled_at !== null && $user->id !== auth()->id())
+                <form method="post" action="{{ route('admin.users.mfa.reset', $user->id) }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit">Réinitialiser le facteur MFA de cet utilisateur</button>
+                </form>
+            @endif
         @endforeach
 
         @can('base.roles.manage')

@@ -15,7 +15,7 @@ Route::get('/health', static fn (): array => [
 
 $uuid = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 
-Route::middleware(['auth:sanctum', 'afree.active'])->where(['partner' => $uuid, 'contact' => $uuid, 'address' => $uuid])->group(static function (): void {
+Route::middleware(['auth:sanctum', 'afree.active', 'afree.mfa'])->where(['partner' => $uuid, 'contact' => $uuid, 'address' => $uuid])->group(static function (): void {
     // Contacts of a partner
     Route::get('/{partner}/contacts', [ContactController::class, 'index'])->middleware('can:partners.contact.read');
     Route::get('/{partner}/contacts/{contact}', [ContactController::class, 'show'])->middleware('can:partners.contact.read');
