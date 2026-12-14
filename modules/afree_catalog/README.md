@@ -40,3 +40,30 @@ $catalogFakes->registerInContainer($this->app);
 Le listener `RecordProductHistory` s'abonne aux 4 événements et écrit dans `catalog_product_history` (insertion seule). Il est idempotent grâce à `Idempotency::once()`, et chaque ligne est isolée par organisation.
 
 Plus de détails : `docs/contracts-and-events.md`.
+
+## Tests et qualité
+
+Les tests du module sont dans `tests/` :
+
+| Dossier | Contenu |
+|---|---|
+| `tests/Contract` | Tests des contrats publics, via les faux de `Afree\Catalog\Contracts\Testing` |
+| `tests/Unit` | Tests unitaires sans base de données (par exemple `CatalogEventFactory`) |
+| `tests/Feature` | Tests de l'API avec base réelle (à venir) |
+| `tests/Integration` | Tests avec les modules voisins (à venir) |
+
+Lancer les tests du module, depuis la racine du dépôt :
+
+    php vendor/bin/phpunit modules/afree_catalog/tests
+
+Contrôles de qualité exigés avant chaque push (identiques à la CI) :
+
+    php vendor/bin/pint --test modules/afree_catalog
+    php vendor/bin/phpstan analyse modules/afree_catalog --memory-limit=1G --no-progress
+    php vendor/bin/deptrac analyse --no-progress
+
+Règles du module : `declare(strict_types=1)` partout, montants et taux en chaînes décimales (jamais de `float`), couverture d'au moins 80 % sur `Application` et `Domain`.
+
+## Traductions
+
+Les textes affichés sont dans `resources/lang/fr` et `resources/lang/en`. Les deux langues doivent avoir exactement les mêmes clés. Les clés s'utilisent sous la forme `catalog::messages.product.not_found`.
