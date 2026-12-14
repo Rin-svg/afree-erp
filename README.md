@@ -172,6 +172,8 @@ Le relais de l'outbox nécessite le planificateur Laravel. Docker Compose le lan
 
 Le compte initial est créé par l'administrateur, sans identifiants de démonstration ni inscription publique. Après les migrations, exécuter `php artisan afree:users:create` : l'assistant crée l'organisation si nécessaire et le compte dans la base, demande le mot de passe sans l'afficher et refuse les mots de passe de moins de 12 caractères. Accéder ensuite à `http://localhost:8080/login`.
 
+Le socle d'authentification et d'autorisation ainsi que les écarts de préparation à la production sont détaillés dans le [cadrage de sécurité du socle](docs/security/production-baseline.md). Ce cadrage conclut que la gestion du cycle de vie des comptes et des jetons, la récupération d'accès et l'exploitation de production doivent être complétées avant d'utiliser des données réelles.
+
 ## Structure du dépôt
 
 Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf autres modules et les sous-systèmes métier seront ajoutés par étapes :
@@ -203,6 +205,7 @@ Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf
 │   ├── adr/
 │   ├── architecture/
 │   ├── contracts/
+│   ├── security/
 │   └── student-guide/
 ├── docker-compose.yml
 ├── composer.json             # dépôts Composer locaux de type path
