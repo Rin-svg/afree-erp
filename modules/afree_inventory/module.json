@@ -31,8 +31,31 @@
         { "code": "inventory.adjustment.validate", "label": "Valider un ajustement d'inventaire" },
         { "code": "inventory.warehouse.manage", "label": "Gérer les entrepôts" }
     ],
+    "menus": [
+        {
+            "id": "inventory.reservations",
+            "label": "Réservations de stock",
+            "path": "/inventory",
+            "route": "inventory.web.reservations",
+            "permission": "inventory.stock.read",
+            "icon": "box",
+            "order": 40
+        }
+    ],
+    "events": {
+        "publishes": [
+            "inventory.stock_reserved.v1",
+            "inventory.stock_reservation_refused.v1",
+            "inventory.stock_released.v1"
+        ],
+        "subscribes": {
+            "sales.stock_reservation_requested.v1": ["Afree\\Inventory\\Listeners\\ReserveStockForSalesOrder"],
+            "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"]
+        }
+    },
     "routes": {
         "api": "routes/api.php",
+        "web": "routes/web.php",
         "prefix": "inventory"
     },
     "migrations": "migrations",
