@@ -44,6 +44,7 @@ final class AuthenticatedSessionController
 
         $user = $request->user();
         if ($user instanceof User) {
+            $request->session()->put('auth_version', $user->auth_version);
             $user->forceFill(['last_login_at' => now()])->save();
         }
 

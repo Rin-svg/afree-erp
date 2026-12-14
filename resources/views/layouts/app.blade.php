@@ -227,6 +227,16 @@
             <a class="nav-link{{ request()->routeIs('account.api-tokens') ? ' active' : '' }}" href="{{ route('account.api-tokens') }}" @if (request()->routeIs('account.api-tokens')) aria-current="page" @endif>
                 <span>Jetons API</span>
             </a>
+            @can('base.users.manage')
+                <a class="nav-link{{ request()->routeIs('admin.users') ? ' active' : '' }}" href="{{ route('admin.users') }}" @if (request()->routeIs('admin.users')) aria-current="page" @endif>
+                    <span>Utilisateurs</span>
+                </a>
+            @endcan
+            @can('base.roles.manage')
+                <a class="nav-link{{ request()->routeIs('admin.roles') ? ' active' : '' }}" href="{{ route('admin.roles') }}" @if (request()->routeIs('admin.roles')) aria-current="page" @endif>
+                    <span>Rôles</span>
+                </a>
+            @endcan
         </nav>
         <div class="header-actions">
             <span class="environment"><span class="status-dot" aria-hidden="true"></span>Environnement de test</span>

@@ -10,7 +10,7 @@ Route::name('demo.health')->get('/health', static fn (): array => [
     ],
 ]);
 
-Route::middleware('auth:sanctum')->group(static function (): void {
+Route::middleware(['auth:sanctum', 'afree.active'])->group(static function (): void {
     Route::name('demo.probes')->get('/probes', [ProbeController::class, 'index'])->middleware('can:demo.probe.read');
     Route::post('/probes', [ProbeController::class, 'store'])->middleware('can:demo.probe.create');
 });

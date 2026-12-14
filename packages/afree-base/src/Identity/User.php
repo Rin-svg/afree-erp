@@ -18,6 +18,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $name
  * @property string $email
  * @property bool $is_active
+ * @property int $auth_version
  */
 final class User extends Authenticatable implements HasOrganization
 {
@@ -70,6 +71,7 @@ final class User extends Authenticatable implements HasOrganization
         return [
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'auth_version' => 'integer',
             'last_login_at' => 'immutable_datetime',
         ];
     }

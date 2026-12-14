@@ -7,7 +7,7 @@ Ce document distingue les contrôles présents dans le dépôt des procédures e
 
 ## Décision actuelle
 
-**Ne pas considérer le dépôt comme prêt pour une production contenant des données réelles.** L'authentification de base et plusieurs contrôles transversaux sont implémentés, mais la gestion opérationnelle du cycle de vie des comptes et des jetons, la récupération d'accès et le déploiement de production ne sont pas suffisamment outillés ou documentés.
+**Ne pas considérer le dépôt comme prêt pour une production contenant des données réelles.** La connexion, l'administration de base des utilisateurs et des rôles et le cycle de vie des jetons sont implémentés. MFA, récupération de compte et procédures de déploiement et d'exploitation de production restent des bloqueurs.
 
 ## Exigences obligatoires
 
@@ -50,8 +50,8 @@ Ce document distingue les contrôles présents dans le dépôt des procédures e
 | Domaine | Contrôles présents | Écarts et conséquence |
 |---|---|---|
 | Connexion web | Pas d'inscription publique ; hachage Laravel ; limitation à 5 tentatives par minute et par adresse/IP, plus une limite par IP ; session régénérée à la connexion ; déconnexion invalidante ; comptes inactifs refusés à la connexion. Voir `AuthenticatedSessionController`, `AppServiceProvider` et `WebAuthenticationTest`. | Aucun parcours web de récupération ou de changement de mot de passe trouvé. MFA non implémentée. Le contrôle des paramètres de session de production reste à la charge du déploiement. |
-| Comptes et rôles | `afree:users:create` demande un mot de passe d'au moins 12 caractères ; `RoleManager` vérifie le cloisonnement par organisation et audite les changements de rôles et d'affectations. | La commande de création ne donne aucun rôle. Aucune interface ou commande d'administration pour affecter un rôle, suspendre/réactiver un compte ou retirer ses sessions n'a été trouvée. Le provisionnement et le départ des utilisateurs ne sont donc pas des procédures de production complètes. |
-| Autorisation | Autorisations RBAC côté serveur ; les jetons ne peuvent pas élargir les droits du compte ; un utilisateur inactif échoue aux contrôles de permission. Tests dans `RoleBasedAccessTest` et `ApiTokensTest`. | Le parcours complet de désactivation et d'invalidation de tous les moyens d'accès doit être automatisé et testé avant production ; une simple modification de `is_active` ne constitue pas à elle seule une procédure de révocation vérifiée. |
+| Comptes et rôles | `afree:users:create` est un bootstrap à usage unique du premier administrateur. Les pages protégées `/admin/users` et `/admin/roles` permettent de créer et modifier les comptes, affecter des rôles, gérer les permissions et désactiver/réactiver un utilisateur. Cloisonnement par organisation, audit et conservation d'au moins un administrateur actif sont imposés côté serveur. | Aucun mécanisme d'invitation ou de changement obligatoire du mot de passe temporaire n'est fourni ; la remise des identifiants doit faire l'objet d'une procédure opérateur sûre. Les contrôles d'administration ne remplacent pas une revue périodique des accès. |
+| Autorisation et sessions | RBAC côté serveur ; les jetons ne peuvent pas élargir les droits du compte ; les routes protégées vérifient l'état actif et la version de session. La désactivation révoque les jetons et invalide les anciennes sessions aux requêtes suivantes. Tests dans `AccountAdministrationTest`, `RoleBasedAccessTest` et `ApiTokensTest`. | MFA et récupération d'accès absentes ; les comptes privilégiés ne satisfont donc pas les exigences de production. Une session déjà établie n'est rejetée qu'à sa prochaine requête vers une route protégée. |
 | Jetons API | Sanctum ; jetons stockés sous forme hachée ; permissions sélectionnées parmi celles du compte ; expiration par défaut de 90 jours, maximum configurable de 365 jours ; page de compte pour lister et révoquer ses propres jetons ; émission et révocation auditées. Le CLI d'émission est désactivé en production. | Configurer une durée d'expiration adaptée et tester périodiquement la révocation dans l'environnement de déploiement. |
 | HTTP et navigateur | Middleware de sécurité : CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` et HSTS lorsque la requête est reconnue HTTPS. Protection CSRF fournie par le groupe web Laravel. | HSTS dépend de la reconnaissance correcte de HTTPS par Laravel et son proxy. Valider le proxy de confiance et les en-têtes en conditions de déploiement réelles. |
 | Configuration locale | `.env.example` désactive le mode debug, mais utilise `APP_ENV=local`, HTTP, `SESSION_SECURE_COOKIE=false`, `SESSION_ENCRYPT=false` et Mailpit. | Ces valeurs sont exclusivement locales : ne pas déployer `.env.example` ni `docker-compose.yml` comme configuration de production. Le Compose actuel monte le dépôt dans les conteneurs et publie le web en HTTP et Mailpit. |
@@ -71,7 +71,9 @@ Les étapes ci-dessous définissent la procédure cible. Les étapes marquées *
 3. Créer le premier compte nominatif par un canal opérateur authentifié, puis lui attribuer le rôle initial minimal et activer MFA.
 4. Tester une connexion, une action autorisée, une action refusée et l'accès à une autre organisation ; vérifier leurs traces d'audit sans secrets.
 
-**Blocage actuel :** `afree:users:create` crée un utilisateur mais ne lui affecte pas de rôle ; aucune commande de bootstrap d'administrateur ni MFA n'est fournie. Ne pas contourner ce manque par des insertions SQL manuelles en production.
+Le bootstrap interactif `afree:users:create` crée le premier compte administrateur et son organisation. Les créations suivantes se font via les pages d'administration autorisées. Le processus doit fournir les secrets initiaux par un canal opérateur approuvé et activer MFA avant d'accorder un accès privilégié.
+
+**Blocage actuel :** aucun mécanisme MFA ni procédure de récupération de compte n'est fourni. Ne pas contourner ce manque par des insertions SQL manuelles en production.
 
 ### Arrivée, changement de rôle et départ — bloquants
 
@@ -80,7 +82,9 @@ Les étapes ci-dessous définissent la procédure cible. Les étapes marquées *
 - Au départ ou en cas de compromission : désactiver le compte, révoquer ses sessions et jetons, retirer les accès externes et vérifier l'audit.
 - Réviser périodiquement les comptes actifs, rôles d'administrateur, jetons et comptes sans connexion récente.
 
-**Blocage actuel :** aucun parcours d'administration de compte/rôle ni révocation complète n'est livré ; ne pas considérer la seule désactivation du compte comme suffisante.
+Les pages d'administration permettent de désactiver un compte, ce qui révoque ses jetons et invalide ses sessions à la prochaine requête protégée. Au départ d'une personne, l'opérateur doit également vérifier les accès externes et les journaux d'audit. La désactivation du compte ne révoque pas les secrets externes détenus par cette personne.
+
+**Blocage actuel :** MFA, récupération de compte et étapes de revue/approbation organisationnelles restent à définir.
 
 ### Émission et révocation des jetons API — bloquante
 
@@ -100,7 +104,7 @@ La page « Jetons API » est le seul parcours de gestion activé en production ;
 
 ## Critères d'acceptation avant production
 
-- [ ] Parcours d'administration sûr : créer, inviter, attribuer/révoquer un rôle, suspendre/réactiver et supprimer les sessions/jetons, avec audit et contrôles d'organisation.
+- [x] Parcours d'administration sûr : créer/modifier/désactiver/réactiver des comptes, attribuer/révoquer des rôles et permissions, révoquer les jetons, invalider les sessions et auditer les opérations avec contrôles d'organisation.
 - [ ] MFA activée au minimum pour les administrateurs ; parcours de récupération de compte vérifié et limité en débit.
 - [ ] Expiration obligatoire et révocation testée des jetons API ; aucune capacité de jeton ne dépasse les rôles de son propriétaire.
 - [ ] Tests automatisés : compte suspendu refusé sur web et API ; sessions et jetons révoqués inutilisables ; isolation organisationnelle ; refus par défaut ; absence d'énumération de comptes au login et à la récupération.
