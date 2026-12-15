@@ -38,8 +38,10 @@ return [
     ],
     'account' => [
         'profile_title' => 'Profile and preferences',
-        'profile_description' => 'Set your display name and preferred interface language.',
+        'profile_description' => 'Set your display name, profile photo and preferred interface language.',
         'name' => 'Full name',
+        'profile_photo' => 'Profile photo',
+        'profile_photo_hint' => 'Choose a JPG, PNG or WebP image up to 2 MB.',
         'email' => 'Email address',
         'email_readonly' => 'To change your email address, contact an administrator.',
         'locale' => 'Preferred language',

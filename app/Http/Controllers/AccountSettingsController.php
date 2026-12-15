@@ -10,8 +10,14 @@ use Afree\Base\Identity\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 final class AccountSettingsController
 {
@@ -31,21 +37,56 @@ final class AccountSettingsController
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'locale' => ['nullable', 'string', 'in:fr,en'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+        ], [], [
+            'profile_photo' => __('ui.account.profile_photo'),
         ]);
         $locale = $validated['locale'] ?? null;
+        $newPhotoPath = null;
+        $previousPhotoPath = null;
 
-        DB::transaction(function () use ($user, $validated, $locale, $audit): void {
-            $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
-            $before = ['name' => $lockedUser->name, 'locale' => $lockedUser->locale];
-            $lockedUser->forceFill([
-                'name' => $validated['name'],
-                'locale' => $locale,
-            ])->save();
-            $audit->record('base.user.settings_updated', 'base_user', $lockedUser->id, [
-                'before' => $before,
-                'after' => ['name' => $lockedUser->name, 'locale' => $lockedUser->locale],
-            ]);
-        });
+        if (($validated['profile_photo'] ?? null) instanceof UploadedFile) {
+            $newPhotoPath = $validated['profile_photo']->store('profile-photos', 'local');
+            if (! is_string($newPhotoPath)) {
+                throw new RuntimeException('Unable to store the profile photo.');
+            }
+        }
+
+        try {
+            DB::transaction(function () use ($user, $validated, $locale, $audit, $newPhotoPath, &$previousPhotoPath): void {
+                $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                $previousPhotoPath = $lockedUser->profile_photo_path;
+                $before = [
+                    'name' => $lockedUser->name,
+                    'locale' => $lockedUser->locale,
+                    'has_profile_photo' => $previousPhotoPath !== null,
+                ];
+                $lockedUser->forceFill([
+                    'name' => $validated['name'],
+                    'locale' => $locale,
+                    'profile_photo_path' => $newPhotoPath ?? $previousPhotoPath,
+                ])->save();
+                $audit->record('base.user.settings_updated', 'base_user', $lockedUser->id, [
+                    'before' => $before,
+                    'after' => [
+                        'name' => $lockedUser->name,
+                        'locale' => $lockedUser->locale,
+                        'has_profile_photo' => $lockedUser->profile_photo_path !== null,
+                    ],
+                ]);
+            });
+        } catch (Throwable $exception) {
+            if ($newPhotoPath !== null) {
+                $this->deleteProfilePhoto($newPhotoPath);
+            }
+
+            throw $exception;
+        }
+
+        if ($newPhotoPath !== null && $previousPhotoPath !== null) {
+            $this->deleteProfilePhoto($previousPhotoPath);
+        }
+
         $user->refresh();
 
         if ($locale === null) {
@@ -60,6 +101,27 @@ final class AccountSettingsController
         }
 
         return redirect()->route('account.profile')->with('status', __('ui.account.saved'));
+    }
+
+    public function photo(Request $request): StreamedResponse
+    {
+        $path = $this->user($request)->profile_photo_path;
+        abort_unless(is_string($path) && str_starts_with($path, 'profile-photos/'), 404);
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ], 'inline');
+    }
+
+    private function deleteProfilePhoto(string $path): void
+    {
+        if (! Storage::disk('local')->delete($path)) {
+            Log::warning('Unable to delete an obsolete profile photo.', ['path' => $path]);
+        }
     }
 
     private function user(Request $request): User

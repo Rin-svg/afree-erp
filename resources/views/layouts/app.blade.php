@@ -43,7 +43,8 @@
         .main-panel { min-width: 0; }
         .environment { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #e9dfe7; border-radius: 6px; color: #68435e; background: #faf6f9; font-size: 10px; font-weight: 650; }
         .environment .status-dot { width: 6px; height: 6px; box-shadow: none; }
-        .user-avatar { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid #e8dfe6; border-radius: 50%; color: #fff; background: #8c6c84; font-size: 10px; font-weight: 700; }
+        .user-avatar { display: grid; width: 31px; height: 31px; place-items: center; overflow: hidden; border: 1px solid #e8dfe6; border-radius: 50%; color: #fff; background: #8c6c84; font-size: 10px; font-weight: 700; }
+        .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
         .account-controls { display: flex; align-items: center; gap: 10px; }
         .account-name { max-width: 130px; overflow: hidden; color: #514a54; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
         .logout-form { margin: 0; }
@@ -256,7 +257,13 @@
             @include('components.locale-switcher')
             <span class="environment"><span class="status-dot" aria-hidden="true"></span>{{ __('ui.nav.environment') }}</span>
             <div class="account-controls">
-                <span class="user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}</span>
+                <span class="user-avatar" aria-hidden="true">
+                    @if (auth()->user()->profile_photo_path)
+                        <img src="{{ route('account.profile.photo') }}" alt="">
+                    @else
+                        {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}
+                    @endif
+                </span>
                 <span class="account-name">{{ auth()->user()->name }}</span>
                 <form class="logout-form" method="post" action="{{ route('logout') }}">
                     @csrf
