@@ -16,6 +16,8 @@ use Illuminate\Support\ServiceProvider;
 
 abstract class ModuleServiceProvider extends ServiceProvider
 {
+    public const CONTRACT_VERSION = '1.0.0';
+
     abstract public static function declaredModuleId(): string;
 
     public function boot(): void

@@ -54,6 +54,10 @@ final class ModuleLifecycleTest extends TestCase
             $this->assertFileExists($modulePath.'/composer.json');
             $this->assertFileExists($modulePath.'/src/GeneratedFixtureServiceProvider.php');
             $this->assertFileExists($modulePath.'/routes/api.php');
+            $manifest = json_decode((string) file_get_contents($modulePath.'/module.json'), true, flags: JSON_THROW_ON_ERROR);
+            $composer = json_decode((string) file_get_contents($modulePath.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame('^1.0', $manifest['dependencies']['required']['afree_base']);
+            $this->assertSame('^1.0', $composer['require']['afree/base']);
 
             $this->artisan('afree:modules:validate')
                 ->expectsOutputToContain($moduleId)
@@ -426,7 +430,7 @@ final class ModuleLifecycleTest extends TestCase
                 'php' => '>=8.3',
             ],
             'dependencies' => [
-                'required' => ['afree_base' => '^0.1', ...$additionalDependencies],
+                'required' => ['afree_base' => '^1.0', ...$additionalDependencies],
                 'optional' => new \stdClass,
             ],
             'schedules' => $schedules,

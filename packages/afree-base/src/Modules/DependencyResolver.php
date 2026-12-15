@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Afree\Base\Modules;
 
+use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Modules\Exceptions\DependencyException;
 use Composer\Semver\Semver;
 
@@ -13,7 +14,7 @@ final readonly class DependencyResolver
      * @param  array<string, string>  $coreVersions
      */
     public function __construct(
-        private array $coreVersions = ['afree_base' => '0.1.0'],
+        private array $coreVersions = ['afree_base' => ModuleServiceProvider::CONTRACT_VERSION],
         private string $erpVersion = '0.1.0',
     ) {}
 

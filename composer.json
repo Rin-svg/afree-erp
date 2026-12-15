@@ -4,8 +4,8 @@
     "description": "Afree-ERP modular monolith application",
     "type": "project",
     "require": {
-        "php": "^8.3",
-        "afree/base": "0.1.0",
+        "php": ">=8.3 <8.6",
+        "afree/base": "^1.0",
         "afree/catalog": "0.1.0",
         "afree/demo": "0.1.0",
         "afree/inventory": "0.1.0",

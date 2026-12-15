@@ -6,7 +6,7 @@ ERP open source modulaire pour les petites entreprises de négoce et de services
 
 > **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
 
-Le périmètre et les décisions de ce README sont synthétisés à partir du *cahier des charges technique Afree-ERP, version 1.0, 25 novembre 2026*. Les choix de versions et les hypothèses pédagogiques devront être confirmés au cadrage.
+Le périmètre et les décisions de ce README sont synthétisés à partir du *cahier des charges technique Afree-ERP, version 1.0, 25 novembre 2026*. Les versions supportées du socle et le contrat de module de référence sont définis dans [`docs/contracts/module-contract-v1.0.0.md`](docs/contracts/module-contract-v1.0.0.md).
 
 ## Objectifs
 
@@ -43,9 +43,9 @@ Le monolithe évite le coût opérationnel des microservices à ce stade ; les f
 
 | Domaine | Choix de référence |
 |---|---|
-| Langage | PHP 8.4 ciblé, PHP 8.3 minimum ; `declare(strict_types=1)` |
+| Langage | PHP 8.3 à 8.5 ; `declare(strict_types=1)` |
 | Framework | Laravel 12 (`^12.0`), dépendances verrouillées dans `composer.lock` |
-| Base de données | PostgreSQL 16+ |
+| Base de données | PostgreSQL 16.x |
 | Dépôt et intégration | Monorepo GitHub, GitHub Actions |
 | Authentification | Laravel Sanctum : sessions web et jetons d'API à capacités limitées |
 | Autorisation | RBAC : permissions nommées `module.ressource.action` |
@@ -54,7 +54,7 @@ Le monolithe évite le coût opérationnel des microservices à ce stade ; les f
 | Tests et qualité | PHPUnit 11, PHPStan/Larastan (niveau 6 puis 8), Pint, Deptrac |
 | Contrats API | Un `openapi.yaml` par module, validé par la CI |
 
-PHP 8.3 est la version minimale déclarée par Composer et PHP 8.4 est utilisée par la CI. `composer.lock` fixe les versions résolues ; toute mise à jour doit passer par les vérifications de qualité.
+La CI teste PHP 8.3, 8.4 et 8.5 avec PostgreSQL 16. `composer.lock` fixe les versions résolues ; toute mise à jour doit passer par les vérifications de qualité. Le contrat stable des modules est [`afree/base` 1.0.0](docs/contracts/module-contract-v1.0.0.md).
 
 ### Les dix modules métier
 
@@ -133,7 +133,7 @@ Après l'exécution des migrations d'un module, le socle vérifie que chaque nou
 - ~~Garantir la livraison sans perte des événements entre le commit et la mise en file.~~ Accepté dans l'[ADR 0001](docs/adr/0001-outbox-transactionnelle.md) : outbox transactionnelle, livraison au moins une fois, reprises, file morte, rejeu et consommateurs idempotents.
 - ~~Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.~~ Accepté dans l'[ADR 0002](docs/adr/0002-numerotation-sans-trou.md) : verrou de ligne dans la transaction du document, vérifié sur PostgreSQL avec des processus concurrents.
 - ~~Délimiter les contrats transactionnels inter-modules.~~ Accepté dans l'[ADR 0005](docs/adr/0005-transactions-inter-modules.md) : aucune atomicité SQL entre modules ; les processus multi-domaines sont durables, idempotents et compensables.
-- Confirmer les versions supportées de Laravel, PHP et des outils ainsi que les règles de compatibilité des manifests.
+- Maintenir la matrice des versions supportées et préparer la migration de Laravel 12 avant la fin de son support de sécurité.
 
 Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation), [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) et [0005](docs/adr/0005-transactions-inter-modules.md) (transactions entre modules) sont acceptées. Les cinq décisions transversales principales sont désormais actives : outbox, numérotation, isolation, RBAC et cohérence inter-modules.
 

@@ -21,6 +21,7 @@ use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Events\Idempotency;
+use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Contracts\Navigation\MenuCatalog;
 use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Base\Contracts\Notifications\NotificationSender;
@@ -87,7 +88,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
         $this->app->singleton(
             DependencyResolver::class,
             fn (): DependencyResolver => new DependencyResolver(
-                ['afree_base' => '0.1.0'],
+                ['afree_base' => ModuleServiceProvider::CONTRACT_VERSION],
                 (string) config('afree.version'),
             ),
         );

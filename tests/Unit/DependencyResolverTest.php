@@ -35,6 +35,16 @@ final class DependencyResolverTest extends TestCase
         (new DependencyResolver)->resolve([$module]);
     }
 
+    public function test_modules_must_target_the_supported_core_contract(): void
+    {
+        $module = $this->module('afree_sales', [], coreConstraint: '^0.1');
+
+        $this->expectException(DependencyException::class);
+        $this->expectExceptionMessage('requires [afree_base] ^0.1, but version [1.0.0] is available');
+
+        (new DependencyResolver)->resolve([$module]);
+    }
+
     public function test_cycles_are_rejected_with_the_dependency_path(): void
     {
         $alpha = $this->module('afree_alpha', ['afree_beta' => '^0.1']);
@@ -88,8 +98,12 @@ final class DependencyResolverTest extends TestCase
      * @param  array<string, string>  $dependencies
      * @param  array<string, string>  $optionalDependencies
      */
-    private function module(string $id, array $dependencies, array $optionalDependencies = []): DiscoveredModule
-    {
+    private function module(
+        string $id,
+        array $dependencies,
+        array $optionalDependencies = [],
+        string $coreConstraint = '^1.0',
+    ): DiscoveredModule {
         $name = str_replace('afree_', '', $id);
         $manifest = ModuleManifest::fromArray([
             'id' => $id,
@@ -101,10 +115,10 @@ final class DependencyResolverTest extends TestCase
             'table_prefix' => $name.'_',
             'compatibility' => [
                 'afree_erp' => '>=0.1.0 <1.0.0',
-                'php' => '>=8.3',
+                'php' => '>=8.3 <8.6',
             ],
             'dependencies' => [
-                'required' => ['afree_base' => '^0.1', ...$dependencies],
+                'required' => ['afree_base' => $coreConstraint, ...$dependencies],
                 'optional' => $optionalDependencies,
             ],
         ], sys_get_temp_dir());

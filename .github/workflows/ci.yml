@@ -12,6 +12,10 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.3', '8.4', '8.5']
     services:
       postgres:
         image: postgres:16
@@ -27,6 +31,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      APP_ENV: testing
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
@@ -39,7 +44,7 @@ jobs:
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '${{ matrix.php-version }}'
           extensions: bcmath, dom, fileinfo, mbstring, pdo_pgsql, zip
           coverage: none
           tools: composer:v2

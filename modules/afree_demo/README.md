@@ -1,6 +1,6 @@
 # afree_demo
 
-Module de référence du contrat Afree-ERP v0.1.0. Il sert d'exemple aux dix équipes de modules et vérifie, en CI, que le socle tient ses promesses.
+Module de référence du contrat Afree-ERP `afree/base` 1.0.0. Il sert d'exemple aux équipes de modules et vérifie, en CI, que le socle tient ses promesses.
 
 ## Ce qu'il montre
 
