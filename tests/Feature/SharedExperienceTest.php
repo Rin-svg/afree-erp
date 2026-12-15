@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Afree\Base\Authorization\RbacAuthorizer;
+use Afree\Base\Authorization\RoleManager;
 use Afree\Base\Identity\User;
 use Afree\Ui\Test\UiTestServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -93,11 +94,30 @@ final class SharedExperienceTest extends TestCase
         $this->artisan('afree:modules:activate', ['module' => 'afree_demo'])->assertSuccessful();
         $this->artisan('afree:modules:activate', ['module' => 'afree_catalog'])->assertSuccessful();
         $this->artisan('afree:modules:activate', ['module' => 'afree_inventory'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_crm'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_hr'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_reporting'])->assertSuccessful();
+        $roleId = $this->app->make(RoleManager::class)->createRole(
+            (string) $user->organization_id,
+            'module_reader',
+            'Module reader',
+            [
+                'crm.opportunity.read',
+                'demo.probe.read',
+                'hr.employee.read',
+                'inventory.stock.read',
+                'reporting.dashboard.read',
+            ],
+        );
+        $this->app->make(RoleManager::class)->assign($user, $roleId);
 
         $this->get(route('dashboard'))
             ->assertOk()
             ->assertSee(__('modules')['demo.section'])
             ->assertSee(__('modules')['inventory.section'])
+            ->assertSee(__('modules')['crm.section'])
+            ->assertSee(__('modules')['hr.section'])
+            ->assertSee(__('modules')['reporting.section'])
             ->assertSee('/modules/inventory', false);
 
         $this->get(route('modules.demo'))

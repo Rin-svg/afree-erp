@@ -71,6 +71,17 @@
                                     <path d="M15 6v8m18-8v8M7 18h34M14 27h5m-5 7h5m7-5 4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                                     <circle cx="16.5" cy="27" r="2" fill="#ffb22f"/>
                                     @break
+                                @case('id-card')
+                                    <rect x="5" y="9" width="38" height="30" rx="4" stroke="currentColor" stroke-width="3"/>
+                                    <circle cx="17" cy="21" r="5" fill="currentColor"/>
+                                    <path d="M9 34c1-5 4-8 8-8s7 3 8 8m4-16h7m-7 7h7m-7 7h5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="17" cy="19" r="1.5" fill="#ffb22f"/>
+                                    @break
+                                @case('chart')
+                                    <path d="M7 7v34h34" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M13 29h7v8h-7zm10-9h7v17h-7zm10-10h7v27h-7z" fill="currentColor"/>
+                                    <circle cx="36.5" cy="12" r="2.5" fill="#ffb22f"/>
+                                    @break
                                 @default
                                     <path d="M10 10h12v12H10zM27 10h11v11H27zM27 27h11v11H27zM10 27h12v11H10z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
                             @endswitch

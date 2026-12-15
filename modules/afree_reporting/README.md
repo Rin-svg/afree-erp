@@ -6,13 +6,13 @@ Le reporting ne lit **jamais** les tables des autres modules. Il se nourrit uniq
 
 ## ⚠ Données fictives utilisées pour les tests
 
-Au moment de ce travail, les modules sources (`afree_sales`, `afree_billing`, `afree_hr`) ne sont pas encore livrés, et `afree_inventory` ne publie pas encore les événements attendus. Pour pouvoir tester le module :
+Les modules sources `afree_sales` et `afree_billing` ne sont pas encore livrés, et `afree_inventory` ne publie pas encore tous les événements attendus. Le module RH est disponible ; son événement `hr.employee_created.v1` alimente l'indicateur d'effectif. Pour tester le reporting :
 
 - les tests utilisent des **événements simulés** (`tests/Fixtures/Reporting/FakeSourceEvents.php`) qui suivent le format décrit dans [`docs/events.md`](docs/events.md) ;
 - la disponibilité des modules sources est simulée (`tests/Fixtures/Reporting/FixedSourceAvailability.php`) ;
 - la commande `php artisan afree:reporting:demo {organisation}` charge un petit jeu de **données de démonstration fictives** (clients « Client fictif A/B », articles « Article fictif 1/2 », identifiants `demo-…`). Elle n'est jamais lancée automatiquement.
 
-**Pour la personne qui assemble :** quand les modules ventes, facturation, stocks et RH publieront leurs événements, il faudra vérifier que leurs noms et leurs champs correspondent au contrat de `docs/events.md`. Si un nom ou un champ diffère, il suffit d'adapter `module.json` (section `events.subscribes`) ou la classe d'ingestion concernée dans `src/Application/Ingestion/`. Rien d'autre ne dépend des données fictives.
+**Pour la personne qui assemble :** quand les modules ventes et facturation et le module stocks publieront leurs événements, il faudra vérifier que leurs noms et leurs champs correspondent au contrat de `docs/events.md`. Si un nom ou un champ diffère, il suffit d'adapter `module.json` (section `events.subscribes`) ou la classe d'ingestion concernée dans `src/Application/Ingestion/`. Rien d'autre ne dépend des données fictives.
 
 ## Ce que le module contient
 
