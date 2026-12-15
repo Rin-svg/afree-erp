@@ -1,0 +1,16 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "afree/purchase",
+    "description": "Afree-ERP Purchase module",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3 <8.6",
+        "afree/base": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Afree\\Purchase\\": "src/"
+        }
+    }
+}

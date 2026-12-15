@@ -1,0 +1,68 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_purchase",
+    "name": "Achats et approvisionnements",
+    "version": "0.1.0",
+    "description": "Gestion des commandes fournisseurs, circuits d'approbation, réceptions et réapprovisionnements.",
+    "authors": [
+        {
+            "name": "Groupe 6 - Afree-ERP"
+        }
+    ],
+    "namespace": "Afree\\Purchase",
+    "provider": "Afree\\Purchase\\PurchaseServiceProvider",
+    "table_prefix": "afreepurchase_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0",
+            "afree_partners": "0.1.0",
+            "afree_catalog": "0.1.0"
+        },
+        "optional": {
+            "afree_inventory": "0.1.0"
+        }
+    },
+    "permissions": [
+        { "code": "purchase.order.read", "label": "Consulter les commandes d'achat" },
+        { "code": "purchase.order.create", "label": "Créer une commande d'achat" },
+        { "code": "purchase.order.submit", "label": "Soumettre une commande d'achat" },
+        { "code": "purchase.order.approve", "label": "Approuver une commande d'achat" },
+        { "code": "purchase.order.cancel", "label": "Annuler une commande d'achat" },
+        { "code": "purchase.receipt.create", "label": "Enregistrer une réception" },
+        { "code": "purchase.approval.manage", "label": "Gérer les règles d'approbation" }
+    ],
+    "menus": [
+        {
+            "id": "purchase.section",
+            "label": "Achats",
+            "path": "/purchase",
+            "route": "purchase.orders.index",
+            "permission": "purchase.order.read",
+            "icon": "shopping-bag",
+            "order": 400
+        }
+    ],
+    "events": {
+        "publishes": [
+            "purchase.order_created.v1",
+            "purchase.order_approved.v1",
+            "purchase.goods_received.v1",
+            "purchase.order_cancelled.v1"
+        ],
+        "subscribes": {
+            "inventory.stock_level_low.v1": "Afree\\Purchase\\Application\\Listeners\\HandleLowStock",
+            "partners.partner_archived.v1": "Afree\\Purchase\\Application\\Listeners\\HandleArchivedPartner"
+        }
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "purchase"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}
