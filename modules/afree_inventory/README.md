@@ -27,6 +27,7 @@ Après activation : `GET /api/v1/inventory/health`.
 | `inventory.adjustment.create` | Créer un ajustement d'inventaire |
 | `inventory.adjustment.validate` | Valider un ajustement |
 | `inventory.warehouse.manage` | Gérer les entrepôts |
+| `inventory.alert.manage` | Gérer les seuils d'alerte de stock |
 
 ## Entrepôts
 
@@ -43,6 +44,21 @@ l'organisation (sinon 409). Le premier entrepôt devient l'entrepôt par défaut
 toujours exactement un. Archiver l'entrepôt par défaut transfère ce rôle au plus ancien
 entrepôt restant.
 
+## Alertes de stock
+
+| Méthode et route | Permission | Effet |
+|---|---|---|
+| `GET /api/v1/inventory/thresholds` | `inventory.stock.read` | Liste les seuils |
+| `POST /api/v1/inventory/thresholds` | `inventory.alert.manage` | Définit ou modifie le seuil d'un produit dans un entrepôt |
+| `DELETE /api/v1/inventory/thresholds/{id}` | `inventory.alert.manage` | Supprime un seuil |
+| `GET /api/v1/inventory/stock-alerts` | `inventory.stock.read` | Produits actuellement sous leur seuil |
+
+`CheckStockLevel` compare le stock disponible au minimum. Il doit être appelé après chaque
+changement de stock (mouvement, réservation). L'événement `inventory.stock_level_low.v1` est
+publié **une seule fois** quand le stock passe sous le seuil ; il est réarmé quand le stock
+remonte au minimum. Le stock disponible est lu à travers l'interface
+`Application/Alerts/AvailableStock`.
+
 ## Réservations
 
 Conformément à l'ADR 0005, la réservation de stock ne s'exécute pas dans la transaction
@@ -57,3 +73,4 @@ publie une confirmation ou un refus. Les noms d'événements sont à définir av
 | `inventory_stock_levels`, `inventory_movements` | à venir |
 | `inventory_reservations` | à venir |
 | `inventory_adjustments`, `inventory_adjustment_lines` | à venir |
+| `inventory_stock_thresholds` | livrée |
