@@ -21,7 +21,7 @@ paths:
         '200':
           description: Le module est actif.
 
-   /stock:
+  /stock:
     get:
       operationId: inventoryStockList
       summary: Lister les niveaux de stock
