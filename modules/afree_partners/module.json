@@ -42,6 +42,7 @@
             "label": "Partenaires",
             "path": "/partners",
             "route": "partners.index",
+            "permission": "partners.partner.read",
             "icon": "users",
             "order": 200
         }

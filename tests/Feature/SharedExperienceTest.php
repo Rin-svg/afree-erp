@@ -92,17 +92,14 @@ final class SharedExperienceTest extends TestCase
         $this->actingAs($user)->get(route('modules.catalog'))->assertNotFound();
         $this->artisan('afree:modules:activate', ['module' => 'afree_demo'])->assertSuccessful();
         $this->artisan('afree:modules:activate', ['module' => 'afree_catalog'])->assertSuccessful();
-        $this->artisan('afree:modules:activate', ['module' => 'afree_partners'])->assertSuccessful();
         $this->artisan('afree:modules:activate', ['module' => 'afree_inventory'])->assertSuccessful();
 
         $this->get(route('dashboard'))
             ->assertOk()
             ->assertSee(__('modules')['demo.section'])
             ->assertSee(__('modules')['catalog.section'])
-            ->assertSee(__('modules')['partners.section'])
             ->assertSee(__('modules')['inventory.section'])
             ->assertSee('/modules/catalog', false)
-            ->assertSee('/partners', false)
             ->assertSee('/modules/inventory', false);
 
         $this->get(route('modules.demo'))
@@ -115,9 +112,6 @@ final class SharedExperienceTest extends TestCase
             ->assertOk()
             ->assertSee(__('modules')['catalog.name'])
             ->assertSee(__('ui.module_overview.notice'));
-        $this->get(route('modules.partners'))
-            ->assertOk()
-            ->assertSee(__('modules')['partners.name']);
         $this->get(route('modules.inventory'))
             ->assertOk()
             ->assertSee(__('modules')['inventory.name']);

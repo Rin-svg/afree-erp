@@ -25,11 +25,6 @@ final class ModuleOverviewController
         return $this->overview($request, $navigation, 'catalog.name', 'catalog.description');
     }
 
-    public function partners(Request $request, Navigation $navigation): View
-    {
-        return $this->overview($request, $navigation, 'partners.name', 'partners.description');
-    }
-
     public function inventory(Request $request, Navigation $navigation): View
     {
         return $this->overview($request, $navigation, 'inventory.name', 'inventory.description');
