@@ -23,10 +23,10 @@ final class ListProducts
 
         $searchTerm = $filters['q'] ?? null;
         if ($searchTerm !== null && trim($searchTerm) !== '') {
-            $escapedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower(trim($searchTerm)));
+            $escapedTerm = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($searchTerm)));
             $productQuery->where(static function ($searchQuery) use ($escapedTerm): void {
-                $searchQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", ['%'.$escapedTerm.'%'])
-                    ->orWhereRaw("LOWER(sku) LIKE ? ESCAPE '\\'", ['%'.$escapedTerm.'%'])
+                $searchQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", ['%'.$escapedTerm.'%'])
+                    ->orWhereRaw("LOWER(sku) LIKE ? ESCAPE '!'", ['%'.$escapedTerm.'%'])
                     ->orWhere('barcode', trim($escapedTerm));
             });
         }

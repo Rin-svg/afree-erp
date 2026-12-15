@@ -52,10 +52,10 @@ final class EloquentProductQuery implements ProductQuery
         $query = Product::query();
 
         if ($term !== null && trim($term) !== '') {
-            $escapedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower(trim($term)));
+            $escapedTerm = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($term)));
             $query->where(static function ($searchQuery) use ($escapedTerm): void {
-                $searchQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", ['%'.$escapedTerm.'%'])
-                    ->orWhereRaw("LOWER(sku) LIKE ? ESCAPE '\\'", ['%'.$escapedTerm.'%']);
+                $searchQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", ['%'.$escapedTerm.'%'])
+                    ->orWhereRaw("LOWER(sku) LIKE ? ESCAPE '!'", ['%'.$escapedTerm.'%']);
             });
         }
 

@@ -119,7 +119,13 @@ final class CatalogProductWebController
             'promotions' => Promotion::query()
                 ->where('is_active', true)
                 ->where('ends_on', '>=', now()->toDateString())
-                ->where(static fn ($targetQuery) => $targetQuery->where('product_id', $foundProduct->id)->orWhere('category_id', $foundProduct->category_id ?? ''))
+                ->where(static function ($targetQuery) use ($foundProduct): void {
+                    $targetQuery->where('product_id', $foundProduct->id);
+
+                    if ($foundProduct->category_id !== null) {
+                        $targetQuery->orWhere('category_id', $foundProduct->category_id);
+                    }
+                })
                 ->orderBy('starts_on')
                 ->get(),
             'history' => $abilities['history'] ? $productHistoryQuery->historyOfProduct($foundProduct->id, 20) : [],
