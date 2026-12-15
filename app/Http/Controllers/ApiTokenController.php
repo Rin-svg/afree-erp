@@ -7,12 +7,14 @@ namespace App\Http\Controllers;
 use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
+use Afree\Base\Identity\PersonalAccessToken;
 use Afree\Base\Identity\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\NewAccessToken;
 
 final class ApiTokenController
 {
@@ -60,9 +62,7 @@ final class ApiTokenController
 
         $expirationDays = (int) ($validated['expires_in_days'] ?? config('afree.api_tokens.default_expiration_days', 90));
         $expiresAt = now()->addDays($expirationDays);
-        $createdToken = null;
-
-        DB::transaction(function () use ($user, $validated, $abilities, $expiresAt, $audit, &$createdToken): void {
+        $createdToken = DB::transaction(function () use ($user, $validated, $abilities, $expiresAt, $audit): NewAccessToken {
             $createdToken = $user->createToken($validated['name'], $abilities, $expiresAt);
             $audit->record(
                 'base.token.issued',
@@ -71,11 +71,12 @@ final class ApiTokenController
                 [],
                 ['name' => $validated['name'], 'abilities' => $abilities, 'expires_at' => $expiresAt->toIso8601String()],
             );
+
+            return $createdToken;
         });
 
         return view('account.api-token-created', [
-            'plainTextToken' => $createdToken?->plainTextToken
-                ?? throw new \LogicException('Token creation failed.'),
+            'plainTextToken' => $createdToken->plainTextToken,
             'navigation' => $navigation->for($user),
         ]);
     }
@@ -84,6 +85,9 @@ final class ApiTokenController
     {
         $user = $this->user($request);
         $personalAccessToken = $user->tokens()->whereKey($token)->firstOrFail();
+        if (! $personalAccessToken instanceof PersonalAccessToken) {
+            throw new \LogicException('Unexpected personal access token model.');
+        }
 
         DB::transaction(function () use ($personalAccessToken, $audit): void {
             $audit->record(

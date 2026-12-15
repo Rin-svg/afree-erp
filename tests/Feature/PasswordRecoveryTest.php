@@ -23,16 +23,16 @@ final class PasswordRecoveryTest extends TestCase
         Notification::fake();
         $user = $this->createUser();
 
-        $known = $this->from(route('password.request'))->post(route('password.email'), [
+        $this->from(route('password.request'))->post(route('password.email'), [
             'email' => $user->email,
-        ])->assertRedirect(route('password.request'))->assertSessionHas('status');
-        $knownMessage = $known->getSession()->get('status');
+        ])->assertRedirect(route('password.request'))
+            ->assertSessionHas('status', 'Si un compte correspond à cette adresse, un lien de récupération lui sera envoyé.');
         Notification::assertSentTo($user, ResetPassword::class);
 
-        $unknown = $this->from(route('password.request'))->post(route('password.email'), [
+        $this->from(route('password.request'))->post(route('password.email'), [
             'email' => 'unknown@example.com',
-        ])->assertRedirect(route('password.request'))->assertSessionHas('status');
-        $this->assertSame($knownMessage, $unknown->getSession()->get('status'));
+        ])->assertRedirect(route('password.request'))
+            ->assertSessionHas('status', 'Si un compte correspond à cette adresse, un lien de récupération lui sera envoyé.');
         Notification::assertCount(1);
     }
 

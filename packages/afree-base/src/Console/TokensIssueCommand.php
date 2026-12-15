@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\NewAccessToken;
 
 /**
  * Issues a Sanctum API token for a user. The token can only use the
@@ -81,14 +82,12 @@ final class TokensIssueCommand extends Command
         }
 
         $expiresAt = Carbon::now()->addDays($expirationDays);
-        $token = null;
-
-        DB::transaction(function () use ($user, $abilities, $expiresAt, &$token): void {
-            $token = $user->createToken((string) $this->argument('name'), $abilities, $expiresAt);
+        $token = DB::transaction(function () use ($user, $abilities, $expiresAt): NewAccessToken {
+            return $user->createToken((string) $this->argument('name'), $abilities, $expiresAt);
         });
 
         $this->line('Copy this token now, it will not be shown again:');
-        $this->line($token?->plainTextToken ?? throw new \LogicException('Token creation failed.'));
+        $this->line($token->plainTextToken);
 
         return self::SUCCESS;
     }

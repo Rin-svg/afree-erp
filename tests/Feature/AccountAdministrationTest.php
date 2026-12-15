@@ -126,8 +126,8 @@ final class AccountAdministrationTest extends TestCase
             'role_ids' => [$this->memberRoleId],
         ])->assertRedirect(route('admin.users'));
 
-        $this->assertFalse($member->fresh()?->is_active);
-        $this->assertSame(1, $member->fresh()?->auth_version);
+        $this->assertFalse($member->fresh()->is_active);
+        $this->assertSame(1, $member->fresh()->auth_version);
         $this->assertDatabaseMissing('base_personal_access_tokens', ['id' => $token->getKey()]);
         $this->assertDatabaseHas('base_audit_log', [
             'actor_id' => $this->administrator->id,

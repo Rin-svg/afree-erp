@@ -12,6 +12,7 @@ use Laravel\Sanctum\PersonalAccessToken as SanctumPersonalAccessToken;
  * permission codes: a token can narrow what its user may do, never widen it.
  *
  * @property list<string> $abilities
+ * @property string $name
  * @property Carbon|null $expires_at
  */
 final class PersonalAccessToken extends SanctumPersonalAccessToken
