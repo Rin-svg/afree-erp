@@ -1,0 +1,131 @@
+.purchase-page { display: grid; gap: 20px; }
+.purchase-page .purchase-eyebrow { margin: 0; color: var(--color-primary); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.purchase-page .purchase-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.purchase-page .purchase-subtitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.purchase-page .purchase-muted { color: var(--color-muted); font-size: 13px; }
+.purchase-page .purchase-prewrap { white-space: pre-line; }
+
+/* Sub-navigation */
+.purchase-page .purchase-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--color-line); border-radius: 10px; background: var(--color-surface); width: fit-content; }
+.purchase-page .purchase-tab { padding: 7px 14px; border-radius: 7px; color: #4e4851; font-size: 13px; font-weight: 650; text-decoration: none; transition: background-color .15s ease, color .15s ease; }
+.purchase-page .purchase-tab:hover { background: #f6f0f5; color: var(--color-primary); }
+.purchase-page .purchase-tab[aria-current="page"] { background: var(--color-primary); color: #fff; }
+
+/* Panels */
+.purchase-page .purchase-panel { display: grid; gap: 16px; margin: 0; padding: 20px; border: 1px solid var(--color-line); border-radius: 10px; background: var(--color-surface); box-shadow: 0 2px 8px #2c233008; }
+.purchase-page .purchase-panel h2 { margin: 0; }
+.purchase-page .purchase-panel h3 { margin: 6px 0 0; color: #302a33; font-size: 15px; }
+.purchase-page .purchase-panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.purchase-page .purchase-count { padding: 5px 10px; border: 1px solid #eee7ed; border-radius: 999px; color: var(--color-primary); background: #faf6f9; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.purchase-page .purchase-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
+.purchase-page input, .purchase-page select, .purchase-page textarea { box-sizing: border-box; max-width: 100%; }
+
+/* Forms and filters */
+.purchase-page .purchase-filters { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, .8fr)); gap: 14px; align-items: end; margin: 0; }
+.purchase-page .purchase-filters-actions { display: flex; flex-wrap: wrap; gap: 10px; grid-column: 1 / -1; }
+.purchase-page .purchase-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.purchase-page .purchase-stack-form, .purchase-page .purchase-inline-add { display: grid; align-content: start; gap: 14px; margin: 0; }
+.purchase-page .purchase-inline-add { padding-top: 16px; border-top: 1px solid var(--color-line); }
+.purchase-page .purchase-check { display: inline-flex; align-items: center; gap: 8px; color: #403a44; font-size: 13px; line-height: 1.45; cursor: pointer; }
+.purchase-page .purchase-check input[type="checkbox"] { width: 17px; height: 17px; flex: 0 0 auto; margin: 0; accent-color: var(--color-primary); }
+
+/* Badges, statuses and stages */
+.purchase-page .purchase-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; background: #f2edf1; color: #5b3d53; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.purchase-page .purchase-badge-danger { background: #fdeaea; color: #9b2c2c; }
+.purchase-page .purchase-status, .purchase-page .purchase-stage { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.purchase-page .purchase-status-new { background: #eef3fb; color: #2c5282; }
+.purchase-page .purchase-status-contacted { background: #fff4e5; color: #8a5a12; }
+.purchase-page .purchase-status-qualified { background: #f3edf7; color: #6b3f87; }
+.purchase-page .purchase-status-converted, .purchase-page .purchase-stage-won { background: #eaf7ef; color: #1e6842; }
+.purchase-page .purchase-status-disqualified, .purchase-page .purchase-stage-lost { background: #f3f0f3; color: #625c66; }
+.purchase-page .purchase-stage-prospecting { background: #eef3fb; color: #2c5282; }
+.purchase-page .purchase-stage-qualification { background: #f3edf7; color: #6b3f87; }
+.purchase-page .purchase-stage-proposal { background: #fff4e5; color: #8a5a12; }
+.purchase-page .purchase-stage-negotiation { background: #e8f6f4; color: #116a5d; }
+
+/* Details */
+.purchase-page .purchase-details { display: grid; gap: 10px; margin: 0; }
+.purchase-page .purchase-details > div { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--color-line); }
+.purchase-page .purchase-details > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.purchase-page .purchase-details dt { color: var(--color-muted); font-size: 12px; font-weight: 650; }
+.purchase-page .purchase-details dd { margin: 0; color: var(--color-ink); font-size: 14px; overflow-wrap: anywhere; }
+
+/* Empty states, links and inline actions */
+.purchase-page .purchase-empty { display: grid; gap: 6px; justify-items: center; padding: 26px 16px; border: 1px dashed var(--color-line); border-radius: 8px; text-align: center; }
+.purchase-page .purchase-empty strong { color: #4e4851; font-size: 14px; }
+.purchase-page .purchase-empty p, .purchase-page .purchase-empty-line { margin: 0; color: var(--color-muted); font-size: 13px; line-height: 1.6; }
+.purchase-page .purchase-link { color: var(--color-primary); font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.purchase-page .purchase-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.purchase-page .purchase-inline-form { display: inline; margin: 0; }
+.purchase-page .purchase-row-actions button.purchase-inline-button { display: inline-flex; min-height: 0; padding: 0; border: 0; border-radius: 0; color: var(--color-primary); background: transparent; font: inherit; font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.purchase-page .purchase-row-actions button.purchase-inline-button:hover { border: 0; background: transparent; }
+.purchase-page .purchase-row-actions button.purchase-inline-button.purchase-danger { color: var(--color-danger); }
+.purchase-page .purchase-stack-form button.purchase-danger-button { border: 1px solid #e3b8b8; color: var(--color-danger); background: #fff; }
+.purchase-page .purchase-stack-form button.purchase-danger-button:hover { background: #fdf0f0; }
+.purchase-page .purchase-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.purchase-page .purchase-page-info { color: var(--color-muted); font-size: 12px; }
+.purchase-page .purchase-disabled { opacity: .45; pointer-events: none; }
+
+/* Pipeline board */
+.purchase-page .purchase-board { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 4px; }
+.purchase-page .purchase-column { display: grid; align-content: start; gap: 10px; min-height: 180px; padding: 14px; border: 1px solid var(--color-line); border-top: 4px solid #b6a8b3; border-radius: 10px; background: #fbf9fb; }
+.purchase-page .purchase-column-prospecting { border-top-color: #5a8bd1; }
+.purchase-page .purchase-column-qualification { border-top-color: #9a6bc0; }
+.purchase-page .purchase-column-proposal { border-top-color: #dc8d31; }
+.purchase-page .purchase-column-negotiation { border-top-color: #06a78f; }
+.purchase-page .purchase-column-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.purchase-page .purchase-column-heading h2 { margin: 0; font-size: 14px; }
+.purchase-page .purchase-column-totals { display: grid; gap: 2px; margin: 0; padding: 8px 10px; border-radius: 7px; background: #fff; font-size: 12px; }
+.purchase-page .purchase-column-totals > div { display: flex; justify-content: space-between; gap: 8px; }
+.purchase-page .purchase-column-totals dt { color: var(--color-muted); }
+.purchase-page .purchase-column-totals dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.purchase-page .purchase-card { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--color-line); border-radius: 8px; background: #fff; box-shadow: 0 1px 3px #2c23300d; transition: transform .15s ease, box-shadow .15s ease; }
+.purchase-page .purchase-card:hover { transform: translateY(-1px); box-shadow: 0 6px 14px #2c233014; }
+.purchase-page .purchase-card p { margin: 0; font-size: 12px; }
+.purchase-page .purchase-card-title { color: var(--color-ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+.purchase-page .purchase-card-title:hover { color: var(--color-primary); text-decoration: underline; }
+.purchase-page .purchase-card-amount { font-weight: 700; }
+.purchase-page .purchase-card-date { color: var(--color-muted); }
+.purchase-page .purchase-closed { display: flex; flex-wrap: wrap; gap: 14px; }
+.purchase-page .purchase-closed-item { display: grid; gap: 4px; min-width: 200px; padding: 12px 16px; border-radius: 8px; font-size: 13px; }
+.purchase-page .purchase-closed-won { background: #eaf7ef; color: #1e6842; }
+.purchase-page .purchase-closed-lost { background: #f3f0f3; color: #625c66; }
+
+/* Stage stepper */
+.purchase-page .purchase-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.purchase-page .purchase-step { display: grid; }
+.purchase-page .purchase-step > span, .purchase-page .purchase-stepper button.purchase-step-button { display: block; box-sizing: border-box; width: 100%; padding: 9px 10px; border: 1px solid var(--color-line); border-radius: 7px; color: #4e4851; background: #fff; font: inherit; font-size: 13px; font-weight: 650; text-align: center; }
+.purchase-page .purchase-stepper button.purchase-step-button { min-height: 0; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+.purchase-page .purchase-stepper button.purchase-step-button:hover { border-color: var(--color-primary); background: #f6f0f5; color: var(--color-primary); }
+.purchase-page .purchase-step-current > span { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
+.purchase-page .purchase-step .purchase-inline-form { display: block; }
+
+/* Activity timeline */
+.purchase-page .purchase-timeline { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.purchase-page .purchase-timeline-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px; border: 1px solid var(--color-line); border-radius: 8px; }
+.purchase-page .purchase-timeline-done { background: #fbfafb; }
+.purchase-page .purchase-timeline-done strong { color: #625c66; }
+.purchase-page .purchase-timeline-body { display: grid; gap: 4px; }
+.purchase-page .purchase-timeline-body p { margin: 0; font-size: 13px; }
+.purchase-page .purchase-timeline-meta { color: var(--color-muted); }
+.purchase-page .purchase-activity-type { padding: 3px 8px; border-radius: 6px; background: #f2edf1; color: #5b3d53; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.purchase-page .purchase-activity-call { background: #eef3fb; color: #2c5282; }
+.purchase-page .purchase-activity-meeting { background: #e8f6f4; color: #116a5d; }
+.purchase-page .purchase-activity-task { background: #fff4e5; color: #8a5a12; }
+
+@media (max-width: 900px) {
+    .purchase-page .purchase-board { grid-template-columns: repeat(4, minmax(240px, 1fr)); }
+    .purchase-page .purchase-split { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+    .purchase-page .purchase-filters, .purchase-page .purchase-form-grid, .purchase-page .purchase-stepper { grid-template-columns: 1fr; }
+    .purchase-page .purchase-details > div { grid-template-columns: 1fr; gap: 4px; }
+    .purchase-page .purchase-panel { padding: 16px; }
+    .purchase-page .purchase-timeline-item { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .purchase-page *, .purchase-page *::before, .purchase-page *::after { transition-duration: .01ms !important; }
+    .purchase-page .purchase-card:hover { transform: none; }
+}

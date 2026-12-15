@@ -1,0 +1,661 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Achats
+  version: 0.1.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: >
+    Commandes fournisseurs, approbations et réceptions de l'organisation
+    courante. Le fournisseur vient du module Partenaires (contrat
+    PartnerDirectory) et les produits du module Catalogue (contrat
+    ProductQuery). Toutes les erreurs suivent la RFC 9457
+    (application/problem+json).
+servers:
+  - url: /api/v1/purchase
+security:
+  - bearerToken: []
+tags:
+  - name: Commandes
+    description: Commandes d'achat et leur cycle de vie.
+  - name: Lignes
+    description: Lignes de produit d'un brouillon de commande.
+  - name: Réceptions
+    description: Bons de réception totaux ou partiels.
+paths:
+  /health:
+    get:
+      operationId: purchaseHealth
+      tags: [Commandes]
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+        '429':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders:
+    get:
+      operationId: listPurchaseOrders
+      tags: [Commandes]
+      summary: Lister les commandes d'achat
+      description: >
+        Nécessite purchase.order.read. Tri stable par date de création
+        décroissante puis identifiant.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [draft, submitted, approved, rejected, received, closed, cancelled]
+        - name: supplier_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: q
+          in: query
+          required: false
+          description: Recherche partielle sur le numéro ou les notes.
+          schema:
+            type: string
+            maxLength: 255
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Page de commandes d'achat.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PurchaseOrder'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPurchaseOrder
+      tags: [Commandes]
+      summary: Créer une commande d'achat en brouillon
+      description: >
+        Nécessite purchase.order.create. Le fournisseur doit être actif et
+        avoir le rôle fournisseur dans Partenaires ; les produits doivent
+        être actifs dans le Catalogue. Le numéro est attribué sans trou.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderCreateInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/PurchaseOrderResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      operationId: getPurchaseOrder
+      tags: [Commandes]
+      summary: Consulter une commande d'achat
+      description: Nécessite purchase.order.read. Renvoie les lignes et les réceptions.
+      responses:
+        '200':
+          description: Une commande avec ses lignes et ses réceptions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/PurchaseOrder'
+                      - type: object
+                        required: [lines, receipts]
+                        properties:
+                          lines:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/PurchaseOrderLine'
+                          receipts:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/Receipt'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updatePurchaseOrder
+      tags: [Commandes]
+      summary: Modifier un brouillon de commande
+      description: >
+        Nécessite purchase.order.update. Seuls les champs envoyés sont
+        modifiés ; une commande non brouillon est refusée (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderUpdateInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/PurchaseOrderResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}/submit:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      operationId: submitPurchaseOrder
+      tags: [Commandes]
+      summary: Soumettre une commande pour approbation
+      description: >
+        Nécessite purchase.order.submit. La commande doit être en brouillon et
+        contenir au moins une ligne (409 sinon, 422 sans ligne).
+      responses:
+        '200':
+          $ref: '#/components/responses/PurchaseOrderResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}/approve:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      operationId: approvePurchaseOrder
+      tags: [Commandes]
+      summary: Approuver une commande soumise
+      description: Nécessite purchase.order.approve. La commande devient réceptionnable.
+      responses:
+        '200':
+          $ref: '#/components/responses/PurchaseOrderResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}/reject:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      operationId: rejectPurchaseOrder
+      tags: [Commandes]
+      summary: Refuser une commande soumise
+      description: Nécessite purchase.order.approve. Le motif est obligatoire.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        '200':
+          $ref: '#/components/responses/PurchaseOrderResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      operationId: cancelPurchaseOrder
+      tags: [Commandes]
+      summary: Annuler une commande d'achat
+      description: >
+        Nécessite purchase.order.cancel. Possible en brouillon, soumise ou
+        approuvée, tant qu'aucune marchandise n'a été reçue (409 sinon).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: [string, 'null']
+                  maxLength: 500
+      responses:
+        '200':
+          $ref: '#/components/responses/PurchaseOrderResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}/close:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      operationId: closePurchaseOrder
+      tags: [Commandes]
+      summary: Clôturer une commande réceptionnée
+      description: Nécessite purchase.order.cancel. La commande doit être réceptionnée.
+      responses:
+        '200':
+          $ref: '#/components/responses/PurchaseOrderResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}/lines:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      operationId: addPurchaseOrderLine
+      tags: [Lignes]
+      summary: Ajouter une ligne à un brouillon
+      description: >
+        Nécessite purchase.order.update. Le produit est vérifié par
+        ProductQuery ; la ligne conserve un instantané de sa référence, de son
+        nom et de son unité. Sans prix unitaire, le prix de revient du
+        produit s'applique.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderLineCreateInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/PurchaseOrderLineResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}/lines/{line}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+      - $ref: '#/components/parameters/LineId'
+    patch:
+      operationId: updatePurchaseOrderLine
+      tags: [Lignes]
+      summary: Modifier une ligne d'un brouillon
+      description: Nécessite purchase.order.update. Seuls les champs envoyés sont modifiés.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderLineUpdateInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/PurchaseOrderLineResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removePurchaseOrderLine
+      tags: [Lignes]
+      summary: Retirer une ligne d'un brouillon
+      description: Nécessite purchase.order.update. Le total de la commande est recalculé.
+      responses:
+        '204':
+          description: Ligne retirée.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+
+  /purchase-orders/{order}/receipts:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      operationId: listPurchaseOrderReceipts
+      tags: [Réceptions]
+      summary: Lister les réceptions d'une commande
+      description: Nécessite purchase.receipt.read.
+      responses:
+        '200':
+          description: Réceptions de la commande, de la plus ancienne à la plus récente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Receipt'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: receivePurchaseOrder
+      tags: [Réceptions]
+      summary: Enregistrer une réception totale ou partielle
+      description: >
+        Nécessite purchase.receipt.create. La commande doit être approuvée ;
+        chaque quantité ne peut dépasser le reste à recevoir. Quand toutes les
+        lignes sont entièrement reçues, la commande passe à réceptionnée.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptCreateInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/ReceiptResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /receipts/{receipt}:
+    parameters:
+      - $ref: '#/components/parameters/ReceiptId'
+    get:
+      operationId: getPurchaseReceipt
+      tags: [Réceptions]
+      summary: Consulter un bon de réception
+      description: Nécessite purchase.receipt.read.
+      responses:
+        '200':
+          $ref: '#/components/responses/ReceiptResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  parameters:
+    OrderId:
+      name: order
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LineId:
+      name: line
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ReceiptId:
+      name: receipt
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    PageMeta:
+      type: object
+      required: [current_page, per_page, total, last_page]
+      properties:
+        current_page: { type: integer, minimum: 1 }
+        per_page: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        last_page: { type: integer, minimum: 1 }
+    PurchaseOrder:
+      type: object
+      required: [id, number, supplier_id, status, total, currency, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        supplier_id: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [draft, submitted, approved, rejected, received, closed, cancelled]
+        total: { type: string, examples: ['125000.00'] }
+        currency: { type: string, minLength: 3, maxLength: 3, examples: [XAF] }
+        expected_date: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'] }
+        rejection_reason: { type: [string, 'null'] }
+        cancel_reason: { type: [string, 'null'] }
+        submitted_at: { type: [string, 'null'], format: date-time }
+        approved_at: { type: [string, 'null'], format: date-time }
+        rejected_at: { type: [string, 'null'], format: date-time }
+        cancelled_at: { type: [string, 'null'], format: date-time }
+        received_at: { type: [string, 'null'], format: date-time }
+        closed_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    PurchaseOrderCreateInput:
+      type: object
+      required: [supplier_id]
+      properties:
+        supplier_id: { type: string, format: uuid }
+        expected_date: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'], maxLength: 5000 }
+        currency: { type: [string, 'null'], minLength: 3, maxLength: 3 }
+        lines:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/PurchaseOrderLineCreateInput'
+    PurchaseOrderUpdateInput:
+      type: object
+      description: Seuls les champs envoyés sont pris en compte.
+      properties:
+        supplier_id: { type: string, format: uuid }
+        expected_date: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'], maxLength: 5000 }
+    PurchaseOrderLineCreateInput:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id: { type: string, format: uuid }
+        quantity: { type: string, examples: ['10.000'] }
+        unit_price: { type: [string, 'null'], examples: ['22.00'] }
+    PurchaseOrderLineUpdateInput:
+      type: object
+      properties:
+        product_id: { type: string, format: uuid }
+        quantity: { type: string, examples: ['12.500'] }
+        unit_price: { type: [string, 'null'], examples: ['23.50'] }
+    PurchaseOrderLine:
+      type: object
+      required: [id, order_id, product_id, sku, name, unit_price, quantity, received_quantity, remaining_quantity, line_total]
+      properties:
+        id: { type: string, format: uuid }
+        order_id: { type: string, format: uuid }
+        product_id: { type: string, format: uuid }
+        sku: { type: string }
+        name: { type: string }
+        unit_id: { type: [string, 'null'], format: uuid }
+        unit_price: { type: string }
+        quantity: { type: string }
+        received_quantity: { type: string }
+        remaining_quantity: { type: string }
+        line_total: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Receipt:
+      type: object
+      required: [id, order_id, number, received_at, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        order_id: { type: string, format: uuid }
+        number: { type: string }
+        received_at: { type: string, format: date-time }
+        note: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLine'
+    ReceiptCreateInput:
+      type: object
+      required: [lines]
+      properties:
+        received_at: { type: [string, 'null'], format: date }
+        note: { type: [string, 'null'], maxLength: 5000 }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [order_line_id, quantity]
+            properties:
+              order_line_id: { type: string, format: uuid }
+              quantity: { type: string, examples: ['5.000'] }
+    ReceiptLine:
+      type: object
+      required: [id, receipt_id, order_line_id, quantity]
+      properties:
+        id: { type: string, format: uuid }
+        receipt_id: { type: string, format: uuid }
+        order_line_id: { type: string, format: uuid }
+        quantity: { type: string }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        correlation_id: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+  responses:
+    PurchaseOrderResponse:
+      description: Une commande d'achat.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/PurchaseOrder'
+    PurchaseOrderLineResponse:
+      description: Une ligne de commande d'achat.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/PurchaseOrderLine'
+    ReceiptResponse:
+      description: Un bon de réception avec ses lignes.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Receipt'
+    Problem:
+      description: Erreur au format RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
