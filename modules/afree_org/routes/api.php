@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Afree\Org\Http\DepartmentController;
+use Afree\Org\Http\Middleware\SecurityHeaders;
 use Afree\Org\Http\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,7 +14,7 @@ Route::name('org.health')->get('/health', static fn (): array => [
     ],
 ]);
 
-Route::middleware(['auth:sanctum', 'afree.active', 'afree.mfa'])->group(static function (): void {
+Route::middleware(['auth:sanctum', 'afree.active', 'afree.mfa', SecurityHeaders::class])->group(static function (): void {
     Route::name('org.sites.index')->get('/sites', [SiteController::class, 'index'])->middleware('can:org.site.read');
     Route::name('org.sites.store')->post('/sites', [SiteController::class, 'store'])->middleware('can:org.site.manage');
     Route::name('org.sites.update')->patch('/sites/{siteId}', [SiteController::class, 'update'])->whereUuid('siteId')->middleware('can:org.site.manage');
