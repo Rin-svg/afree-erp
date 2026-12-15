@@ -26,7 +26,7 @@
                 @else
                     <ul class="catalog-tree">
                         @foreach ($categories as $categoryItem)
-                            <li style="--depth: {{ $categoryItem['depth'] }}">
+                            <li class="catalog-tree-depth-{{ min((int) $categoryItem['depth'], 6) }}">
                                 <a class="catalog-link" href="{{ route('catalog.products.index', ['category_id' => $categoryItem['category']->id]) }}">{{ $categoryItem['category']->name }}</a>
                             </li>
                         @endforeach
