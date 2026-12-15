@@ -6,6 +6,7 @@ namespace Afree\Billing\Application;
 
 use Afree\Billing\Infrastructure\BillingReceipt;
 
+/** Reads one goods receipt of the current organization. */
 final class GetReceipt
 {
     public function __construct(private readonly BillingRecords $records) {}

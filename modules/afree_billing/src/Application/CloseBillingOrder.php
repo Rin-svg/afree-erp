@@ -13,6 +13,7 @@ use Afree\Billing\Infrastructure\BillingOrder;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
+/** Closes a fully received billing order. */
 final class CloseBillingOrder
 {
     public function __construct(

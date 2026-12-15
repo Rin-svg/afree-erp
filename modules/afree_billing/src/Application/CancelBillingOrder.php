@@ -14,6 +14,11 @@ use Afree\Billing\Infrastructure\BillingOrderLine;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
+/**
+ * Cancels a draft, submitted or approved order. An order that already
+ * received goods stays approved: it can be closed after the remaining
+ * quantities arrive.
+ */
 final class CancelBillingOrder
 {
     public function __construct(

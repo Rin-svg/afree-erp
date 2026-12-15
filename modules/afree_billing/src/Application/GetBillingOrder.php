@@ -6,6 +6,7 @@ namespace Afree\Billing\Application;
 
 use Afree\Billing\Infrastructure\BillingOrder;
 
+/** Reads one billing order of the current organization. */
 final class GetBillingOrder
 {
     public function __construct(private readonly BillingRecords $records) {}

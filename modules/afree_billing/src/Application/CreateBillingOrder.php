@@ -15,6 +15,13 @@ use Afree\Billing\Infrastructure\BillingOrder;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
+/**
+ * Creates a draft billing order with its supplier (checked through the
+ * partners' contract) and optional lines (products checked through the
+ * catalog contract). The order number comes from the gapless document
+ * numbering of the core. The row, the outbox event and the audit entry live
+ * in one transaction.
+ */
 final class CreateBillingOrder
 {
     public function __construct(
@@ -28,6 +35,7 @@ final class CreateBillingOrder
         private readonly AuditTrail $audit,
     ) {}
 
+    /** @param array<string, mixed> $data validated input */
     public function __invoke(array $data): BillingOrder
     {
         return $this->database->transaction(function () use ($data): BillingOrder {
@@ -39,6 +47,7 @@ final class CreateBillingOrder
 
             $expectedDate = $data['expected_date'] ?? null;
 
+            /** @var BillingOrder $order */
             $order = BillingOrder::query()->create([
                 'number' => $number,
                 'supplier_id' => $supplier->id,
