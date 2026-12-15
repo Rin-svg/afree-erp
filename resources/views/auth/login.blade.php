@@ -47,6 +47,9 @@
 
     <section class="form-panel" aria-labelledby="login-title">
         <div class="form-wrap">
+            @if (session('status'))
+                <p role="status">{{ session('status') }}</p>
+            @endif
             <div class="form-heading">
                 <span class="mobile-mark" aria-hidden="true">A</span>
                 <p class="eyebrow">Bienvenue sur Afree-ERP</p>
@@ -80,6 +83,7 @@
                 <div class="field">
                     <div class="label-row">
                         <label for="password">Mot de passe</label>
+                        <a href="{{ route('password.request') }}">Mot de passe oublié&nbsp;?</a>
                     </div>
                     <input
                         id="password"

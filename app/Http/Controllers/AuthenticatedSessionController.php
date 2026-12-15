@@ -34,7 +34,18 @@ final class AuthenticatedSessionController
             'password.required' => 'Saisissez votre mot de passe.',
         ]);
 
-        if (! Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'))) {
+        if (! Auth::validate([...$credentials, 'is_active' => true])) {
+            throw ValidationException::withMessages([
+                'email' => 'Adresse e-mail ou mot de passe incorrect.',
+            ]);
+        }
+
+        $user = User::query()
+            ->where('email', $credentials['email'])
+            ->where('is_active', true)
+            ->first();
+
+        if (! $user instanceof User) {
             throw ValidationException::withMessages([
                 'email' => 'Adresse e-mail ou mot de passe incorrect.',
             ]);
@@ -42,10 +53,19 @@ final class AuthenticatedSessionController
 
         $request->session()->regenerate();
 
-        $user = $request->user();
-        if ($user instanceof User) {
-            $user->forceFill(['last_login_at' => now()])->save();
+        if ($user->mfa_enabled_at !== null) {
+            $request->session()->put([
+                'mfa_login_user_id' => (string) $user->getKey(),
+                'mfa_login_remember' => $request->boolean('remember'),
+                'mfa_login_expires_at' => time() + 300,
+            ]);
+
+            return redirect()->route('login.mfa');
         }
+
+        Auth::guard('web')->login($user, $request->boolean('remember'));
+        $request->session()->put('auth_version', $user->auth_version);
+        $user->forceFill(['last_login_at' => now()])->save();
 
         return redirect()->intended(route('dashboard'));
     }

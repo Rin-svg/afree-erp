@@ -154,7 +154,7 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Tests d'événements | `Testing\EventPublisherFake` | `EventPublisherFake::install($this->app)` ; seuls les événements des transactions validées sont retenus. |
 | Faux de contrats | `Contracts\Testing` | Faux en mémoire pour l'outbox, l'idempotence, l'audit, les notifications, les paramètres et le stockage ; détails dans [`docs/contracts/testing.md`](docs/contracts/testing.md). |
 | Menus | `module.json` → `menus`, `Navigation\Navigation` | `GET /api/v1/base/menu` : entrées des modules actifs, filtrées par permission. |
-| Jetons d'API | Sanctum, `afree:tokens:issue` | Les capacités d'un jeton restreignent les permissions de son utilisateur, sans jamais les étendre. |
+| Jetons d'API | Sanctum, page « Jetons API » du compte | L'utilisateur peut créer, consulter et révoquer ses jetons ; les permissions restent limitées à ses droits. Expiration par défaut : 90 jours, maximum configurable : 365 jours. |
 | Connexion web | `Afree\Base\Identity\User` et guard Laravel `web` | Comptes stockés dans `base_users`, mot de passe haché, session régénérée à la connexion, comptes inactifs refusés et tentatives limitées à 5 par minute. Les écrans web métier exigent une session authentifiée. |
 | Migrations | `module.json` → `table_prefix` | Toute requête hors préfixe (création, modification, écriture, clé étrangère vers un autre module) est refusée et annulée. |
 | Contrat d'API | `module.json` → `openapi` | Les routes du module et son `openapi.yaml` doivent correspondre exactement (vérifié par les tests). |

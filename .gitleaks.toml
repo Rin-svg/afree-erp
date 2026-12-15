@@ -1,0 +1,3 @@
+[allowlist]
+description = "Public RFC 6238 vector used in the original MFA unit test"
+commits = ["8eecfa13e6c13cf2aeed40d7f6fa76b7f1e937d4"]
