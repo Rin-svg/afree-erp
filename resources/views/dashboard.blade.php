@@ -46,6 +46,11 @@
                                     <path d="M6 38c0-7 5.4-12 12-12s12 5 12 12v2H6v-2ZM29 28c6-1.6 12 2.4 13 8v4h-9" fill="currentColor"/>
                                     <circle cx="18" cy="16" r="2" fill="#ffb22f"/>
                                     @break
+                                @case('funnel')
+                                    <path d="M7 9h34L28 25v12l-8 4V25L7 9Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="M13 15h22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                                    <circle cx="34" cy="34" r="3" fill="#ffb22f"/>
+                                    @break
                                 @case('warehouse')
                                     <path d="M5 20 24 8l19 12v20H5V20Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
                                     <path d="M12 40V24h24v16M18 29h4m4 0h4m-12 6h4m4 0h4" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
