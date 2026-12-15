@@ -12,6 +12,9 @@
     "namespace": "Afree\\Partners",
     "provider": "Afree\\Partners\\PartnersServiceProvider",
     "table_prefix": "afreepartners_",
+    "services": {
+        "Afree\\Partners\\Contracts\\PartnerDirectory": "Afree\\Partners\\PartnerDirectoryLookup"
+    },
     "compatibility": {
         "afree_erp": ">=0.1.0 <1.0.0",
         "php": ">=8.3 <8.6"
@@ -37,7 +40,8 @@
         {
             "id": "partners.section",
             "label": "Partenaires",
-            "path": "/modules/partners",
+            "path": "/partners",
+            "route": "partners.index",
             "icon": "users",
             "order": 200
         }
@@ -52,6 +56,7 @@
     },
     "routes": {
         "api": "routes/api.php",
+        "web": "routes/web.php",
         "prefix": "partners"
     },
     "migrations": "migrations",

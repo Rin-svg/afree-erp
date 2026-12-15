@@ -57,6 +57,11 @@ abstract class ModuleServiceProvider extends ServiceProvider
                 ->group($routePath);
         }
 
+        // Route names are set after the routes are added to the collection:
+        // refresh the lookup table so route('module.name') and Route::has()
+        // see the routes of a module registered after the host routes.
+        Route::getRoutes()->refreshNameLookups();
+
         if ($this->app->runningInConsole()) {
             $this->registerSchedules($moduleId, $module->manifest->schedules());
         }
