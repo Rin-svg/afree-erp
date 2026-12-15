@@ -75,10 +75,14 @@ Chaque écriture est enregistrée dans le journal d'audit.
 
 ## Écrans web
 
-- `/hr` : liste des employés avec recherche et filtre de statut (`hr.employee.read`).
+- `/hr` : liste des employés avec recherche et filtre de statut (`hr.employee.read`), avec des liens vers les congés et les présences.
 - `/hr/employees/{employee}` : fiche de l'employé, soldes et dernières demandes de congé (`hr.leave.read`), présences du mois (`hr.attendance.read`).
+- `/hr/leaves` : liste des demandes de congé avec filtre par employé et statut (`hr.leave.read`). Depuis cette page, on peut valider ou refuser une demande en attente (`hr.leave.approve`) et l'annuler (`hr.leave.request`).
+- `/hr/leaves/create` : formulaire de demande de congé (`hr.leave.request`).
+- `/hr/leave-types` : liste des types de congé (`hr.leave.read`), avec création (`/hr/leave-types/create`) et modification (`/hr/leave-types/{leaveType}/edit`) pour `hr.leave_type.manage`.
+- `/hr/attendances` : liste des présences avec filtre par employé et par période (`hr.attendance.read`), et formulaire de saisie journalière pour `hr.attendance.manage`.
 
-La saisie se fait par l'API pour l'instant. Textes dans `resources/lang/fr` et `resources/lang/en` (clés `hr::ui.*`).
+Les écrans appellent les mêmes cas d'usage que l'API : les règles de gestion sont identiques. Textes dans `resources/lang/fr` et `resources/lang/en` (clés `hr::ui.*`).
 
 ## Tests
 

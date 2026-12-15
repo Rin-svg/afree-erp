@@ -8,7 +8,26 @@
         <header class="page-heading">
             <h1 id="hr-title">{{ __('hr::ui.index.heading') }}</h1>
             <p class="page-description">{{ __('hr::ui.index.description') }}</p>
+            <div class="form-actions">
+                @if ($abilities['leave_request'])
+                    <a class="button button-primary" href="{{ route('hr.leaves.create') }}">{{ __('hr::ui.leaves.new') }}</a>
+                @endif
+                @if ($abilities['leave_read'])
+                    <a class="button" href="{{ route('hr.leaves.index') }}">{{ __('hr::ui.leaves.title') }}</a>
+                    <a class="button" href="{{ route('hr.leave-types.index') }}">{{ __('hr::ui.leave_types.title') }}</a>
+                @endif
+                @if ($abilities['attendance_read'])
+                    <a class="button" href="{{ route('hr.attendances.index') }}">{{ __('hr::ui.attendances.title') }}</a>
+                @endif
+            </div>
         </header>
+
+        @if (session('status'))
+            <p class="notice notice-success" role="status">{{ session('status') }}</p>
+        @endif
+        @if ($errors->has('hr'))
+            <p class="notice notice-error" role="alert">{{ $errors->first('hr') }}</p>
+        @endif
 
         <form method="get" action="{{ route('hr.index') }}">
             <label for="hr-q">{{ __('hr::ui.index.search') }}</label>

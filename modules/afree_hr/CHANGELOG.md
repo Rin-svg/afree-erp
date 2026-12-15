@@ -16,5 +16,7 @@ Toutes les évolutions notables du module `afree_hr` sont consignées ici.
 - Événements `hr.employee_created.v1`, `hr.employee_updated.v1`, `hr.employee_terminated.v1` et `hr.leave_approved.v1`.
 - API sous `/api/v1/hr` et contrat OpenAPI.
 - Écrans web de consultation `/hr`.
+- Écrans web de gestion des congés : liste et filtre des demandes, nouvelle demande, validation, refus et annulation ; liste, création et modification des types de congé.
+- Écran web des présences : liste filtrable par employé et période, saisie journalière.
 - Journal d'audit sur chaque écriture.
 - Tests.
