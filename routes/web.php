@@ -2,14 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MfaController;
+use App\Http\Controllers\OrganizationSettingsController;
 use App\Http\Controllers\PasswordRecoveryController;
 use App\Http\Controllers\RoleAdministrationController;
 use App\Http\Controllers\UserAdministrationController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -32,6 +37,8 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware(['auth', 'afree.active', 'afree.organization', 'afree.mfa'])->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/account/profile', [AccountSettingsController::class, 'edit'])->name('account.profile');
+    Route::patch('/account/profile', [AccountSettingsController::class, 'update'])->name('account.profile.update');
     Route::get('/account/security', [MfaController::class, 'index'])->name('account.security');
     Route::post('/account/security/mfa/setup', [MfaController::class, 'startSetup'])->name('account.security.mfa.setup');
     Route::post('/account/security/mfa/enable', [MfaController::class, 'enable'])
@@ -49,6 +56,12 @@ Route::middleware(['auth', 'afree.active', 'afree.organization', 'afree.mfa'])->
         ->middleware('throttle:10,1')
         ->name('account.api-tokens.destroy');
     Route::prefix('/admin')->group(function (): void {
+        Route::get('/organization', [OrganizationSettingsController::class, 'edit'])
+            ->middleware('can:base.organization.manage')
+            ->name('admin.organization');
+        Route::patch('/organization', [OrganizationSettingsController::class, 'update'])
+            ->middleware('can:base.organization.manage')
+            ->name('admin.organization.update');
         Route::get('/users', [UserAdministrationController::class, 'index'])
             ->middleware('can:base.users.manage')
             ->name('admin.users');

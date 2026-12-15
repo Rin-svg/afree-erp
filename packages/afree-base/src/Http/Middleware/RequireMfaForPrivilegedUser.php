@@ -21,7 +21,8 @@ final class RequireMfaForPrivilegedUser
         if (! $user instanceof User
             || $user->mfa_enabled_at !== null
             || ! ($this->authorizer->allows($user, 'base.users.manage')
-                || $this->authorizer->allows($user, 'base.roles.manage'))
+                || $this->authorizer->allows($user, 'base.roles.manage')
+                || $this->authorizer->allows($user, 'base.organization.manage'))
             || $request->routeIs('account.security', 'account.security.*', 'logout')) {
             return $next($request);
         }
@@ -31,6 +32,6 @@ final class RequireMfaForPrivilegedUser
         }
 
         return redirect()->route('account.security')
-            ->with('status', 'Activez la double authentification pour accéder aux fonctions privilégiées.');
+            ->with('status', __('ui.validation.mfa_required_privileged'));
     }
 }

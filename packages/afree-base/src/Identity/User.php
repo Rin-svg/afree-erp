@@ -19,6 +19,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $organization_id
  * @property string $name
  * @property string $email
+ * @property string|null $locale
  * @property bool $is_active
  * @property string|null $remember_token
  * @property int $auth_version
@@ -50,6 +51,7 @@ final class User extends Authenticatable implements HasOrganization
         'email',
         'password',
         'is_active',
+        'locale',
     ];
 
     protected $hidden = [

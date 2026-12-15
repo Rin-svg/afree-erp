@@ -1,21 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'Sécurité du compte | Afree-ERP')
-@section('breadcrumb', 'Sécurité du compte')
+@section('title', __('ui.security.title').' | Afree-ERP')
+@section('breadcrumb', __('ui.security.title'))
 
 @section('content')
-    <section aria-labelledby="security-title">
-        <h1 id="security-title">Sécurité du compte</h1>
-        <p>La double authentification protège votre compte avec un code temporaire en plus de votre mot de passe.</p>
+    <section class="page-section" aria-labelledby="security-title">
+        <header class="page-heading">
+            <h1 id="security-title">{{ __('ui.security.title') }}</h1>
+            <p class="page-description">{{ __('ui.security.description') }}</p>
+        </header>
 
         @if (session('status'))
-            <p role="status">{{ session('status') }}</p>
+            <p class="notice notice-success" role="status" aria-live="polite">{{ session('status') }}</p>
+        @endif
+        @if ($errors->any())
+            <p class="notice notice-error" role="alert">{{ __('ui.common.errors') }}</p>
         @endif
 
         @if ($recoveryCodes !== [])
-            <section aria-labelledby="recovery-codes-title">
-                <h2 id="recovery-codes-title">Codes de récupération</h2>
-                <p>Chaque code ne peut être utilisé qu’une seule fois. Cette liste ne sera plus affichée après avoir quitté cette page.</p>
+            <section class="panel settings-form" aria-labelledby="recovery-codes-title">
+                <h2 id="recovery-codes-title">{{ __('ui.security.recovery_title') }}</h2>
+                <p>{{ __('ui.security.recovery_description') }}</p>
                 <ul>
                     @foreach ($recoveryCodes as $code)
                         <li><code>{{ $code }}</code></li>
@@ -25,39 +30,51 @@
         @endif
 
         @if ($enabledAt !== null)
-            <h2>Double authentification activée</h2>
-            <p>Activée le {{ $enabledAt->toDateTimeString() }}. Codes de récupération restants : {{ $unusedRecoveryCodes }}.</p>
-            <form method="post" action="{{ route('account.security.mfa.disable') }}">
-                @csrf
-                @method('DELETE')
-                <label for="disable-password">Mot de passe actuel</label>
-                <input id="disable-password" name="password" type="password" autocomplete="current-password" required>
-                @error('password') <p role="alert">{{ $message }}</p> @enderror
-                <label for="disable-code">Code d’authentification ou code de récupération</label>
-                <input id="disable-code" name="code" autocomplete="one-time-code" maxlength="40" required>
-                @error('code') <p role="alert">{{ $message }}</p> @enderror
-                <button type="submit">Désactiver la double authentification</button>
-            </form>
+            <section class="panel settings-form" aria-labelledby="mfa-enabled-title">
+                <h2 id="mfa-enabled-title">{{ __('ui.security.enabled') }}</h2>
+                <p>{{ __('ui.security.enabled_at', ['date' => $enabledAt->toDateTimeString(), 'count' => $unusedRecoveryCodes]) }}</p>
+                <form method="post" action="{{ route('account.security.mfa.disable') }}">
+                    @csrf
+                    @method('DELETE')
+                    <div class="form-field">
+                        <label for="disable-password">{{ __('ui.security.password') }}</label>
+                        <input id="disable-password" name="password" type="password" autocomplete="current-password" required @if ($errors->has('password')) aria-invalid="true" aria-describedby="disable-password-error" @endif>
+                        @error('password') <p class="field-error" id="disable-password-error" role="alert">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="form-field">
+                        <label for="disable-code">{{ __('ui.security.code') }}</label>
+                        <input id="disable-code" name="code" autocomplete="one-time-code" maxlength="40" required @if ($errors->has('code')) aria-invalid="true" aria-describedby="disable-code-error" @endif>
+                        @error('code') <p class="field-error" id="disable-code-error" role="alert">{{ $message }}</p> @enderror
+                    </div>
+                    <button class="button button-primary" type="submit">{{ __('ui.security.disable') }}</button>
+                </form>
+            </section>
         @elseif ($pendingSecret !== null)
-            <h2>Configurer une application d’authentification</h2>
-            <p>Ajoutez manuellement ce compte à votre application ou utilisez l’URI d’authentification.</p>
-            <p>Clé secrète : <code>{{ $pendingSecret }}</code></p>
-            <p><code>{{ $provisioningUri }}</code></p>
-            <form method="post" action="{{ route('account.security.mfa.enable') }}">
-                @csrf
-                <label for="enable-code">Code à 6 chiffres de votre application</label>
-                <input id="enable-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
-                @error('code') <p role="alert">{{ $message }}</p> @enderror
-                <button type="submit">Confirmer et activer</button>
-            </form>
+            <section class="panel settings-form" aria-labelledby="mfa-setup-title">
+                <h2 id="mfa-setup-title">{{ __('ui.security.setup_title') }}</h2>
+                <p>{{ __('ui.security.setup_description') }}</p>
+                <p>{{ __('ui.security.secret') }}: <code>{{ $pendingSecret }}</code></p>
+                <p><code>{{ $provisioningUri }}</code></p>
+                <form method="post" action="{{ route('account.security.mfa.enable') }}">
+                    @csrf
+                    <div class="form-field">
+                        <label for="enable-code">{{ __('ui.security.setup_code') }}</label>
+                        <input id="enable-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required @if ($errors->has('code')) aria-invalid="true" aria-describedby="enable-code-error" @endif>
+                        @error('code') <p class="field-error" id="enable-code-error" role="alert">{{ $message }}</p> @enderror
+                    </div>
+                    <button class="button button-primary" type="submit">{{ __('ui.security.confirm_enable') }}</button>
+                </form>
+            </section>
         @else
-            <h2>Double authentification désactivée</h2>
-            <form method="post" action="{{ route('account.security.mfa.setup') }}">
-                @csrf
-                <button type="submit">Configurer la double authentification</button>
-            </form>
+            <section class="panel settings-form" aria-labelledby="mfa-disabled-title">
+                <h2 id="mfa-disabled-title">{{ __('ui.security.disabled') }}</h2>
+                <form method="post" action="{{ route('account.security.mfa.setup') }}">
+                    @csrf
+                    <button class="button button-primary" type="submit">{{ __('ui.security.configure') }}</button>
+                </form>
+            </section>
         @endif
 
-        <p><a href="{{ route('account.api-tokens') }}">Gérer mes jetons API</a></p>
+        <p><a class="module-link" href="{{ route('account.api-tokens') }}">{{ __('ui.security.tokens_link') }}</a></p>
     </section>
 @endsection

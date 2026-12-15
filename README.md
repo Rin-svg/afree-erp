@@ -20,7 +20,7 @@ Il couvre également les achats et réceptions fournisseurs, les stocks, les dos
 
 - Une organisation par installation ; `organization_id` est prévu dans toutes les tables métier pour préparer une évolution multi-organisation. Les bases séparées par locataire ne font pas partie du MVP.
 - Ventes, facturation client, paiements saisis manuellement, stock mono-entrepôt et API REST.
-- Interface web simple en français ; fichiers de traduction prévus pour le français et l'anglais.
+- Interface web commune accessible en français et en anglais, avec préférences de langue au niveau du compte et de l'organisation.
 - Notifications dans l'application et par e-mail.
 - Hors MVP : comptabilité générale, rapprochement bancaire, factures fournisseurs, paie, multi-entrepôts, lots/séries, application mobile et multi-devises.
 
@@ -158,6 +158,14 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Connexion web | `Afree\Base\Identity\User` et guard Laravel `web` | Comptes stockés dans `base_users`, mot de passe haché, session régénérée à la connexion, comptes inactifs refusés et tentatives limitées à 5 par minute. Les écrans web métier exigent une session authentifiée. |
 | Migrations | `module.json` → `table_prefix` | Toute requête hors préfixe (création, modification, écriture, clé étrangère vers un autre module) est refusée et annulée. |
 | Contrat d'API | `module.json` → `openapi` | Les routes du module et son `openapi.yaml` doivent correspondre exactement (vérifié par les tests). |
+
+### Expérience commune
+
+L'interface web partage une navigation responsive, un fil d'Ariane, un lien d'accès direct au contenu, des styles de formulaires cohérents et des états de focus visibles. Les libellés du socle et des menus intégrés sont disponibles en français et en anglais ; les vues Blade doivent utiliser les fichiers `lang/fr` et `lang/en` au lieu d'ajouter des textes d'interface en dur.
+
+La langue est choisie dans cet ordre : choix temporaire de la session, préférence enregistrée sur le compte, langue par défaut de l'organisation, puis `APP_LOCALE`. Les membres peuvent modifier leur nom d'affichage et leur préférence dans **Mon compte → Profil et préférences**. Les administrateurs disposant de `base.organization.manage` peuvent régler le nom, la raison sociale, la devise, la langue par défaut et le fuseau horaire de leur organisation ; ces changements sont soumis à la MFA et consignés dans le journal d'audit.
+
+Les nouveaux menus de modules peuvent fournir leur traduction dans `lang/fr/modules.php` et `lang/en/modules.php`, en utilisant comme clé l'identifiant déclaré dans `module.json`. Les permissions du socle et des modules doivent avoir des libellés dans les deux fichiers `lang/*/ui.php` pour rester compréhensibles dans l'administration des rôles.
 | Navigation | `Navigation\MenuCatalog` | Entrées de menu des seuls modules actifs, permission contrôlée et route nommée vérifiée. |
 | Notifications | `Notifications\NotificationSender` | Envoi par le dispatcher Laravel ; la notification choisit ses canaux. |
 | Paramètres | `Settings\ModuleSettings` | Valeurs JSON persistantes, séparées par organisation, module et clé. |

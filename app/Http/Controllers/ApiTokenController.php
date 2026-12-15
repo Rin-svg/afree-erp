@@ -55,7 +55,7 @@ final class ApiTokenController
         foreach ($abilities as $ability) {
             if (! $authorizer->allows($user, $ability)) {
                 throw ValidationException::withMessages([
-                    'abilities' => 'Un ou plusieurs droits sélectionnés ne sont pas accordés à votre compte.',
+                    'abilities' => __('ui.validation.permissions_not_granted'),
                 ]);
             }
         }
@@ -102,7 +102,7 @@ final class ApiTokenController
             $personalAccessToken->delete();
         });
 
-        return redirect()->route('account.api-tokens')->with('status', 'Jeton révoqué.');
+        return redirect()->route('account.api-tokens')->with('status', __('ui.status.token_revoked'));
     }
 
     private function user(Request $request): User

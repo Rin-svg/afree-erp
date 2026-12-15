@@ -35,7 +35,7 @@ button, input { font: inherit; }
 .brand { position: relative; z-index: 1; display: inline-flex; width: fit-content; align-items: center; gap: 12px; font-size: 19px; font-weight: 720; letter-spacing: -.04em; }
 .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #68415f; border-radius: 11px; color: #fff; background: var(--plum); box-shadow: 0 3px 8px #714b6726; }
 .brand-mark svg { width: 22px; height: 22px; }
-.brand small { display: block; margin-top: 3px; color: #8d8790; font-size: 8px; font-weight: 550; letter-spacing: .1em; text-transform: uppercase; }
+.brand small { display: block; margin-top: 3px; color: #625c66; font-size: 8px; font-weight: 550; letter-spacing: .1em; text-transform: uppercase; }
 
 .welcome-copy { position: relative; z-index: 1; width: min(580px, 100%); margin: clamp(80px, 13vh, 150px) auto 0; }
 .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; color: #7a737e; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
@@ -58,10 +58,11 @@ button, input { font: inherit; }
 .art-spark { position: absolute; color: #22b7e9; font-size: 26px; }
 .spark-one { top: 37%; right: 3%; }
 .spark-two { bottom: 11%; left: 12%; color: #ffb22f; font-size: 19px; }
-.welcome-footer { position: relative; z-index: 1; margin: auto 0 0; color: #89838c; font-size: 11px; }
+.welcome-footer { position: relative; z-index: 1; margin: auto 0 0; color: #625c66; font-size: 11px; }
 
 .form-panel { display: grid; min-height: 100vh; place-items: center; padding: 48px clamp(28px, 6vw, 88px); background: #f7f6f7; }
 .form-wrap { width: min(390px, 100%); }
+.form-wrap > .language-switch { display: flex; width: fit-content; margin: 0 0 25px auto; }
 .form-heading { margin-bottom: 35px; }
 .form-heading .eyebrow { margin-bottom: 12px; color: var(--plum); }
 .form-heading h2 { margin: 0; color: #29252d; font-size: 32px; font-weight: 700; letter-spacing: -.045em; }
@@ -84,8 +85,8 @@ button, input { font: inherit; }
 .security-note { display: flex; align-items: center; gap: 11px; margin-top: 30px; padding: 15px; border: 1px solid #e8e2e8; border-radius: 8px; color: #615961; background: #fff; font-size: 11px; font-weight: 650; line-height: 1.55; }
 .lock-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 8px; color: #388260; background: #edf8f1; }
 .lock-icon svg { width: 19px; height: 19px; }
-.security-note small { color: #827c85; font-size: 10px; font-weight: 400; }
-.form-footer { margin: 30px 0 0; color: #85808a; font-size: 10px; line-height: 1.7; text-align: center; }
+.security-note small { color: #625c66; font-size: 10px; font-weight: 400; }
+.form-footer { margin: 30px 0 0; color: #625c66; font-size: 10px; line-height: 1.7; text-align: center; }
 
 @media (max-width: 860px) {
     .login-shell { grid-template-columns: minmax(0, 1fr) minmax(360px, .95fr); }

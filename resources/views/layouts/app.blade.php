@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -202,58 +202,79 @@
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/shared.css') }}">
 </head>
 <body>
 <div class="app-shell">
+    <a class="skip-link" href="#main-content">{{ __('ui.common.skip_to_content') }}</a>
     <header class="app-header">
-        <a class="brand" href="/">
+        <a class="brand" href="{{ route('dashboard') }}">
             <span class="brand-mark" aria-hidden="true">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
                     <path d="M5 18.5 11.7 5h.6L19 18.5h-3.1l-1.3-2.8H9.4l-1.3 2.8H5Zm5.6-5.3h2.8L12 10.1l-1.4 3.1Z" fill="currentColor"/>
                     <path d="M7.2 20.5h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
             </span>
-            <span class="brand-name">Afree-ERP<small>Gestion intégrée</small></span>
+            <span class="brand-name">Afree-ERP<small>{{ __('ui.brand.tagline') }}</small></span>
         </a>
-        <nav class="primary-nav" aria-label="Navigation principale">
-            <a class="nav-link{{ request()->routeIs('dashboard') ? ' active' : '' }}" href="/" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
-                <span>Vue d’ensemble</span>
+        <nav class="primary-nav" aria-label="{{ __('ui.nav.main') }}">
+            <a class="nav-link{{ request()->routeIs('dashboard') ? ' active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+                <span>{{ __('ui.nav.dashboard') }}</span>
             </a>
-            <a class="nav-link{{ request()->routeIs('account.security') ? ' active' : '' }}" href="{{ route('account.security') }}" @if (request()->routeIs('account.security')) aria-current="page" @endif>
-                <span>Sécurité du compte</span>
-            </a>
-            @foreach ($navigation as $item)
-                <a class="nav-link{{ request()->is(ltrim($item->path, '/')) ? ' active' : '' }}" href="{{ $item->path }}" @if (request()->is(ltrim($item->path, '/'))) aria-current="page" @endif>
-                    <span>{{ $item->label }}</span>
-                </a>
-            @endforeach
-            <a class="nav-link{{ request()->routeIs('account.api-tokens') ? ' active' : '' }}" href="{{ route('account.api-tokens') }}" @if (request()->routeIs('account.api-tokens')) aria-current="page" @endif>
-                <span>Jetons API</span>
-            </a>
-            @can('base.users.manage')
-                <a class="nav-link{{ request()->routeIs('admin.users') ? ' active' : '' }}" href="{{ route('admin.users') }}" @if (request()->routeIs('admin.users')) aria-current="page" @endif>
-                    <span>Utilisateurs</span>
-                </a>
-            @endcan
-            @can('base.roles.manage')
-                <a class="nav-link{{ request()->routeIs('admin.roles') ? ' active' : '' }}" href="{{ route('admin.roles') }}" @if (request()->routeIs('admin.roles')) aria-current="page" @endif>
-                    <span>Rôles</span>
-                </a>
-            @endcan
+            <details class="nav-group" @if (request()->routeIs('account.*')) open @endif>
+                <summary>{{ __('ui.nav.account') }}</summary>
+                <div class="nav-dropdown">
+                    <a href="{{ route('account.profile') }}" @if (request()->routeIs('account.profile*')) aria-current="page" @endif>{{ __('ui.nav.profile') }}</a>
+                    <a href="{{ route('account.security') }}" @if (request()->routeIs('account.security*')) aria-current="page" @endif>{{ __('ui.nav.security') }}</a>
+                    <a href="{{ route('account.api-tokens') }}" @if (request()->routeIs('account.api-tokens*')) aria-current="page" @endif>{{ __('ui.nav.tokens') }}</a>
+                </div>
+            </details>
+            @if (count($navigation) > 0)
+                <details class="nav-group">
+                    <summary>{{ __('ui.nav.applications') }}</summary>
+                    <div class="nav-dropdown">
+                        @include('components.navigation-items', ['items' => $navigation])
+                    </div>
+                </details>
+            @endif
+            @if (auth()->user()->can('base.organization.manage') || auth()->user()->can('base.users.manage') || auth()->user()->can('base.roles.manage'))
+                <details class="nav-group" @if (request()->routeIs('admin.*')) open @endif>
+                    <summary>{{ __('ui.nav.administration') }}</summary>
+                    <div class="nav-dropdown">
+                        @can('base.organization.manage')
+                            <a href="{{ route('admin.organization') }}" @if (request()->routeIs('admin.organization*')) aria-current="page" @endif>{{ __('ui.nav.organization') }}</a>
+                        @endcan
+                        @can('base.users.manage')
+                            <a href="{{ route('admin.users') }}" @if (request()->routeIs('admin.users*')) aria-current="page" @endif>{{ __('ui.nav.users') }}</a>
+                        @endcan
+                        @can('base.roles.manage')
+                            <a href="{{ route('admin.roles') }}" @if (request()->routeIs('admin.roles*')) aria-current="page" @endif>{{ __('ui.nav.roles') }}</a>
+                        @endcan
+                    </div>
+                </details>
+            @endif
         </nav>
         <div class="header-actions">
-            <span class="environment"><span class="status-dot" aria-hidden="true"></span>Environnement de test</span>
+            @include('components.locale-switcher')
+            <span class="environment"><span class="status-dot" aria-hidden="true"></span>{{ __('ui.nav.environment') }}</span>
             <div class="account-controls">
                 <span class="user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}</span>
                 <span class="account-name">{{ auth()->user()->name }}</span>
                 <form class="logout-form" method="post" action="{{ route('logout') }}">
                     @csrf
-                    <button class="logout-button" type="submit">Déconnexion</button>
+                    <button class="logout-button" type="submit">{{ __('ui.nav.logout') }}</button>
                 </form>
             </div>
         </div>
     </header>
-    <main class="content{{ request()->routeIs('dashboard') ? ' content-dashboard' : '' }}">
+    @hasSection('breadcrumb')
+        <nav class="breadcrumbs" aria-label="{{ __('ui.breadcrumb.label') }}">
+            <a href="{{ route('dashboard') }}">{{ __('ui.breadcrumb.home') }}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">@yield('breadcrumb')</span>
+        </nav>
+    @endif
+    <main class="content{{ request()->routeIs('dashboard') ? ' content-dashboard' : '' }}" id="main-content" tabindex="-1">
         @yield('content')
     </main>
 </div>

@@ -82,7 +82,7 @@ final class UserAdministrationController
             ]]);
         });
 
-        return redirect()->route('admin.users')->with('status', 'Compte créé.');
+        return redirect()->route('admin.users')->with('status', __('ui.status.user_created'));
     }
 
     public function update(
@@ -132,14 +132,14 @@ final class UserAdministrationController
 
             if ($user->id === $actor->id && (! $validated['is_active'] || ($currentlyAdministrator && ! $willRemainAdministrator))) {
                 throw ValidationException::withMessages([
-                    'role_ids' => 'Vous ne pouvez pas retirer votre propre accès administrateur ni désactiver votre compte.',
+                    'role_ids' => __('ui.validation.self_admin_change'),
                 ]);
             }
 
             if ($currentlyAdministrator && (! $validated['is_active'] || ! $willRemainAdministrator)
                 && ! $this->hasOtherActiveAdministrator($user, $organizationId)) {
                 throw ValidationException::withMessages([
-                    'role_ids' => 'Conservez au moins un compte administrateur actif dans cette organisation.',
+                    'role_ids' => __('ui.validation.last_admin'),
                 ]);
             }
 
@@ -187,7 +187,7 @@ final class UserAdministrationController
             ]);
         });
 
-        return redirect()->route('admin.users')->with('status', 'Compte mis à jour.');
+        return redirect()->route('admin.users')->with('status', __('ui.status.user_updated'));
     }
 
     public function resetMfa(
@@ -213,7 +213,7 @@ final class UserAdministrationController
                 ->firstOrFail();
 
             if ($user->mfa_enabled_at === null) {
-                throw ValidationException::withMessages(['mfa' => 'Aucun facteur MFA actif à réinitialiser.']);
+                throw ValidationException::withMessages(['mfa' => __('ui.validation.mfa_reset_missing')]);
             }
 
             $user->forceFill([
@@ -230,7 +230,7 @@ final class UserAdministrationController
             ]);
         });
 
-        return redirect()->route('admin.users')->with('status', 'Facteur réinitialisé. Le compte devra le configurer à nouveau.');
+        return redirect()->route('admin.users')->with('status', __('ui.status.mfa_reset_detail'));
     }
 
     private function hasOtherActiveAdministrator(User $user, string $organizationId): bool
