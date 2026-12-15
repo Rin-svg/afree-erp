@@ -20,6 +20,40 @@ paths:
       responses:
         '200':
           description: Le module est actif.
+
+  /stock:
+    get:
+      operationId: inventoryStockList
+      summary: Lister les niveaux de stock
+      parameters:
+        - name: product
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Liste paginée des niveaux de stock.
+        '401':
+          description: Non authentifié.
+        '403':
+          description: Permission manquante.
+  /movements:
+    post:
+      operationId: inventoryMovementCreate
+      summary: Enregistrer un mouvement de stock
+      responses:
+        '201':
+          description: Mouvement créé.
+        '401':
+          description: Non authentifié.
+        '403':
+          description: Permission manquante.
+        '409':
+          description: inventory.insufficient_stock
+        '422':
+          description: Validation échouée.        
 components:
   securitySchemes:
     bearerToken:
