@@ -64,6 +64,6 @@ table_count="$(psql --no-password --set=ON_ERROR_STOP=1 --tuples-only --no-align
 
 age --decrypt --identity "$BACKUP_AGE_IDENTITY_FILE" "$backup_file" \
     | pg_restore --no-password --no-owner --no-acl --exit-on-error \
-        --single-transaction --dbname="$PGDATABASE" -
+        --single-transaction --dbname="$PGDATABASE"
 
 printf 'Database restored to the empty target: %s\n' "$PGDATABASE"
