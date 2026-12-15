@@ -17,3 +17,4 @@ stateDiagram-v2
     draft --> cancelled : Annulation
     pending_approval --> cancelled : Annulation
     approved --> cancelled : Annulation
+    ```
