@@ -21,7 +21,18 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-[, $organizationId, $worker, $iterations, $rollbackEvery] = $argv;
+$arguments = $_SERVER['argv'] ?? null;
+if (! is_array($arguments) || count($arguments) !== 5) {
+    throw new RuntimeException('Expected organization id, worker name, iteration count, and rollback interval.');
+}
+
+$organizationId = $arguments[1] ?? null;
+$worker = $arguments[2] ?? null;
+$iterations = $arguments[3] ?? null;
+$rollbackEvery = $arguments[4] ?? null;
+if (! is_string($organizationId) || ! is_string($worker) || ! is_string($iterations) || ! is_string($rollbackEvery)) {
+    throw new RuntimeException('Worker arguments must be strings.');
+}
 
 $app->make(OrganizationContext::class)->set($organizationId);
 $numberer = $app->make(DocumentNumberer::class);
