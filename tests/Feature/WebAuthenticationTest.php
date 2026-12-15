@@ -102,6 +102,15 @@ final class WebAuthenticationTest extends TestCase
 
         $user = User::query()->where('email', 'admin@example.com')->firstOrFail();
         $this->assertSame('Afree Test', DB::table('base_organizations')->where('id', $user->organization_id)->value('name'));
+        $this->assertDatabaseHas('base_roles', [
+            'organization_id' => $user->organization_id,
+            'code' => 'administrator',
+            'is_administrator' => true,
+        ]);
+        $this->assertDatabaseHas('base_user_roles', [
+            'user_id' => $user->id,
+            'role_id' => DB::table('base_roles')->where('organization_id', $user->organization_id)->value('id'),
+        ]);
         $this->assertGuest();
     }
 

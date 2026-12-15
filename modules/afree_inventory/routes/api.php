@@ -14,7 +14,7 @@ Route::get('/health', static fn (): array => [
 
 $uuid = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 
-Route::middleware('auth:sanctum')->where(['warehouse' => $uuid])->group(static function (): void {
+Route::middleware(['auth:sanctum', 'afree.active', 'afree.mfa'])->where(['warehouse' => $uuid])->group(static function (): void {
     // Warehouses (leandrafouda72)
     Route::get('/warehouses', [WarehouseController::class, 'index'])->middleware('can:inventory.stock.read');
     Route::get('/warehouses/{warehouse}', [WarehouseController::class, 'show'])->middleware('can:inventory.stock.read');

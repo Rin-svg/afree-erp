@@ -33,7 +33,9 @@ use Afree\Base\Events\Inbox\DatabaseIdempotency;
 use Afree\Base\Events\Outbox\OutboxEventPublisher;
 use Afree\Base\Events\Outbox\OutboxSettings;
 use Afree\Base\Http\Middleware\AssignCorrelationId;
+use Afree\Base\Http\Middleware\EnsureActiveUser;
 use Afree\Base\Http\Middleware\EnsureModuleIsActive;
+use Afree\Base\Http\Middleware\RequireMfaForPrivilegedUser;
 use Afree\Base\Http\Middleware\ResolveOrganization;
 use Afree\Base\Http\Problems\ProblemDetailsRenderer;
 use Afree\Base\Identity\PersonalAccessToken;
@@ -171,6 +173,8 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $request->user() ? 120 : 60,
         )->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         $this->app['router']->aliasMiddleware('afree.module', EnsureModuleIsActive::class);
+        $this->app['router']->aliasMiddleware('afree.active', EnsureActiveUser::class);
+        $this->app['router']->aliasMiddleware('afree.mfa', RequireMfaForPrivilegedUser::class);
         $this->app['router']->aliasMiddleware('afree.organization', ResolveOrganization::class);
         $this->registerHttpConcerns();
         $this->registerPermissionGate();
