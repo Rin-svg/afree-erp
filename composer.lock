@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cf8c31aa38cb71dee81f44d044bef21b",
+    "content-hash": "a0aeea7f2fe461ed7b4f7c3610fcb8d5",
     "packages": [
         {
             "name": "afree/base",
@@ -190,6 +190,35 @@
                 "MIT"
             ],
             "description": "Afree-ERP module afree_inventory",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "afree/org",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/afree_org",
+                "reference": "018b23470048db5e69cab489a9880fcc6f92f34a"
+            },
+            "require": {
+                "afree/base": "^1.0",
+                "illuminate/database": "^12.0",
+                "illuminate/support": "^12.0",
+                "php": ">=8.3 <8.6"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Afree\\Org\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Organization structure, sites, departments, teams and account administration for Afree-ERP",
             "transport-options": {
                 "symlink": true,
                 "relative": true
