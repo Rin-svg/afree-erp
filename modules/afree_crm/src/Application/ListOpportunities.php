@@ -39,8 +39,8 @@ final class ListOpportunities
         }
 
         if (($filters['q'] ?? null) !== null && $filters['q'] !== '') {
-            $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($filters['q'])).'%';
-            $query->whereRaw("LOWER(title) LIKE ? ESCAPE '\'", [$pattern]);
+            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['q'])).'%';
+            $query->whereRaw("LOWER(title) LIKE ? ESCAPE '!'", [$pattern]);
         }
 
         return $query->orderByDesc('created_at')->orderBy('id')->paginate($filters['per_page'] ?? 50);

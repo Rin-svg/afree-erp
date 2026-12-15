@@ -58,6 +58,22 @@ final class CrmLeadApiTest extends TestCase
             ->assertJsonPath('data.0.id', $id)
             ->assertJsonPath('meta.total', 1);
 
+        // LIKE wildcards typed by the user are searched literally.
+        $this->forgetAuthentication();
+        $this->withToken($this->token)->postJson('/api/v1/crm/leads', ['name' => 'Remise 100% fidélité', 'company_name' => 'Promo_2027'])->assertCreated();
+        $this->forgetAuthentication();
+        $this->withToken($this->token)->getJson('/api/v1/crm/leads?q='.urlencode('100%'))
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
+        $this->forgetAuthentication();
+        $this->withToken($this->token)->getJson('/api/v1/crm/leads?q='.urlencode('o_2'))
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
+        $this->forgetAuthentication();
+        $this->withToken($this->token)->getJson('/api/v1/crm/leads?q='.urlencode('%'))
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
+
         $this->forgetAuthentication();
         $this->withToken($this->token)->getJson('/api/v1/crm/leads?source=website')
             ->assertOk()
