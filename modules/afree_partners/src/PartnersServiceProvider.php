@@ -12,4 +12,11 @@ final class PartnersServiceProvider extends ModuleServiceProvider
     {
         return 'afree_partners';
     }
+
+    public function boot(): void
+    {
+        parent::boot();
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'partners');
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'partners');
+    }
 }

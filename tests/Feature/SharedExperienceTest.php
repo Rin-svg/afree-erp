@@ -102,7 +102,7 @@ final class SharedExperienceTest extends TestCase
             ->assertSee(__('modules')['partners.section'])
             ->assertSee(__('modules')['inventory.section'])
             ->assertSee('/modules/catalog', false)
-            ->assertSee('/modules/partners', false)
+            ->assertSee('/partners', false)
             ->assertSee('/modules/inventory', false);
 
         $this->get(route('modules.demo'))

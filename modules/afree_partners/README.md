@@ -13,6 +13,24 @@ Référentiel commun des **clients et fournisseurs** d'Afree-ERP : partenaires, 
 | Contacts et adresses | `src/` et `migrations/` | fait |
 | Contrat public et événements | `src/Contracts/` | fait |
 | Import de partenaires et contrat d'API | `src/Application/ImportPartners.php`, `docs/openapi.yaml` | fait |
+| Écrans web (liste, fiche, formulaires, import) | `routes/web.php`, `src/Http/Web/`, `resources/views/` | fait |
+
+## Interface web
+
+Les écrans vivent sous `/partners` (préfixe du module) et réutilisent le layout partagé et les mêmes cas d'usage que l'API. Le menu du tableau de bord pointe vers `/partners`.
+
+| Méthode et chemin | Permission | Écran |
+|---|---|---|
+| `GET /` | `partners.partner.read` | liste, recherche `q` et filtres `status`, `is_customer`, `is_supplier` |
+| `GET /create`, `POST /` | `partners.partner.create` | création |
+| `GET /{partner}` | `partners.partner.read` | fiche, contacts et adresses (selon les permissions `partners.contact.*` et `partners.address.*`) |
+| `GET /{partner}/edit`, `PATCH /{partner}` | `partners.partner.update` | modification (refusée si archivé) |
+| `POST /{partner}/archive` | `partners.partner.archive` | archivage |
+| `GET /import`, `POST /import` | `partners.partner.import` | import CSV avec rapport des lignes refusées |
+| `POST /{partner}/contacts`, `GET/PATCH/DELETE /{partner}/contacts/{contact}…` | `partners.contact.manage` | ajout, modification et suppression des contacts |
+| `POST /{partner}/addresses`, `GET/PATCH/DELETE /{partner}/addresses/{address}…` | `partners.address.manage` | ajout, modification et suppression des adresses |
+
+Les textes affichés sont dans `resources/lang/fr` et `resources/lang/en` (clés `partners::ui.*`). Les deux langues doivent garder exactement les mêmes clés.
 
 ## API
 

@@ -19,11 +19,15 @@ Toutes les évolutions notables du module `afree_partners` sont consignées ici.
 - Import CSV ligne à ligne avec rapport (lignes acceptées, refusées et raisons), détection des doublons et journal d'audit.
 - Contrat OpenAPI complet du module (partenaires, contacts, adresses, import) vérifié par les tests.
 - Tests : CRUD, liste et filtres, contrat et événements (`EventPublisherFake`), import CSV, contacts et adresses.
+- Écrans web du module sous `/partners` : liste avec filtres, création, fiche, modification, archivage, contacts, adresses et import CSV avec rapport.
+- Traductions françaises et anglaises des écrans (`partners::ui.*`).
+- Tests des écrans web : permissions, règles métier, contacts et adresses, import, isolation par organisation.
 
 ### Corrigé
 - Un nom vide ou composé d'espaces est refusé à la modification d'un partenaire.
 - `str_getcsv` reçoit explicitement `escape: ''`, pour éviter la dépréciation de PHP 8.4 et 8.5.
 - Le paquet déclare `illuminate/database`, `illuminate/http` et `illuminate/validation`.
+- Le socle rafraîchit la table des noms de routes après le chargement des routes d'un module, pour que `route('partners.*')`, `Route::has()` et le menu fonctionnent.
 
 ### Documentation
 - Routes des contacts et adresses, colonnes de leurs tables et version OpenAPI alignée sur le manifeste.
