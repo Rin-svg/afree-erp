@@ -54,7 +54,7 @@ jobs:
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
       - run: composer validate --no-check-lock
-      - run: composer install --no-interaction --prefer-dist
+      - run: composer update afree/purchase --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
       - name: Verify production entrypoint does not run migrations
         run: bash ops/test-production-entrypoint.sh
