@@ -1,0 +1,95 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_org",
+    "name": "Organisation",
+    "version": "0.1.0",
+    "description": "Profil d'entreprise, sites, départements, équipes et administration des comptes.",
+    "authors": [
+        {
+            "name": "Afree-ERP"
+        }
+    ],
+    "namespace": "Afree\\Org",
+    "provider": "Afree\\Org\\OrgServiceProvider",
+    "table_prefix": "org_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0"
+        },
+        "optional": {}
+    },
+    "permissions": [
+        {
+            "code": "org.site.read",
+            "label": "Consulter les sites"
+        },
+        {
+            "code": "org.site.manage",
+            "label": "Gérer les sites"
+        },
+        {
+            "code": "org.department.read",
+            "label": "Consulter les départements"
+        },
+        {
+            "code": "org.department.manage",
+            "label": "Gérer les départements"
+        },
+        {
+            "code": "org.team.read",
+            "label": "Consulter les équipes"
+        },
+        {
+            "code": "org.team.manage",
+            "label": "Gérer les équipes"
+        },
+        {
+            "code": "org.profile.manage",
+            "label": "Gérer le profil d'entreprise"
+        },
+        {
+            "code": "org.account.manage",
+            "label": "Administrer les comptes utilisateurs"
+        }
+    ],
+    "menus": [
+        {
+            "id": "org.section",
+            "label": "Organisation",
+            "path": "/org",
+            "icon": "building",
+            "order": 100
+        },
+        {
+            "id": "org.sites",
+            "label": "Sites",
+            "path": "/org/sites",
+            "route": "org.sites.index",
+            "parent": "org.section",
+            "permission": "org.site.read",
+            "order": 10
+        },
+        {
+            "id": "org.departments",
+            "label": "Départements",
+            "path": "/org/departments",
+            "route": "org.departments.index",
+            "parent": "org.section",
+            "permission": "org.department.read",
+            "order": 20
+        }
+    ],
+    "services": {
+        "Afree\\Org\\Contracts\\OrgStructureQuery": "Afree\\Org\\Infrastructure\\EloquentOrgStructureQuery"
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "prefix": "org"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}
