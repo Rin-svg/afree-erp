@@ -16,11 +16,11 @@ Route::name('org.health')->get('/health', static fn (): array => [
 Route::middleware(['auth:sanctum', 'afree.active', 'afree.mfa'])->group(static function (): void {
     Route::name('org.sites.index')->get('/sites', [SiteController::class, 'index'])->middleware('can:org.site.read');
     Route::name('org.sites.store')->post('/sites', [SiteController::class, 'store'])->middleware('can:org.site.manage');
-    Route::name('org.sites.update')->patch('/sites/{siteId}', [SiteController::class, 'update'])->middleware('can:org.site.manage');
+    Route::name('org.sites.update')->patch('/sites/{siteId}', [SiteController::class, 'update'])->whereUuid('siteId')->middleware('can:org.site.manage');
 
     Route::name('org.departments.index')->get('/departments', [DepartmentController::class, 'index'])->middleware('can:org.department.read');
     Route::name('org.departments.store')->post('/departments', [DepartmentController::class, 'store'])->middleware('can:org.department.manage');
-    Route::name('org.departments.update')->patch('/departments/{departmentId}', [DepartmentController::class, 'update'])->middleware('can:org.department.manage');
+    Route::name('org.departments.update')->patch('/departments/{departmentId}', [DepartmentController::class, 'update'])->whereUuid('departmentId')->middleware('can:org.department.manage');
 
     if (file_exists(__DIR__.'/api_part_b.php')) {
         require __DIR__.'/api_part_b.php';
