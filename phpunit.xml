@@ -20,6 +20,7 @@
             <directory>modules/afree_partners/src</directory>
             <directory>modules/afree_service/src</directory>
             <directory>modules/afree_crm/src</directory>
+            <directory>modules/afree_inventory/src</directory>
         </include>
     </source>
     <php>
