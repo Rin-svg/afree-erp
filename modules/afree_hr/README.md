@@ -40,6 +40,13 @@ Module 9 d'Afree-ERP : **ressources humaines**. Il gère les dossiers des employ
 - Une absence n'a pas d'heures ; l'heure de départ doit être après l'heure d'arrivée.
 - Le récapitulatif mensuel donne les jours ouvrés, présences, absences, jours de congé validés, jours non saisis et heures travaillées.
 
+## Organisation des congés et des présences
+
+- `src/Application/Leaves/` : `ManageLeaveTypes`, `SubmitLeaveRequest`, `DecideLeaveRequest`, `CancelLeaveRequest`, `LeaveBalance` et `SearchLeaveRequests`.
+- `src/Application/Attendance/` : `AttendanceRegister`, `AttendanceSummary` et `SearchAttendances`.
+- `src/Domain/` : statuts, erreurs métier et calcul des jours ouvrés (`WorkingDays`).
+- `src/Http/` : contrôleurs de l'API ; `src/Http/Web/` : écrans de consultation.
+
 ## Événements publiés
 
 | Événement | Contenu |
@@ -76,9 +83,14 @@ Chaque écriture est enregistrée dans le journal d'audit.
 ## Écrans web
 
 - `/hr` : liste des employés avec recherche et filtre de statut (`hr.employee.read`).
+- `/hr/employees/create` : création d'un employé (`hr.employee.create`).
 - `/hr/employees/{employee}` : fiche de l'employé, soldes et dernières demandes de congé (`hr.leave.read`), présences du mois (`hr.attendance.read`).
+- `/hr/employees/{employee}/edit` : modification d'un employé actif (`hr.employee.update`).
+- `/hr/leave-types` : types de congé ; création et modification (`hr.leave_type.manage`).
+- `/hr/leave-requests` : demandes de congé avec filtres, validation, refus et annulation (`hr.leave.read`, `hr.leave.approve`, `hr.leave.request`).
+- `/hr/leave-requests/create` : nouvelle demande de congé (`hr.leave.request`).
 
-La saisie se fait par l'API pour l'instant. Textes dans `resources/lang/fr` et `resources/lang/en` (clés `hr::ui.*`).
+La sortie d'un employé se fait depuis sa fiche (`hr.employee.terminate`). La saisie des présences se fait encore par l'API. Textes dans `resources/lang/fr` et `resources/lang/en` (clés `hr::ui.*`).
 
 ## Tests
 

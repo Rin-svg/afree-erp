@@ -10,18 +10,18 @@ use Afree\Hr\Infrastructure\LeaveRequest;
 use Illuminate\Database\ConnectionInterface;
 
 /** Annule une demande encore en attente : ses jours reviennent dans le solde. */
-final class CancelLeave
+final class CancelLeaveRequest
 {
     public function __construct(
         private readonly ConnectionInterface $database,
         private readonly AuditTrail $audit,
-        private readonly LeaveRequestLookup $requests,
+        private readonly LeaveRequestFinder $requests,
     ) {}
 
     public function __invoke(string $leaveRequestId): LeaveRequest
     {
         return $this->database->transaction(function () use ($leaveRequestId): LeaveRequest {
-            $leaveRequest = $this->requests->getPending($leaveRequestId);
+            $leaveRequest = $this->requests->findPending($leaveRequestId);
             $leaveRequest->fill(['status' => LeaveStatus::Cancelled->value])->save();
 
             $this->audit->record('hr.leave.cancelled', 'hr_leave_request', $leaveRequest->id, [
