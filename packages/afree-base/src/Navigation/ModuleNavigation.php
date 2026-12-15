@@ -23,10 +23,14 @@ final class ModuleNavigation implements Navigation
         $items = [];
         /** @var array<string, string> $parents */
         $parents = [];
+        $translations = __('modules');
 
         foreach ($this->modules->activeModules() as $module) {
             foreach ($module->manifest->menus() as $menu) {
                 $permission = $menu['permission'] ?? null;
+                $label = is_array($translations) && is_string($translations[$menu['id']] ?? null)
+                    ? $translations[$menu['id']]
+                    : $menu['label'];
 
                 if ($permission !== null && ! $this->authorizer->allows($user, $permission)) {
                     continue;
@@ -35,7 +39,7 @@ final class ModuleNavigation implements Navigation
                 $items[$menu['id']] = new MenuItem(
                     id: $menu['id'],
                     module: $module->manifest->id,
-                    label: $menu['label'],
+                    label: $label,
                     path: $menu['path'] ?? '/',
                     icon: $menu['icon'] ?? null,
                     order: $menu['order'] ?? 100,

@@ -25,6 +25,10 @@ return [
         'label' => 'Breadcrumb',
         'home' => 'Home',
     ],
+    'module_overview' => [
+        'active' => 'Module active',
+        'notice' => 'This page confirms that the module is active. Complete business screens are not yet available in every module; existing features remain available as documented.',
+    ],
     'common' => [
         'skip_to_content' => 'Skip to main content',
         'save' => 'Save',
