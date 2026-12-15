@@ -85,6 +85,44 @@ final class SharedExperienceTest extends TestCase
         $this->actingAs($this->createUser())->get(route('account.profile.photo'))->assertNotFound();
     }
 
+    public function test_activated_modules_are_visible_and_open_their_overviews(): void
+    {
+        $user = $this->createUser();
+
+        $this->actingAs($user)->get(route('modules.catalog'))->assertNotFound();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_demo'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_catalog'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_partners'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_inventory'])->assertSuccessful();
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee(__('modules')['demo.section'])
+            ->assertSee(__('modules')['catalog.section'])
+            ->assertSee(__('modules')['partners.section'])
+            ->assertSee(__('modules')['inventory.section'])
+            ->assertSee('/modules/catalog', false)
+            ->assertSee('/modules/partners', false)
+            ->assertSee('/modules/inventory', false);
+
+        $this->get(route('modules.demo'))
+            ->assertOk()
+            ->assertSee(__('modules')['demo.name']);
+        $this->get(route('demo.probes'))
+            ->assertOk()
+            ->assertSee(__('modules')['demo.probes']);
+        $this->get(route('modules.catalog'))
+            ->assertOk()
+            ->assertSee(__('modules')['catalog.name'])
+            ->assertSee(__('ui.module_overview.notice'));
+        $this->get(route('modules.partners'))
+            ->assertOk()
+            ->assertSee(__('modules')['partners.name']);
+        $this->get(route('modules.inventory'))
+            ->assertOk()
+            ->assertSee(__('modules')['inventory.name']);
+    }
+
     public function test_user_language_falls_back_to_the_organization_default(): void
     {
         $user = $this->createUser();

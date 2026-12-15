@@ -31,6 +31,15 @@
         { "code": "inventory.adjustment.validate", "label": "Valider un ajustement d'inventaire" },
         { "code": "inventory.warehouse.manage", "label": "Gérer les entrepôts" }
     ],
+    "menus": [
+        {
+            "id": "inventory.section",
+            "label": "Stocks",
+            "path": "/modules/inventory",
+            "icon": "warehouse",
+            "order": 300
+        }
+    ],
     "routes": {
         "api": "routes/api.php",
         "prefix": "inventory"

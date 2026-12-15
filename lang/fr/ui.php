@@ -25,6 +25,10 @@ return [
         'label' => 'Fil d’Ariane',
         'home' => 'Accueil',
     ],
+    'module_overview' => [
+        'active' => 'Module activé',
+        'notice' => 'Cette page confirme l’activation du module. Les écrans métier complets ne sont pas encore disponibles dans tous les modules ; les fonctions déjà présentes restent accessibles selon leur documentation.',
+    ],
     'common' => [
         'skip_to_content' => 'Aller au contenu principal',
         'save' => 'Enregistrer',

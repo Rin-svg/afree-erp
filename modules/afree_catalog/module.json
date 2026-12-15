@@ -25,6 +25,15 @@
     "permissions": [
         { "code": "catalog.history.read", "label": "Consulter l'historique des produits" }
     ],
+    "menus": [
+        {
+            "id": "catalog.section",
+            "label": "Catalogue",
+            "path": "/modules/catalog",
+            "icon": "box",
+            "order": 100
+        }
+    ],
     "services": {
         "Afree\\Catalog\\Contracts\\Services\\ProductHistoryQuery": "Afree\\Catalog\\Infrastructure\\EloquentProductHistoryQuery",
         "Afree\\Catalog\\Contracts\\Services\\ProductPriceHistoryQuery": "Afree\\Catalog\\Infrastructure\\EloquentProductPriceHistoryQuery"

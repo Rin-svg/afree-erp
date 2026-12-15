@@ -37,9 +37,9 @@
         {
             "id": "partners.section",
             "label": "Partenaires",
-            "path": "/partners",
+            "path": "/modules/partners",
             "icon": "users",
-            "order": 100
+            "order": 200
         }
     ],
     "events": {

@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MfaController;
+use App\Http\Controllers\ModuleOverviewController;
 use App\Http\Controllers\OrganizationSettingsController;
 use App\Http\Controllers\PasswordRecoveryController;
 use App\Http\Controllers\RoleAdministrationController;
@@ -40,6 +41,21 @@ Route::middleware(['auth', 'afree.active', 'afree.organization', 'afree.mfa'])->
     Route::get('/account/profile', [AccountSettingsController::class, 'edit'])->name('account.profile');
     Route::patch('/account/profile', [AccountSettingsController::class, 'update'])->name('account.profile.update');
     Route::get('/account/profile/photo', [AccountSettingsController::class, 'photo'])->name('account.profile.photo');
+    Route::get('/demo', [ModuleOverviewController::class, 'demo'])
+        ->middleware('afree.module:afree_demo')
+        ->name('modules.demo');
+    Route::get('/demo/probes', [ModuleOverviewController::class, 'demoProbes'])
+        ->middleware('afree.module:afree_demo')
+        ->name('demo.probes');
+    Route::get('/modules/catalog', [ModuleOverviewController::class, 'catalog'])
+        ->middleware('afree.module:afree_catalog')
+        ->name('modules.catalog');
+    Route::get('/modules/partners', [ModuleOverviewController::class, 'partners'])
+        ->middleware('afree.module:afree_partners')
+        ->name('modules.partners');
+    Route::get('/modules/inventory', [ModuleOverviewController::class, 'inventory'])
+        ->middleware('afree.module:afree_inventory')
+        ->name('modules.inventory');
     Route::get('/account/security', [MfaController::class, 'index'])->name('account.security');
     Route::post('/account/security/mfa/setup', [MfaController::class, 'startSetup'])->name('account.security.mfa.setup');
     Route::post('/account/security/mfa/enable', [MfaController::class, 'enable'])
