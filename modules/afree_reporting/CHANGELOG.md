@@ -5,6 +5,7 @@ Toutes les évolutions notables du module `afree_reporting` sont consignées ici
 ## [Non publié]
 
 ### Ajouté
+- Ajout des utilitaires de filtrage de devises/périodes, disponibilité KPI, résumé, export CSV, règles de seuil, payloads de notification, horodatage et contrôle de santé.
 - Vérification de la route web /reporting et du contrôleur ReportingWebController
 - Squelette du module et enregistrement comme paquet Composer local.
 - Manifeste : permissions `reporting.*`, section de menu, événements publiés et écoutés.
