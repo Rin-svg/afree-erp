@@ -48,6 +48,9 @@ entrepôt restant.
 Conformément à l'ADR 0005, la réservation de stock ne s'exécute pas dans la transaction
 de sales : sales publie une demande, ce module réserve dans sa propre transaction puis
 publie une confirmation ou un refus. Les noms d'événements sont à définir avec le groupe sales.
+L'interface actuellement disponible pour les réservations est `GET /inventory`. L'aperçu
+générique « Stocks » n'est pas proposé dans le tableau de bord tant que l'écran métier complet
+n'est pas développé.
 
 ## Tables
 
@@ -55,5 +58,5 @@ publie une confirmation ou un refus. Les noms d'événements sont à définir av
 |---|---|
 | `inventory_warehouses` | livrée |
 | `inventory_stock_levels`, `inventory_movements` | à venir |
-| `inventory_reservations` | à venir |
+| `inventory_reservations` | livrée |
 | `inventory_adjustments`, `inventory_adjustment_lines` | à venir |
