@@ -6,8 +6,8 @@ namespace Afree\Hr\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
-use Afree\Hr\Application\Leaves\LeaveTypeLookup;
-use Afree\Hr\Application\Leaves\SaveLeaveType;
+use Afree\Hr\Application\Leaves\LeaveTypeCatalog;
+use Afree\Hr\Application\Leaves\ManageLeaveTypes;
 use Afree\Hr\Http\Web\Concerns\HandlesHrWeb;
 use Afree\Hr\Infrastructure\LeaveType;
 use Illuminate\Contracts\View\View;
@@ -37,10 +37,10 @@ final class LeaveTypeWebController
         ]);
     }
 
-    public function store(Request $request, SaveLeaveType $saveLeaveType): RedirectResponse
+    public function store(Request $request, ManageLeaveTypes $leaveTypes): RedirectResponse
     {
         $input = $this->validated($request, required: true);
-        $this->mapErrors(static fn (): LeaveType => $saveLeaveType->create($input));
+        $this->mapErrors(static fn (): LeaveType => $leaveTypes->create($input));
 
         return redirect()
             ->route('hr.leave-types.index')
@@ -50,11 +50,11 @@ final class LeaveTypeWebController
     public function edit(
         Request $request,
         string $leaveType,
-        LeaveTypeLookup $leaveTypes,
+        LeaveTypeCatalog $leaveTypes,
         Navigation $navigation,
         Authorizer $authorizer,
     ): View {
-        $found = $this->mapErrors(static fn (): LeaveType => $leaveTypes->get($leaveType));
+        $found = $this->mapErrors(static fn (): LeaveType => $leaveTypes->find($leaveType));
 
         return view('hr::leave-types.edit', [
             'navigation' => $this->navigation($request, $navigation),
@@ -63,10 +63,10 @@ final class LeaveTypeWebController
         ]);
     }
 
-    public function update(Request $request, string $leaveType, SaveLeaveType $saveLeaveType): RedirectResponse
+    public function update(Request $request, string $leaveType, ManageLeaveTypes $leaveTypes): RedirectResponse
     {
         $input = $this->validated($request, required: false);
-        $this->mapErrors(static fn (): LeaveType => $saveLeaveType->update($leaveType, $input));
+        $this->mapErrors(static fn (): LeaveType => $leaveTypes->update($leaveType, $input));
 
         return redirect()
             ->route('hr.leave-types.index')
