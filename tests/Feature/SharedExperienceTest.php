@@ -89,7 +89,7 @@ final class SharedExperienceTest extends TestCase
     {
         $user = $this->createUser();
 
-        $this->actingAs($user)->get(route('modules.catalog'))->assertNotFound();
+        $this->actingAs($user)->get(route('modules.inventory'))->assertNotFound();
         $this->artisan('afree:modules:activate', ['module' => 'afree_demo'])->assertSuccessful();
         $this->artisan('afree:modules:activate', ['module' => 'afree_catalog'])->assertSuccessful();
         $this->artisan('afree:modules:activate', ['module' => 'afree_inventory'])->assertSuccessful();
@@ -97,9 +97,7 @@ final class SharedExperienceTest extends TestCase
         $this->get(route('dashboard'))
             ->assertOk()
             ->assertSee(__('modules')['demo.section'])
-            ->assertSee(__('modules')['catalog.section'])
             ->assertSee(__('modules')['inventory.section'])
-            ->assertSee('/modules/catalog', false)
             ->assertSee('/modules/inventory', false);
 
         $this->get(route('modules.demo'))
@@ -108,13 +106,10 @@ final class SharedExperienceTest extends TestCase
         $this->get(route('demo.probes'))
             ->assertOk()
             ->assertSee(__('modules')['demo.probes']);
-        $this->get(route('modules.catalog'))
-            ->assertOk()
-            ->assertSee(__('modules')['catalog.name'])
-            ->assertSee(__('ui.module_overview.notice'));
         $this->get(route('modules.inventory'))
             ->assertOk()
-            ->assertSee(__('modules')['inventory.name']);
+            ->assertSee(__('modules')['inventory.name'])
+            ->assertSee(__('ui.module_overview.notice'));
     }
 
     public function test_user_language_falls_back_to_the_organization_default(): void
