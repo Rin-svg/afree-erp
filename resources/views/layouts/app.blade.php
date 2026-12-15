@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7fb">
     <title>@yield('title', config('app.name', 'Afree-ERP'))</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('afree-mark.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600&amp;display=swap">
@@ -210,10 +211,7 @@
     <header class="app-header">
         <a class="brand" href="{{ route('dashboard') }}">
             <span class="brand-mark" aria-hidden="true">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
-                    <path d="M5 18.5 11.7 5h.6L19 18.5h-3.1l-1.3-2.8H9.4l-1.3 2.8H5Zm5.6-5.3h2.8L12 10.1l-1.4 3.1Z" fill="currentColor"/>
-                    <path d="M7.2 20.5h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>
+                <img src="{{ asset('afree-mark.svg') }}" width="24" height="24" alt="">
             </span>
             <span class="brand-name">Afree-ERP<small>{{ __('ui.brand.tagline') }}</small></span>
         </a>
