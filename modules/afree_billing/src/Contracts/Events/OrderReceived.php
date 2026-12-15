@@ -6,6 +6,10 @@ namespace Afree\Billing\Contracts\Events;
 
 use Afree\Base\Contracts\Events\IntegrationEvent;
 
+/**
+ * Public event: a receipt was recorded against a billing order, totally or
+ * partially. Other modules subscribe to "billing.order_received.v1".
+ */
 final readonly class OrderReceived implements IntegrationEvent
 {
     public function __construct(

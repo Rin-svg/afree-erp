@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Afree\Billing\Domain;
 
+/** The billing order is not in a status that allows the requested action. */
 final class BillingConflict extends \DomainException
 {
     public static function order(string $orderId, string $status, string $action): self
