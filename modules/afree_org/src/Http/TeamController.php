@@ -7,6 +7,7 @@ namespace Afree\Org\Http;
 use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Organizations\OrganizationContext;
 use Afree\Org\Infrastructure\Team;
+use Afree\Org\Support\InputSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,9 +15,20 @@ use Illuminate\Validation\Rule;
 
 final class TeamController
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $teams = Team::query()->orderBy('code')->limit(100)->get();
+        $query = Team::query();
+        $search = InputSanitizer::cleanText($request->string('q')->toString());
+
+        if ($search !== null && $search !== '') {
+            $pattern = InputSanitizer::likePattern($search);
+            $query->where(static function ($builder) use ($pattern): void {
+                $builder->whereRaw("LOWER(code) LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern]);
+            });
+        }
+
+        $teams = $query->orderBy('code')->limit(100)->get();
 
         return new JsonResponse([
             'data' => $teams->map(static fn (Team $team): array => $team->toApiArray())->all(),
@@ -25,18 +37,21 @@ final class TeamController
 
     public function store(Request $request, AuditTrail $audit, OrganizationContext $orgContext): JsonResponse
     {
-        /** @var array{code: string, name: string, department_id?: string|null, lead_user_id?: string|null} $input */
+        /** @var array<string, mixed> $input */
         $input = $request->validate([
             'code' => [
                 'required',
                 'string',
                 'max:32',
+                'regex:/^[A-Za-z0-9_-]+$/',
                 Rule::unique('org_teams', 'code')->where('organization_id', $orgContext->require()),
             ],
             'name' => ['required', 'string', 'max:120'],
             'department_id' => ['nullable', 'uuid'],
             'lead_user_id' => ['nullable', 'uuid'],
         ]);
+
+        $input = InputSanitizer::cleanArray($input, ['name']);
 
         $team = DB::transaction(static function () use ($input, $audit): Team {
             $team = Team::query()->create($input);
@@ -59,6 +74,8 @@ final class TeamController
             'lead_user_id' => ['nullable', 'uuid'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        $input = InputSanitizer::cleanArray($input, ['name']);
 
         DB::transaction(static function () use ($team, $input, $audit): void {
             $team->update($input);
