@@ -7,11 +7,11 @@ namespace Afree\Billing\Http\Web\Concerns;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\MenuItem;
 use Afree\Base\Contracts\Navigation\Navigation;
-use Afree\Partners\Contracts\PartnerDirectory;
-use Afree\Partners\Contracts\PartnerSummary;
 use Afree\Billing\Domain\BillingConflict;
 use Afree\Billing\Domain\BillingInvalid;
 use Afree\Billing\Domain\BillingNotFound;
+use Afree\Partners\Contracts\PartnerDirectory;
+use Afree\Partners\Contracts\PartnerSummary;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +19,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 trait HandlesBillingWeb
 {
+    /**
+     * @return array{orders_read: bool, orders_create: bool, orders_update: bool, orders_submit: bool, orders_approve: bool, orders_cancel: bool, receipts_read: bool, receipts_create: bool}
+     */
     protected function abilities(Request $request, Authorizer $authorizer): array
     {
         $user = $request->user();
@@ -35,6 +38,9 @@ trait HandlesBillingWeb
         ];
     }
 
+    /**
+     * @return list<MenuItem>
+     */
     protected function navigation(Request $request, Navigation $navigation): array
     {
         $user = $request->user();
@@ -43,11 +49,19 @@ trait HandlesBillingWeb
             throw new AuthenticationException;
         }
 
+        /** @var list<MenuItem> $items */
         $items = $navigation->for($user);
 
         return $items;
     }
 
+    /**
+     * Supplier names shown next to the billing orders, read through the
+     * public contract of afree_partners.
+     *
+     * @param  iterable<string|null>  $supplierIds
+     * @return array<string, PartnerSummary>
+     */
     protected function partners(PartnerDirectory $directory, iterable $supplierIds): array
     {
         $partners = [];
