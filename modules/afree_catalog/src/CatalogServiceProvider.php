@@ -12,4 +12,11 @@ final class CatalogServiceProvider extends ModuleServiceProvider
     {
         return 'afree_catalog';
     }
+
+    public function boot(): void
+    {
+        parent::boot();
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'catalog');
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'catalog');
+    }
 }
