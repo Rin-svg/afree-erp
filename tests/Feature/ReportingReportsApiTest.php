@@ -36,7 +36,7 @@ final class ReportingReportsApiTest extends TestCase
 
     public function test_the_predefined_reports_are_listed(): void
     {
-        $codes = collect($this->withToken($this->token)->getJson('/api/v1/reporting/reports')->assertOk()->json('data'))
+        $codes = collect((array) $this->withToken($this->token)->getJson('/api/v1/reporting/reports')->assertOk()->json('data'))
             ->pluck('code')->sort()->values()->all();
 
         $this->assertSame([

@@ -8,6 +8,7 @@ use Afree\Base\Contracts\Testing\NotificationSenderFake;
 use Afree\Base\Identity\User;
 use Afree\Reporting\Notifications\ReportingAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Reporting\InteractsWithReporting;
 use Tests\Fixtures\Reporting\SimulatedInvoiceOverdue;
@@ -80,8 +81,9 @@ final class ReportingNotificationRulesTest extends TestCase
 
         $this->notifications->assertSent(
             ReportingAlert::class,
-            fn (object $recipient, ReportingAlert $alert): bool => $recipient instanceof User
+            fn (object $recipient, Notification $alert): bool => $recipient instanceof User
                 && $recipient->getKey() === $this->recipient->getKey()
+                && $alert instanceof ReportingAlert
                 && $alert->ruleName === 'Seuil 5',
         );
         $this->assertCount(1, $this->notifications->sent());

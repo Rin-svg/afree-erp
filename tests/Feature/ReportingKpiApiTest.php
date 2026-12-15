@@ -8,6 +8,7 @@ use Afree\Base\Contracts\Reporting\KpiProvider;
 use Afree\Reporting\Application\SourceAvailability;
 use Afree\Reporting\Domain\SourceModule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\Reporting\FictitiousKpiProvider;
 use Tests\Fixtures\Reporting\FixedSourceAvailability;
@@ -72,7 +73,7 @@ final class ReportingKpiApiTest extends TestCase
 
         $response = $this->withToken($token)->getJson('/api/v1/reporting/kpis?'.$this->period())->assertOk();
 
-        $kpis = collect($response->json('data'))->keyBy('code');
+        $kpis = collect((array) $response->json('data'))->keyBy('code');
         $this->assertSame('ok', $kpis['revenue']['status']);
         $this->assertSame('unavailable', $kpis['headcount']['status']);
         $this->assertNull($kpis['headcount']['value']);
@@ -119,9 +120,12 @@ final class ReportingKpiApiTest extends TestCase
             ->assertHeader('Content-Type', 'application/problem+json');
     }
 
-    /** @return array<array-key, mixed> */
+    /**
+     * @param  TestResponse<JsonResponse>  $response
+     * @return array<array-key, mixed>
+     */
     private function values(TestResponse $response): array
     {
-        return collect($response->json('data'))->pluck('value', 'code')->all();
+        return collect((array) $response->json('data'))->pluck('value', 'code')->all();
     }
 }

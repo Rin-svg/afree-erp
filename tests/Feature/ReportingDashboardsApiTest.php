@@ -109,7 +109,7 @@ final class ReportingDashboardsApiTest extends TestCase
         $this->createDashboard(['name' => 'Stock', 'role_code' => 'magasinier']);
         $seller = $this->tokenFor($this->acme, ['reporting.dashboard.read'], 'commercial');
 
-        $names = collect($this->withToken($seller)->getJson('/api/v1/reporting/dashboards?mine=1')->assertOk()->json('data'))
+        $names = collect((array) $this->withToken($seller)->getJson('/api/v1/reporting/dashboards?mine=1')->assertOk()->json('data'))
             ->pluck('name')->sort()->values()->all();
 
         $this->assertSame(['Commercial', 'Pour tous'], $names);

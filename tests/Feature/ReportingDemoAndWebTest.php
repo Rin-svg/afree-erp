@@ -6,7 +6,6 @@ namespace Tests\Feature;
 
 use Afree\Reporting\Console\LoadDemoDataCommand;
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -32,11 +31,7 @@ final class ReportingDemoAndWebTest extends TestCase
 
         // La console de test existe déjà avant l'enregistrement du provider :
         // on y ajoute la commande à la main (en production, le provider le fait).
-        $kernel = $this->app->make(Kernel::class);
-        if (! $kernel instanceof ConsoleKernel) {
-            $this->fail('La console de test est inattendue.');
-        }
-        $kernel->registerCommand($this->app->make(LoadDemoDataCommand::class));
+        $this->app->make(Kernel::class)->registerCommand($this->app->make(LoadDemoDataCommand::class));
     }
 
     public function test_the_demo_command_loads_fictitious_data_once(): void
