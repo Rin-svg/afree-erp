@@ -19,6 +19,12 @@ use Afree\Billing\Infrastructure\BillingReceiptLine;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
+/**
+ * Records a goods receipt against an approved order, for all or part of the
+ * ordered quantities. Each received quantity moves from the ordered lines
+ * to the receipt lines; a line can never be over-received. When every line
+ * is fully received, the order becomes "received".
+ */
 final class ReceiveBillingOrder
 {
     public function __construct(
@@ -30,6 +36,12 @@ final class ReceiveBillingOrder
         private readonly AuditTrail $audit,
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $data  validated input: lines[], received_at, note
+     *
+     * @throws BillingInvalid
+     * @throws BillingConflict
+     */
     public function __invoke(string $orderId, array $data): BillingReceipt
     {
         return $this->database->transaction(function () use ($orderId, $data): BillingReceipt {
@@ -41,6 +53,7 @@ final class ReceiveBillingOrder
 
             $requested = $this->requestedLines($data['lines'] ?? null);
 
+            /** @var array<string, BillingOrderLine> $orderLines */
             $orderLines = BillingOrderLine::query()
                 ->where('order_id', $order->id)
                 ->lockForUpdate()
@@ -64,6 +77,7 @@ final class ReceiveBillingOrder
             $receivedAt = $this->receivedAt($data['received_at'] ?? null);
             $number = $this->numberer->next(new SequenceDefinition('billing.receipt', 'BR', SequenceReset::Yearly), $receivedAt);
 
+            /** @var BillingReceipt $receipt */
             $receipt = BillingReceipt::query()->create([
                 'order_id' => $order->id,
                 'number' => $number,
@@ -93,7 +107,7 @@ final class ReceiveBillingOrder
 
             if ($complete) {
                 $order->status = BillingOrderStatus::Received->value;
-                $order->received_at = \Illuminate\Support\Carbon::now();
+                $order->received_at = Carbon::now();
                 $order->save();
             }
 
@@ -118,6 +132,11 @@ final class ReceiveBillingOrder
         });
     }
 
+    /**
+     * @return array<string, string> order line id => normalized quantity
+     *
+     * @throws BillingInvalid
+     */
     private function requestedLines(mixed $lines): array
     {
         if (! is_array($lines) || $lines === []) {
@@ -147,12 +166,12 @@ final class ReceiveBillingOrder
         return $requested;
     }
 
-    private function receivedAt(mixed $value): \Illuminate\Support\Carbon
+    private function receivedAt(mixed $value): Carbon
     {
         if (is_string($value) && trim($value) !== '') {
-            return \Illuminate\Support\Carbon::parse($value);
+            return Carbon::parse($value);
         }
 
-        return \Illuminate\Support\Carbon::now();
+        return Carbon::now();
     }
 }
