@@ -19,13 +19,13 @@ use Illuminate\Support\Carbon;
  * Valide ou refuse une demande en attente. Un responsable ne peut pas
  * décider de sa propre demande. La validation publie hr.leave_approved.v1.
  */
-final class DecideLeave
+final class DecideLeaveRequest
 {
     public function __construct(
         private readonly ConnectionInterface $database,
         private readonly EventPublisher $events,
         private readonly AuditTrail $audit,
-        private readonly LeaveRequestLookup $requests,
+        private readonly LeaveRequestFinder $requests,
         private readonly EmployeeLookup $employees,
     ) {}
 
@@ -42,7 +42,7 @@ final class DecideLeave
     private function decide(string $leaveRequestId, LeaveStatus $decision, ?string $deciderId, ?string $comment): LeaveRequest
     {
         return $this->database->transaction(function () use ($leaveRequestId, $decision, $deciderId, $comment): LeaveRequest {
-            $leaveRequest = $this->requests->getPending($leaveRequestId);
+            $leaveRequest = $this->requests->findPending($leaveRequestId);
             $employee = $this->employees->get($leaveRequest->employee_id);
 
             if ($deciderId !== null && $employee->user_id === $deciderId) {

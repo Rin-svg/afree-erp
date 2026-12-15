@@ -9,9 +9,10 @@ use Afree\Hr\Domain\LeaveRequestNotFound;
 use Afree\Hr\Domain\LeaveStatus;
 use Afree\Hr\Infrastructure\LeaveRequest;
 
-final class LeaveRequestLookup
+/** Retrouve une demande de congé de l'organisation courante. */
+final class LeaveRequestFinder
 {
-    public function get(string $leaveRequestId): LeaveRequest
+    public function find(string $leaveRequestId): LeaveRequest
     {
         $leaveRequest = LeaveRequest::query()->with('leaveType')->find($leaveRequestId);
 
@@ -22,10 +23,10 @@ final class LeaveRequestLookup
         return $leaveRequest;
     }
 
-    /** La demande est verrouillée et doit encore être en attente. */
-    public function getPending(string $leaveRequestId): LeaveRequest
+    /** Verrouille la demande et vérifie qu'elle est encore en attente. */
+    public function findPending(string $leaveRequestId): LeaveRequest
     {
-        $leaveRequest = $this->get($leaveRequestId);
+        $leaveRequest = $this->find($leaveRequestId);
         LeaveRequest::query()->whereKey($leaveRequest->id)->lockForUpdate()->first();
         $leaveRequest->refresh();
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Afree\Hr\Http;
 
-use Afree\Hr\Application\Leaves\SaveLeaveType;
+use Afree\Hr\Application\Leaves\ManageLeaveTypes;
 use Afree\Hr\Infrastructure\LeaveType;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,20 +21,20 @@ final class LeaveTypeController
         ]);
     }
 
-    public function store(Request $request, SaveLeaveType $saveLeaveType): JsonResponse
+    public function store(Request $request, ManageLeaveTypes $leaveTypes): JsonResponse
     {
         /** @var array<string, mixed> $input */
         $input = $request->validate($this->rules(required: true));
-        $leaveType = $this->mapErrors(static fn (): LeaveType => $saveLeaveType->create($input));
+        $leaveType = $this->mapErrors(static fn (): LeaveType => $leaveTypes->create($input));
 
         return new JsonResponse(['data' => $leaveType->toApiArray()], 201);
     }
 
-    public function update(string $leaveType, Request $request, SaveLeaveType $saveLeaveType): JsonResponse
+    public function update(string $leaveType, Request $request, ManageLeaveTypes $leaveTypes): JsonResponse
     {
         /** @var array<string, mixed> $input */
         $input = $request->validate($this->rules(required: false));
-        $updated = $this->mapErrors(static fn (): LeaveType => $saveLeaveType->update($leaveType, $input));
+        $updated = $this->mapErrors(static fn (): LeaveType => $leaveTypes->update($leaveType, $input));
 
         return new JsonResponse(['data' => $updated->toApiArray()]);
     }
