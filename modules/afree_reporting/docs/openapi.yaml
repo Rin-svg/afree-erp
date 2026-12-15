@@ -535,7 +535,7 @@ components:
         code: { type: string }
         label: { type: string }
         module: { type: string }
-        value: { type: [string, 'null'], description: Nombre décimal en texte, null si indisponible. }
+        value: { type: [string, 'null'], description: "Nombre décimal en texte, null si indisponible." }
         unit: { type: [string, 'null'] }
         status: { type: string, enum: [ok, unavailable] }
         message: { type: [string, 'null'], examples: ['Données indisponibles'] }
@@ -551,7 +551,7 @@ components:
       type: object
       required: [report, name, period, status, columns, rows]
       properties:
-        report: { type: string, description: Code du rapport. }
+        report: { type: string, description: "Code du rapport." }
         name: { type: string }
         run_id: { type: [string, 'null'], format: uuid }
         period:
@@ -578,7 +578,7 @@ components:
         id: { type: string, format: uuid }
         name: { type: string }
         description: { type: [string, 'null'] }
-        role_code: { type: [string, 'null'], description: Rôle visé, null pour tout le monde. }
+        role_code: { type: [string, 'null'], description: "Rôle visé, null pour tout le monde." }
         is_default: { type: boolean }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
