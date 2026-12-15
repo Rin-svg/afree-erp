@@ -43,6 +43,22 @@ l'organisation (sinon 409). Le premier entrepôt devient l'entrepôt par défaut
 toujours exactement un. Archiver l'entrepôt par défaut transfère ce rôle au plus ancien
 entrepôt restant.
 
+## Inventaire physique et ajustements
+
+1. `POST /api/v1/inventory/adjustments` (`inventory.adjustment.create`) : enregistre les
+   quantités comptées dans un entrepôt. C'est un brouillon : le stock ne change pas.
+2. `POST /api/v1/inventory/adjustments/{id}/validate` (`inventory.adjustment.validate`) :
+   pour chaque produit, écart = compté − stock théorique. Chaque écart non nul devient un
+   mouvement d'ajustement. Tout se fait dans une seule transaction.
+3. `POST /api/v1/inventory/adjustments/{id}/cancel` : annule un brouillon.
+
+Un inventaire validé ou annulé ne peut plus changer (409). La permission de valider est
+distincte de celle de compter : la personne qui compte n'est pas forcément celle qui valide.
+
+Le calcul passe par deux interfaces (`Application/Adjustments/StockLevels` et
+`StockMovements`), branchées sur les niveaux de stock et le service de mouvement dans
+`module.json` (section `services`).
+
 ## Réservations
 
 Conformément à l'ADR 0005, la réservation de stock ne s'exécute pas dans la transaction
