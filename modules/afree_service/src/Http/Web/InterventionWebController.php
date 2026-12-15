@@ -48,7 +48,7 @@ final class InterventionWebController
         ])->withQueryString();
 
         $partnerNames = [];
-        foreach ($interventions as $intervention) {
+        foreach ($interventions->items() as $intervention) {
             $partnerNames[$intervention->partner_id] = $partners->lookup($intervention->partner_id)?->name;
         }
 
@@ -62,7 +62,7 @@ final class InterventionWebController
             'partnerNames' => $partnerNames,
             'filters' => [
                 'q' => $input['q'] ?? '',
-                'status' => $status?->value ?? '',
+                'status' => $status instanceof InterventionStatus ? $status->value : '',
             ],
         ]);
     }
@@ -123,7 +123,9 @@ final class InterventionWebController
             'navigation' => $navigation->for($user),
             'abilities' => $this->abilities($request, $authorizer),
             'intervention' => $record,
-            'customerName' => $partner?->name ?? __('service::ui.common.unknown_customer'),
+            'customerName' => $partner === null
+                ? __('service::ui.common.unknown_customer')
+                : $partner->name,
             'technicianName' => $technicianName,
             'workLogs' => $record->workLogs,
             'materials' => $record->materials,

@@ -54,7 +54,7 @@ final class ApproveIntervention
                 ['after' => [
                     'customer_approval_name' => $approverName,
                     'customer_approved_by_user_id' => $actorId,
-                    'customer_approved_at' => $intervention->customer_approved_at?->toIso8601String(),
+                    'customer_approved_at' => $intervention->customer_approved_at->toIso8601String(),
                 ]],
             );
 
