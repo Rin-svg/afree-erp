@@ -10,6 +10,12 @@ use Afree\Billing\Domain\BillingInvalid;
 use Afree\Billing\Infrastructure\BillingOrder;
 use Afree\Billing\Infrastructure\BillingOrderLine;
 
+/**
+ * Builds or updates a draft order line: checks the product through the
+ * catalog contract, keeps a snapshot of the SKU, name and unit, and computes
+ * the line total with Money. Without an explicit unit price, the product's
+ * cost price applies.
+ */
 final class OrderLineBuilder
 {
     public function __construct(
@@ -17,6 +23,7 @@ final class OrderLineBuilder
         private readonly BillingAmounts $amounts,
     ) {}
 
+    /** @param array<string, mixed> $data validated input */
     public function draftLine(BillingOrder $order, array $data, ?BillingOrderLine $line = null): BillingOrderLine
     {
         $productId = is_string($data['product_id'] ?? null) && trim($data['product_id']) !== ''
@@ -55,6 +62,7 @@ final class OrderLineBuilder
         ];
 
         if ($line === null) {
+            /** @var BillingOrderLine $created */
             $created = BillingOrderLine::query()->create([...$values, 'received_quantity' => '0.000']);
 
             return $created;

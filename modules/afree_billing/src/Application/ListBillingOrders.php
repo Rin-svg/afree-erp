@@ -7,8 +7,16 @@ namespace Afree\Billing\Application;
 use Afree\Billing\Infrastructure\BillingOrder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
+/**
+ * Lists the billing orders of the current organization, most recent first.
+ * The order is stable (creation date, then id) so pages never shuffle.
+ */
 final class ListBillingOrders
 {
+    /**
+     * @param  array{status?: string|null, supplier_id?: string|null, q?: string|null, per_page?: int|null}  $filters
+     * @return LengthAwarePaginator<int, BillingOrder>
+     */
     public function __invoke(array $filters): LengthAwarePaginator
     {
         $query = BillingOrder::query();
