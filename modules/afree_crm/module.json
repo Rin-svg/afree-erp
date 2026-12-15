@@ -1,0 +1,71 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_crm",
+    "name": "CRM",
+    "version": "0.1.0",
+    "description": "Prospects, opportunités, activités commerciales et pipeline de ventes.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Crm",
+    "provider": "Afree\\Crm\\CrmServiceProvider",
+    "table_prefix": "afreecrm_",
+    "services": {
+        "Afree\\Crm\\Contracts\\OpportunityDirectory": "Afree\\Crm\\OpportunityDirectoryLookup"
+    },
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0",
+            "afree_partners": "^0.1"
+        },
+        "optional": {}
+    },
+    "permissions": [
+        { "code": "crm.lead.read", "label": "Consulter les prospects" },
+        { "code": "crm.lead.create", "label": "Créer un prospect" },
+        { "code": "crm.lead.update", "label": "Modifier un prospect" },
+        { "code": "crm.lead.convert", "label": "Convertir ou disqualifier un prospect" },
+        { "code": "crm.opportunity.read", "label": "Consulter les opportunités et le pipeline" },
+        { "code": "crm.opportunity.create", "label": "Créer une opportunité" },
+        { "code": "crm.opportunity.update", "label": "Modifier une opportunité et changer son étape" },
+        { "code": "crm.opportunity.close", "label": "Gagner ou perdre une opportunité" },
+        { "code": "crm.activity.read", "label": "Consulter les activités commerciales" },
+        { "code": "crm.activity.manage", "label": "Gérer les activités commerciales" }
+    ],
+    "menus": [
+        {
+            "id": "crm.section",
+            "label": "CRM",
+            "path": "/crm",
+            "route": "crm.index",
+            "permission": "crm.opportunity.read",
+            "icon": "funnel",
+            "order": 300
+        }
+    ],
+    "events": {
+        "publishes": [
+            "crm.lead_created.v1",
+            "crm.lead_converted.v1",
+            "crm.lead_disqualified.v1",
+            "crm.opportunity_created.v1",
+            "crm.opportunity_stage_changed.v1",
+            "crm.opportunity_won.v1",
+            "crm.opportunity_lost.v1"
+        ],
+        "subscribes": {}
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "crm"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}

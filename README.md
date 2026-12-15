@@ -289,6 +289,7 @@ make activate-demo
 docker compose exec app php artisan afree:modules:activate afree_demo
 docker compose exec app php artisan afree:modules:activate afree_catalog
 docker compose exec app php artisan afree:modules:activate afree_partners
+docker compose exec app php artisan afree:modules:activate afree_crm
 docker compose exec app php artisan afree:modules:activate afree_inventory
 docker compose exec app php artisan afree:modules:activate afree_ui_test
 ```
@@ -297,7 +298,7 @@ docker compose exec app php artisan afree:modules:activate afree_ui_test
 
 Le démarrage du conteneur `app` attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
 
-Après activation et attribution des permissions, le module **Partenaires** ouvre son interface de gestion complète sur `http://localhost:8080/partners` : clients/fournisseurs, contacts, adresses et import CSV. Les modules **Catalogue** et **Stocks** apparaissent également dans le tableau de bord, mais leurs interfaces métier complètes restent à développer ; leur activation ne fournit pas les opérations encore absentes.
+Après activation et attribution des permissions, le module **Partenaires** ouvre son interface de gestion complète sur `http://localhost:8080/partners` : clients/fournisseurs, contacts, adresses et import CSV. Le module **CRM** ouvre de même son interface sur `http://localhost:8080/crm` : pipeline des opportunités, prospects (qualification, conversion en client de Partenaires, disqualification), opportunités et activités ; voir [`modules/afree_crm/README.md`](modules/afree_crm/README.md). Les modules **Catalogue** et **Stocks** apparaissent également dans le tableau de bord, mais leurs interfaces métier complètes restent à développer ; leur activation ne fournit pas les opérations encore absentes.
 
 Le tableau de bord du socle répond sur `http://localhost:8080`, Mailpit sur `http://localhost:8025` et le module de test expose son interface sur `http://localhost:8080/ui-test` après activation. Le module exemple expose `GET /api/v1/demo/health`. Pour vérifier le démarrage :
 
