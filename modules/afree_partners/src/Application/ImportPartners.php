@@ -51,7 +51,7 @@ final class ImportPartners
             }
 
             /** @var list<string|null> $cells */
-            $cells = str_getcsv($line);
+            $cells = str_getcsv($line, escape: '');
             $dataLines[] = ['line' => $index + 1, 'cells' => $cells];
         }
 
@@ -217,7 +217,7 @@ final class ImportPartners
     {
         $header = [];
 
-        foreach (str_getcsv($line) as $position => $cell) {
+        foreach (str_getcsv($line, escape: '') as $position => $cell) {
             $name = mb_strtolower(trim((string) $cell));
 
             if ($name !== '') {

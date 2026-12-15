@@ -44,6 +44,15 @@ final class UpdatePartner
             }
 
             $changes = array_intersect_key($data, array_flip(self::EDITABLE));
+
+            if (array_key_exists('name', $changes)) {
+                $changes['name'] = trim((string) $changes['name']);
+
+                if ($changes['name'] === '') {
+                    throw PartnerInvalid::emptyName();
+                }
+            }
+
             $before = $partner->only(array_keys($changes));
 
             $partner->fill($changes);

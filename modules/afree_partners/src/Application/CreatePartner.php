@@ -35,8 +35,14 @@ final class CreatePartner
                 throw PartnerInvalid::missingRole();
             }
 
+            $name = trim((string) $data['name']);
+
+            if ($name === '') {
+                throw PartnerInvalid::emptyName();
+            }
+
             $partner = Partner::query()->create([
-                'name' => trim((string) $data['name']),
+                'name' => $name,
                 'is_customer' => $isCustomer,
                 'is_supplier' => $isSupplier,
                 'email' => $data['email'] ?? null,

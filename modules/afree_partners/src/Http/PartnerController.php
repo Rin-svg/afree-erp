@@ -100,7 +100,9 @@ final class PartnerController
         $presence = $required ? 'required' : 'sometimes';
 
         return [
-            'name' => [$presence, 'string', 'max:255'],
+            'name' => $required
+                ? ['required', 'string', 'max:255']
+                : ['sometimes', 'required', 'string', 'max:255'],
             'is_customer' => ['sometimes', 'boolean'],
             'is_supplier' => ['sometimes', 'boolean'],
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],

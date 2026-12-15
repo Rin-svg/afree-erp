@@ -12,6 +12,11 @@ final class PartnerInvalid extends \DomainException
         return new self('Un partenaire doit être client et/ou fournisseur.');
     }
 
+    public static function emptyName(): self
+    {
+        return new self('Le nom du partenaire est obligatoire.');
+    }
+
     public static function invalidHeader(): self
     {
         return new self('En-tête CSV invalide : la colonne « name » est obligatoire.');

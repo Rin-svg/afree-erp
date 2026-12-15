@@ -7,7 +7,7 @@ Référentiel commun des **clients et fournisseurs** d'Afree-ERP : partenaires, 
 | Élément | Où le trouver | État |
 |---|---|---|
 | Manifeste : permissions, section de menu, événements publiés | `module.json` | fait |
-| Table des partenaires, préfixée `afreepartners_` et réversible | `migrations/` | fait |
+| Tables des partenaires, contacts et adresses, préfixées `afreepartners_` et réversibles | `migrations/` | fait |
 | Provider et route de santé | `src/PartnersServiceProvider.php`, `routes/api.php` | fait |
 | Cas d'usage et API des partenaires | `src/Application/`, `src/Http/` | fait |
 | Contacts et adresses | `src/` et `migrations/` | fait |
@@ -16,7 +16,9 @@ Référentiel commun des **clients et fournisseurs** d'Afree-ERP : partenaires, 
 
 ## API
 
-Toutes les routes vivent sous `/api/v1/partners` et demandent un jeton Sanctum.
+Toutes les routes vivent sous `/api/v1/partners`. Elles demandent un jeton Sanctum, sauf `/health`.
+
+### Partenaires
 
 | Méthode et chemin | Permission | Rôle |
 |---|---|---|
@@ -26,6 +28,28 @@ Toutes les routes vivent sous `/api/v1/partners` et demandent un jeton Sanctum.
 | `GET /{partner}` | `partners.partner.read` | consulter |
 | `PATCH /{partner}` | `partners.partner.update` | modifier (refusé si archivé) |
 | `POST /{partner}/archive` | `partners.partner.archive` | archiver (idempotent) |
+
+### Contacts
+
+| Méthode et chemin | Permission | Rôle |
+|---|---|---|
+| `GET /{partner}/contacts` | `partners.contact.read` | lister (contact principal en premier) |
+| `GET /{partner}/contacts/{contact}` | `partners.contact.read` | consulter |
+| `POST /{partner}/contacts` | `partners.contact.manage` | ajouter (le premier devient principal) |
+| `PATCH /{partner}/contacts/{contact}` | `partners.contact.manage` | modifier |
+| `DELETE /{partner}/contacts/{contact}` | `partners.contact.manage` | supprimer (le plus ancien restant devient principal) |
+
+### Adresses
+
+| Méthode et chemin | Permission | Rôle |
+|---|---|---|
+| `GET /{partner}/addresses` | `partners.address.read` | lister (filtre `type`) |
+| `GET /{partner}/addresses/{address}` | `partners.address.read` | consulter |
+| `POST /{partner}/addresses` | `partners.address.manage` | ajouter (la première de chaque type devient par défaut) |
+| `PATCH /{partner}/addresses/{address}` | `partners.address.manage` | modifier |
+| `DELETE /{partner}/addresses/{address}` | `partners.address.manage` | supprimer (la plus ancienne du même type devient par défaut) |
+
+Un partenaire archivé reste consultable, mais refuse toute modification, tout nouveau contact et toute nouvelle adresse (409).
 
 ## Import CSV
 
@@ -39,6 +63,8 @@ Première ligne : en-tête avec au moins la colonne `name` (insensible à la cas
 
 Un partenaire peut être client, fournisseur ou les deux. Il est archivé, jamais supprimé.
 
+### Partenaires (`afreepartners_partner`)
+
 | Colonne | Rôle |
 |---|---|
 | `id` | identifiant UUID |
@@ -47,6 +73,32 @@ Un partenaire peut être client, fournisseur ou les deux. Il est archivé, jamai
 | `is_customer`, `is_supplier` | rôles du partenaire |
 | `email`, `phone`, `tax_number` | coordonnées et numéro fiscal, facultatifs |
 | `status` | `active` ou `archived` |
+
+### Contacts (`afreepartners_contact`)
+
+| Colonne | Rôle |
+|---|---|
+| `id` | identifiant UUID |
+| `organization_id` | organisation propriétaire |
+| `partner_id` | partenaire du contact |
+| `first_name`, `last_name` | nom du contact |
+| `job_title` | fonction, facultative |
+| `email`, `phone` | coordonnées, facultatives |
+| `is_primary` | contact principal du partenaire |
+
+### Adresses (`afreepartners_address`)
+
+| Colonne | Rôle |
+|---|---|
+| `id` | identifiant UUID |
+| `organization_id` | organisation propriétaire |
+| `partner_id` | partenaire de l'adresse |
+| `type` | `billing` ou `delivery` |
+| `line1`, `line2` | lignes d'adresse |
+| `city` | ville |
+| `postal_code` | code postal, facultatif |
+| `country` | pays ISO 3166-1 alpha-2 |
+| `is_default` | adresse par défaut de son type |
 
 ## Utilisation
 

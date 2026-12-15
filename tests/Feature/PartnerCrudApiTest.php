@@ -104,6 +104,17 @@ final class PartnerCrudApiTest extends TestCase
         $this->assertDatabaseHas('afreepartners_partner', ['id' => $id, 'name' => 'Société Ndiaye SARL', 'is_customer' => true]);
     }
 
+    public function test_a_partner_name_cannot_be_emptied(): void
+    {
+        $id = $this->createPartnerViaApi();
+
+        $this->forgetAuthentication();
+        $this->withToken($this->token)->patchJson("/api/v1/partners/{$id}", ['name' => '   '])
+            ->assertUnprocessable();
+
+        $this->assertDatabaseHas('afreepartners_partner', ['id' => $id, 'name' => 'Société Ndiaye SARL']);
+    }
+
     public function test_an_archived_partner_is_read_only_and_archiving_twice_is_a_no_op(): void
     {
         $id = $this->createPartnerViaApi();
