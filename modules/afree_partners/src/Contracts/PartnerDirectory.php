@@ -15,4 +15,11 @@ interface PartnerDirectory
 
     /** Returns null when the partner does not exist in the current organization. */
     public function lookup(string $partnerId): ?PartnerSummary;
+
+    /**
+     * Finds active customers in the current organization for selection by other modules.
+     *
+     * @return list<PartnerSummary>
+     */
+    public function searchCustomers(?string $term = null, int $limit = 25): array;
 }

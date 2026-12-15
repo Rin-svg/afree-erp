@@ -26,11 +26,17 @@ return static function (DeptracConfig $config): void {
     $partnersInternal = Layer::withName('PartnersInternal')->collectors(
         ClassLikeConfig::create('^Afree\\\\Partners\\\\(?!Contracts\\\\)'),
     );
+    $serviceContracts = Layer::withName('ServiceContracts')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Service\\\\Contracts\\\\'),
+    );
+    $serviceInternal = Layer::withName('ServiceInternal')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Service\\\\(?!Contracts\\\\)'),
+    );
 
     $config
-        ->paths('./app', './packages/afree-base/src', './modules/afree_demo/src', './modules/afree_partners/src')
+        ->paths('./app', './packages/afree-base/src', './modules/afree_demo/src', './modules/afree_partners/src', './modules/afree_service/src')
         ->cacheFile('./storage/framework/cache/deptrac.cache')
-        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal)
+        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $serviceContracts, $serviceInternal)
         ->rulesets(
             Ruleset::forLayer($baseContracts)->accesses($baseContracts),
             Ruleset::forLayer($baseInternal)->accesses($baseInternal, $baseContracts),
@@ -38,5 +44,7 @@ return static function (DeptracConfig $config): void {
             Ruleset::forLayer($demoInternal)->accesses($demoInternal, $demoContracts, $baseContracts),
             Ruleset::forLayer($partnersContracts)->accesses($partnersContracts, $baseContracts),
             Ruleset::forLayer($partnersInternal)->accesses($partnersInternal, $partnersContracts, $baseContracts),
+            Ruleset::forLayer($serviceContracts)->accesses($serviceContracts, $baseContracts),
+            Ruleset::forLayer($serviceInternal)->accesses($serviceInternal, $serviceContracts, $partnersContracts, $baseContracts),
         );
 };

@@ -8,5 +8,6 @@ parameters:
         - packages/afree-base/src
         - modules/afree_demo/src
         - modules/afree_partners/src
+        - modules/afree_service/src
         - tests
     tmpDir: storage/framework/cache/phpstan

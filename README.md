@@ -56,7 +56,7 @@ Le monolithe évite le coût opérationnel des microservices à ce stade ; les f
 
 La CI teste PHP 8.3, 8.4 et 8.5 avec PostgreSQL 16. `composer.lock` fixe les versions résolues ; toute mise à jour doit passer par les vérifications de qualité. Le contrat stable des modules est [`afree/base` 1.0.0](docs/contracts/module-contract-v1.0.0.md).
 
-### Les dix modules métier
+### Les onze modules métier
 
 | Module | Responsabilité | Dépendances requises |
 |---|---|---|
@@ -64,6 +64,7 @@ La CI teste PHP 8.3, 8.4 et 8.5 avec PostgreSQL 16. `composer.lock` fixe les ver
 | `afree_partners` | Référentiel commun clients/fournisseurs, contacts, adresses et import | `afree_base` |
 | `afree_catalog` | Produits, services, catégories, unités, prix et taxes | `afree_base` |
 | `afree_inventory` | Entrepôts, niveaux de stock, mouvements, inventaires et réservations | `afree_base`, `afree_catalog` |
+| `afree_service` | Planification et suivi des interventions, travail effectué, pièces utilisées et validation client | `afree_base`, `afree_partners` |
 | `afree_crm` | Prospects, opportunités, activités et pipeline | `afree_base`, `afree_partners` |
 | `afree_sales` | Devis, commandes, livraisons et réservation de stock | `afree_base`, `afree_partners`, `afree_catalog` |
 | `afree_purchase` | Commandes fournisseurs, approbations et réceptions | `afree_base`, `afree_partners`, `afree_catalog` |
@@ -106,7 +107,7 @@ Avant le développement parallèle des modules, la CI doit démontrer qu'un modu
 - échoue clairement si son manifeste est invalide, une dépendance manque, un cycle existe ou une migration échoue ;
 - passe les tests du socle, le contrôle Deptrac et les vérifications de qualité de base.
 
-**Ne pas commencer par les dix modules métier en parallèle.** Stabiliser d'abord le manifeste, les contrats communs et le cycle de vie du module ; les changements incompatibles passent ensuite par une RFC et une ADR.
+**Ne pas commencer par les onze modules métier en parallèle.** Stabiliser d'abord le manifeste, les contrats communs et le cycle de vie du module ; les changements incompatibles passent ensuite par une RFC et une ADR.
 
 Les routes enregistrées par un module utilisent un middleware qui revérifie son état dans le registre à chaque requête : une route reste donc inaccessible dès que le module est désactivé, même si le fournisseur de services avait déjà été chargé par un processus Laravel persistant. Après activation d'un module dans un processus déjà démarré, redémarrer les workers web afin que son fournisseur et ses routes soient chargés.
 
@@ -198,6 +199,7 @@ Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf
 │   ├── afree_partners/
 │   ├── afree_catalog/
 │   ├── afree_inventory/
+│   ├── afree_service/       # interventions et prestations de service
 │   ├── afree_crm/
 │   ├── afree_sales/
 │   ├── afree_purchase/
@@ -260,7 +262,7 @@ Le cahier des charges propose 16 semaines, soit 8 sprints de deux semaines ; les
 | 7 | Durcissement sécurité, documentation et MVP candidat ; scénario de bout en bout vert |
 | 8 | Version 1.0.0, démonstration et rétrospective |
 
-Ordre d'intégration cible : `afree_base` → `afree_org` → `afree_partners` et `afree_catalog` (en parallèle) → `afree_hr` et `afree_inventory` → `afree_crm` → `afree_sales` → `afree_purchase` → `afree_billing` → `afree_reporting`.
+Ordre d'intégration cible : `afree_base` → `afree_org` → `afree_partners` et `afree_catalog` (en parallèle) → `afree_service`, `afree_hr` et `afree_inventory` → `afree_crm` → `afree_sales` → `afree_purchase` → `afree_billing` → `afree_reporting`.
 
 ## Direction UI/UX
 
@@ -289,6 +291,7 @@ make activate-demo
 docker compose exec app php artisan afree:modules:activate afree_demo
 docker compose exec app php artisan afree:modules:activate afree_catalog
 docker compose exec app php artisan afree:modules:activate afree_partners
+docker compose exec app php artisan afree:modules:activate afree_service
 docker compose exec app php artisan afree:modules:activate afree_inventory
 docker compose exec app php artisan afree:modules:activate afree_ui_test
 ```
@@ -297,7 +300,7 @@ docker compose exec app php artisan afree:modules:activate afree_ui_test
 
 Le démarrage du conteneur `app` attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
 
-Après activation et attribution des permissions, le module **Partenaires** ouvre son interface de gestion complète sur `http://localhost:8080/partners` : clients/fournisseurs, contacts, adresses et import CSV. Les modules **Catalogue** et **Stocks** apparaissent également dans le tableau de bord, mais leurs interfaces métier complètes restent à développer ; leur activation ne fournit pas les opérations encore absentes.
+Après activation et attribution des permissions, le module **Partenaires** ouvre son interface de gestion sur `http://localhost:8080/partners`. Le module **Interventions** ouvre son interface sur `http://localhost:8080/service/interventions` pour planifier et suivre les prestations, le travail effectué, les pièces consignées et la validation client. Les modules **Catalogue** et **Stocks** apparaissent aussi dans le tableau de bord, mais leurs interfaces métier complètes restent à développer.
 
 Le tableau de bord du socle répond sur `http://localhost:8080`, Mailpit sur `http://localhost:8025` et le module de test expose son interface sur `http://localhost:8080/ui-test` après activation. Le module exemple expose `GET /api/v1/demo/health`. Pour vérifier le démarrage :
 

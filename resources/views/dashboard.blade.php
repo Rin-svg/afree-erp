@@ -61,6 +61,11 @@
                                     <path d="M18 10V7h12v3M16 22h7m-7 7h5m5 1 3 3 7-8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                                     <circle cx="17" cy="22" r="2" fill="#ffb22f"/>
                                     @break
+                                @case('calendar-check')
+                                    <rect x="7" y="10" width="34" height="30" rx="4" stroke="currentColor" stroke-width="3"/>
+                                    <path d="M15 6v8m18-8v8M7 18h34M14 27h5m-5 7h5m7-5 4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="16.5" cy="27" r="2" fill="#ffb22f"/>
+                                    @break
                                 @default
                                     <path d="M10 10h12v12H10zM27 10h11v11H27zM27 27h11v11H27zM10 27h12v11H10z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
                             @endswitch

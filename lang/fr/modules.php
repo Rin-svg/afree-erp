@@ -15,5 +15,7 @@ return [
     'partners.section' => 'Partenaires',
     'partners.name' => 'Partenaires',
     'partners.description' => 'Référentiel des clients et fournisseurs, de leurs contacts et adresses.',
+    'service.section' => 'Interventions',
+    'service.name' => 'Interventions de service',
     'ui_test.dashboard' => 'Module de test',
 ];
