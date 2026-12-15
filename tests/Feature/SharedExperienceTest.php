@@ -79,6 +79,8 @@ final class SharedExperienceTest extends TestCase
             ->assertHeader('content-type', 'image/png');
         $this->get(route('account.profile'))
             ->assertOk()
+            ->assertSee('profile-photo-viewer')
+            ->assertSee(__('ui.account.profile_photo_view'))
             ->assertSee(route('account.profile.photo'), false);
 
         $this->actingAs($this->createUser())->get(route('account.profile.photo'))->assertNotFound();

@@ -22,13 +22,21 @@
             @method('PATCH')
             <div class="form-field">
                 <label for="profile-photo">{{ __('ui.account.profile_photo') }}</label>
-                <div class="profile-photo-preview" aria-hidden="true">
-                    @if ($user->profile_photo_path)
-                        <img src="{{ route('account.profile.photo') }}" alt="">
-                    @else
+                @if ($user->profile_photo_path)
+                    <details class="profile-photo-viewer">
+                        <summary class="profile-photo-preview" aria-label="{{ __('ui.account.profile_photo_view') }}">
+                            <img src="{{ route('account.profile.photo') }}" alt="">
+                        </summary>
+                        <div class="profile-photo-expanded">
+                            <img src="{{ route('account.profile.photo') }}" alt="{{ __('ui.account.profile_photo') }}">
+                        </div>
+                    </details>
+                    <p class="field-hint">{{ __('ui.account.profile_photo_view_hint') }}</p>
+                @else
+                    <div class="profile-photo-preview" aria-hidden="true">
                         <span>{{ mb_strtoupper(mb_substr($user->name, 0, 2)) }}</span>
-                    @endif
-                </div>
+                    </div>
+                @endif
                 <input id="profile-photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp" @if ($errors->has('profile_photo')) aria-invalid="true" aria-describedby="profile-photo-help profile-photo-error" @else aria-describedby="profile-photo-help" @endif>
                 <p class="field-hint" id="profile-photo-help">{{ __('ui.account.profile_photo_hint') }}</p>
                 @error('profile_photo') <p class="field-error" id="profile-photo-error" role="alert">{{ $message }}</p> @enderror

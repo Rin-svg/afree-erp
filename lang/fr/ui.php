@@ -42,6 +42,8 @@ return [
         'name' => 'Nom complet',
         'profile_photo' => 'Photo de profil',
         'profile_photo_hint' => 'Choisissez une image JPG, PNG ou WebP de 2 Mo maximum.',
+        'profile_photo_view' => 'Agrandir la photo de profil',
+        'profile_photo_view_hint' => 'Cliquez sur la photo pour l’agrandir.',
         'email' => 'Adresse e-mail',
         'email_readonly' => 'Pour modifier votre adresse e-mail, contactez un administrateur.',
         'locale' => 'Langue préférée',
