@@ -70,10 +70,10 @@ final class ModulesMakeCommand extends Command
                 'table_prefix' => $tablePrefix,
                 'compatibility' => [
                     'afree_erp' => '>=0.1.0 <1.0.0',
-                    'php' => '>=8.3',
+                    'php' => '>=8.3 <8.6',
                 ],
                 'dependencies' => [
-                    'required' => ['afree_base' => '^0.1'],
+                    'required' => ['afree_base' => '^1.0'],
                     'optional' => new \stdClass,
                 ],
                 'routes' => [
@@ -89,8 +89,8 @@ final class ModulesMakeCommand extends Command
                 'type' => 'library',
                 'version' => '0.1.0',
                 'require' => [
-                    'php' => '^8.3',
-                    'afree/base' => '0.1.0',
+                    'php' => '>=8.3 <8.6',
+                    'afree/base' => '^1.0',
                     'illuminate/support' => '^12.0',
                 ],
                 'autoload' => [

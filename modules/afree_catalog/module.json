@@ -14,11 +14,11 @@
     "table_prefix": "catalog_",
     "compatibility": {
         "afree_erp": ">=0.1.0 <1.0.0",
-        "php": ">=8.3"
+        "php": ">=8.3 <8.6"
     },
     "dependencies": {
         "required": {
-            "afree_base": "^0.1"
+            "afree_base": "^1.0"
         },
         "optional": {}
     },
