@@ -8,6 +8,7 @@
         "php": ">=8.3 <8.6",
         "afree/base": "^1.0",
         "afree/catalog": "0.1.0",
+        "afree/crm": "0.1.0",
         "afree/demo": "0.1.0",
         "afree/inventory": "0.1.0",
         "afree/partners": "0.1.0",
@@ -52,6 +53,13 @@
         {
             "type": "path",
             "url": "modules/afree_catalog",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "modules/afree_crm",
             "options": {
                 "symlink": true
             }
