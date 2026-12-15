@@ -1,8 +1,9 @@
 <?php
-
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Afree\Inventory\Http\Controllers\MovementController;
+use Afree\Inventory\Http\Controllers\StockController;
 
 Route::get('/health', static fn (): array => [
     'data' => [
@@ -10,3 +11,11 @@ Route::get('/health', static fn (): array => [
         'status' => 'active',
     ],
 ]);
+
+// --- Maeva : stocks et mouvements ---
+Route::middleware('auth:sanctum')->group(static function (): void {
+    Route::name('inventory.stock.index')->get('/stock', [StockController::class, 'index'])
+        ->middleware('can:inventory.stock.read');
+    Route::name('inventory.movements.store')->post('/movements', [MovementController::class, 'store'])
+        ->middleware('can:inventory.movement.create');
+});
