@@ -7,6 +7,8 @@ namespace Afree\Base\Identity;
 use Afree\Base\Contracts\Organizations\HasOrganization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -17,12 +19,20 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $organization_id
  * @property string $name
  * @property string $email
+ * @property string|null $locale
+ * @property string|null $profile_photo_path
  * @property bool $is_active
+ * @property string|null $remember_token
+ * @property int $auth_version
+ * @property string|null $mfa_secret
+ * @property Carbon|null $mfa_enabled_at
+ * @property int|null $mfa_last_counter
  */
 final class User extends Authenticatable implements HasOrganization
 {
     use HasApiTokens;
     use HasUuids;
+    use Notifiable;
 
     protected $table = 'base_users';
 
@@ -42,11 +52,13 @@ final class User extends Authenticatable implements HasOrganization
         'email',
         'password',
         'is_active',
+        'locale',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'mfa_secret',
     ];
 
     public function organizationId(): string
@@ -70,7 +82,9 @@ final class User extends Authenticatable implements HasOrganization
         return [
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'auth_version' => 'integer',
             'last_login_at' => 'immutable_datetime',
+            'mfa_enabled_at' => 'immutable_datetime',
         ];
     }
 }

@@ -12,6 +12,10 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.3', '8.4', '8.5']
     services:
       postgres:
         image: postgres:16
@@ -27,6 +31,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      APP_ENV: testing
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
@@ -39,7 +44,7 @@ jobs:
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '${{ matrix.php-version }}'
           extensions: bcmath, dom, fileinfo, mbstring, pdo_pgsql, zip
           coverage: none
           tools: composer:v2
@@ -51,6 +56,23 @@ jobs:
       - run: composer validate
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
+      - name: Verify production entrypoint does not run migrations
+        run: bash ops/test-production-entrypoint.sh
+      - name: Test encrypted PostgreSQL backup and restore
+        if: matrix.php-version == '8.3'
+        run: |
+          printf '%s:%s:*:%s:%s\n' "$DB_HOST" "$DB_PORT" "$DB_USERNAME" "$DB_PASSWORD" > "$RUNNER_TEMP/afree.pgpass"
+          chmod 600 "$RUNNER_TEMP/afree.pgpass"
+          docker run --rm --user root --network host \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -v "$RUNNER_TEMP/afree.pgpass:/run/secrets/afree.pgpass:ro" \
+            -w /workspace \
+            -e PGHOST="$DB_HOST" \
+            -e PGPORT="$DB_PORT" \
+            -e PGUSER="$DB_USERNAME" \
+            -e PGPASSFILE=/run/secrets/afree.pgpass \
+            postgres:16-bookworm \
+            bash -euc 'apt-get update && apt-get install --yes --no-install-recommends age && bash ops/test-postgres-backup.sh'
       - run: php artisan afree:modules:validate
       - run: php artisan test
       - name: Migrations are reversible (up, down, up)

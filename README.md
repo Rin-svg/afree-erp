@@ -4,9 +4,9 @@ ERP open source modulaire pour les petites entreprises de négoce et de services
 
 > **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, événements d'activation/désactivation après commit, vérification à la requête de l'état actif des routes, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Le socle transversal (étape 7) est en grande partie livré : organisations et isolation automatique, identité, RBAC, audit, corrélation des requêtes, erreurs RFC 9457, objet `Money`, outbox transactionnelle avec consommateurs idempotents et numérotation documentaire sans trou (voir [Socle transversal](#socle-transversal-disponible) et les [ADR](docs/adr/README.md)). Les fonctionnalités ERP métier restent à développer.
 
-> **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
+> **Licence :** MIT ; voir [`LICENSE`](LICENSE) pour les conditions de réutilisation, d'attribution et de garantie.
 
-Le périmètre et les décisions de ce README sont synthétisés à partir du *cahier des charges technique Afree-ERP, version 1.0, 25 novembre 2026*. Les choix de versions et les hypothèses pédagogiques devront être confirmés au cadrage.
+Le périmètre et les décisions de ce README sont synthétisés à partir du *cahier des charges technique Afree-ERP, version 1.0, 25 novembre 2026*. Les versions supportées du socle et le contrat de module de référence sont définis dans [`docs/contracts/module-contract-v1.0.0.md`](docs/contracts/module-contract-v1.0.0.md).
 
 ## Objectifs
 
@@ -20,7 +20,7 @@ Il couvre également les achats et réceptions fournisseurs, les stocks, les dos
 
 - Une organisation par installation ; `organization_id` est prévu dans toutes les tables métier pour préparer une évolution multi-organisation. Les bases séparées par locataire ne font pas partie du MVP.
 - Ventes, facturation client, paiements saisis manuellement, stock mono-entrepôt et API REST.
-- Interface web simple en français ; fichiers de traduction prévus pour le français et l'anglais.
+- Interface web commune accessible en français et en anglais, avec préférences de langue au niveau du compte et de l'organisation.
 - Notifications dans l'application et par e-mail.
 - Hors MVP : comptabilité générale, rapprochement bancaire, factures fournisseurs, paie, multi-entrepôts, lots/séries, application mobile et multi-devises.
 
@@ -43,9 +43,9 @@ Le monolithe évite le coût opérationnel des microservices à ce stade ; les f
 
 | Domaine | Choix de référence |
 |---|---|
-| Langage | PHP 8.4 ciblé, PHP 8.3 minimum ; `declare(strict_types=1)` |
+| Langage | PHP 8.3 à 8.5 ; `declare(strict_types=1)` |
 | Framework | Laravel 12 (`^12.0`), dépendances verrouillées dans `composer.lock` |
-| Base de données | PostgreSQL 16+ |
+| Base de données | PostgreSQL 16.x |
 | Dépôt et intégration | Monorepo GitHub, GitHub Actions |
 | Authentification | Laravel Sanctum : sessions web et jetons d'API à capacités limitées |
 | Autorisation | RBAC : permissions nommées `module.ressource.action` |
@@ -54,9 +54,9 @@ Le monolithe évite le coût opérationnel des microservices à ce stade ; les f
 | Tests et qualité | PHPUnit 11, PHPStan/Larastan (niveau 6 puis 8), Pint, Deptrac |
 | Contrats API | Un `openapi.yaml` par module, validé par la CI |
 
-PHP 8.3 est la version minimale déclarée par Composer et PHP 8.4 est utilisée par la CI. `composer.lock` fixe les versions résolues ; toute mise à jour doit passer par les vérifications de qualité.
+La CI teste PHP 8.3, 8.4 et 8.5 avec PostgreSQL 16. `composer.lock` fixe les versions résolues ; toute mise à jour doit passer par les vérifications de qualité. Le contrat stable des modules est [`afree/base` 1.0.0](docs/contracts/module-contract-v1.0.0.md).
 
-### Les dix modules métier
+### Les onze modules métier
 
 | Module | Responsabilité | Dépendances requises |
 |---|---|---|
@@ -64,6 +64,7 @@ PHP 8.3 est la version minimale déclarée par Composer et PHP 8.4 est utilisée
 | `afree_partners` | Référentiel commun clients/fournisseurs, contacts, adresses et import | `afree_base` |
 | `afree_catalog` | Produits, services, catégories, unités, prix et taxes | `afree_base` |
 | `afree_inventory` | Entrepôts, niveaux de stock, mouvements, inventaires et réservations | `afree_base`, `afree_catalog` |
+| `afree_service` | Planification et suivi des interventions, travail effectué, pièces utilisées et validation client | `afree_base`, `afree_partners` |
 | `afree_crm` | Prospects, opportunités, activités et pipeline | `afree_base`, `afree_partners` |
 | `afree_sales` | Devis, commandes, livraisons et réservation de stock | `afree_base`, `afree_partners`, `afree_catalog` |
 | `afree_purchase` | Commandes fournisseurs, approbations et réceptions | `afree_base`, `afree_partners`, `afree_catalog` |
@@ -106,7 +107,7 @@ Avant le développement parallèle des modules, la CI doit démontrer qu'un modu
 - échoue clairement si son manifeste est invalide, une dépendance manque, un cycle existe ou une migration échoue ;
 - passe les tests du socle, le contrôle Deptrac et les vérifications de qualité de base.
 
-**Ne pas commencer par les dix modules métier en parallèle.** Stabiliser d'abord le manifeste, les contrats communs et le cycle de vie du module ; les changements incompatibles passent ensuite par une RFC et une ADR.
+**Ne pas commencer par les onze modules métier en parallèle.** Stabiliser d'abord le manifeste, les contrats communs et le cycle de vie du module ; les changements incompatibles passent ensuite par une RFC et une ADR.
 
 Les routes enregistrées par un module utilisent un middleware qui revérifie son état dans le registre à chaque requête : une route reste donc inaccessible dès que le module est désactivé, même si le fournisseur de services avait déjà été chargé par un processus Laravel persistant. Après activation d'un module dans un processus déjà démarré, redémarrer les workers web afin que son fournisseur et ses routes soient chargés.
 
@@ -133,7 +134,7 @@ Après l'exécution des migrations d'un module, le socle vérifie que chaque nou
 - ~~Garantir la livraison sans perte des événements entre le commit et la mise en file.~~ Accepté dans l'[ADR 0001](docs/adr/0001-outbox-transactionnelle.md) : outbox transactionnelle, livraison au moins une fois, reprises, file morte, rejeu et consommateurs idempotents.
 - ~~Définir précisément la numérotation documentaire « sans trou » sous concurrence et en cas de rollback.~~ Accepté dans l'[ADR 0002](docs/adr/0002-numerotation-sans-trou.md) : verrou de ligne dans la transaction du document, vérifié sur PostgreSQL avec des processus concurrents.
 - ~~Délimiter les contrats transactionnels inter-modules.~~ Accepté dans l'[ADR 0005](docs/adr/0005-transactions-inter-modules.md) : aucune atomicité SQL entre modules ; les processus multi-domaines sont durables, idempotents et compensables.
-- Confirmer les versions supportées de Laravel, PHP et des outils ainsi que les règles de compatibilité des manifests.
+- Maintenir la matrice des versions supportées et préparer la migration de Laravel 12 avant la fin de son support de sécurité.
 
 Les ADR [0003](docs/adr/0003-isolation-par-organisation.md) (isolation par organisation), [0004](docs/adr/0004-rbac-permissions-de-module.md) (RBAC) et [0005](docs/adr/0005-transactions-inter-modules.md) (transactions entre modules) sont acceptées. Les cinq décisions transversales principales sont désormais actives : outbox, numérotation, isolation, RBAC et cohérence inter-modules.
 
@@ -154,10 +155,18 @@ Les modules n'utilisent que les contrats de `Afree\Base\Contracts\…` (contrôl
 | Tests d'événements | `Testing\EventPublisherFake` | `EventPublisherFake::install($this->app)` ; seuls les événements des transactions validées sont retenus. |
 | Faux de contrats | `Contracts\Testing` | Faux en mémoire pour l'outbox, l'idempotence, l'audit, les notifications, les paramètres et le stockage ; détails dans [`docs/contracts/testing.md`](docs/contracts/testing.md). |
 | Menus | `module.json` → `menus`, `Navigation\Navigation` | `GET /api/v1/base/menu` : entrées des modules actifs, filtrées par permission. |
-| Jetons d'API | Sanctum, `afree:tokens:issue` | Les capacités d'un jeton restreignent les permissions de son utilisateur, sans jamais les étendre. |
+| Jetons d'API | Sanctum, page « Jetons API » du compte | L'utilisateur peut créer, consulter et révoquer ses jetons ; les permissions restent limitées à ses droits. Expiration par défaut : 90 jours, maximum configurable : 365 jours. |
 | Connexion web | `Afree\Base\Identity\User` et guard Laravel `web` | Comptes stockés dans `base_users`, mot de passe haché, session régénérée à la connexion, comptes inactifs refusés et tentatives limitées à 5 par minute. Les écrans web métier exigent une session authentifiée. |
 | Migrations | `module.json` → `table_prefix` | Toute requête hors préfixe (création, modification, écriture, clé étrangère vers un autre module) est refusée et annulée. |
 | Contrat d'API | `module.json` → `openapi` | Les routes du module et son `openapi.yaml` doivent correspondre exactement (vérifié par les tests). |
+
+### Expérience commune
+
+L'interface web partage une navigation responsive, un fil d'Ariane, un lien d'accès direct au contenu, des styles de formulaires cohérents et des états de focus visibles. Les libellés du socle et des menus intégrés sont disponibles en français et en anglais ; les vues Blade doivent utiliser les fichiers `lang/fr` et `lang/en` au lieu d'ajouter des textes d'interface en dur.
+
+La langue est choisie dans cet ordre : choix temporaire de la session, préférence enregistrée sur le compte, langue par défaut de l'organisation, puis `APP_LOCALE`. Les membres peuvent modifier leur nom d'affichage et leur préférence dans **Mon compte → Profil et préférences**. Les administrateurs disposant de `base.organization.manage` peuvent régler le nom, la raison sociale, la devise, la langue par défaut et le fuseau horaire de leur organisation ; ces changements sont soumis à la MFA et consignés dans le journal d'audit.
+
+Les nouveaux menus de modules peuvent fournir leur traduction dans `lang/fr/modules.php` et `lang/en/modules.php`, en utilisant comme clé l'identifiant déclaré dans `module.json`. Les permissions du socle et des modules doivent avoir des libellés dans les deux fichiers `lang/*/ui.php` pour rester compréhensibles dans l'administration des rôles.
 | Navigation | `Navigation\MenuCatalog` | Entrées de menu des seuls modules actifs, permission contrôlée et route nommée vérifiée. |
 | Notifications | `Notifications\NotificationSender` | Envoi par le dispatcher Laravel ; la notification choisit ses canaux. |
 | Paramètres | `Settings\ModuleSettings` | Valeurs JSON persistantes, séparées par organisation, module et clé. |
@@ -171,6 +180,8 @@ Le module [`afree_demo`](modules/afree_demo/README.md) est l'exemple de référe
 Le relais de l'outbox nécessite le planificateur Laravel. Docker Compose le lance dans le service `scheduler` (`schedule:work`), à côté du service `queue` (`queue:work`). En dehors de Docker, utiliser `php artisan schedule:work` ou une tâche cron `schedule:run`.
 
 Le compte initial est créé par l'administrateur, sans identifiants de démonstration ni inscription publique. Après les migrations, exécuter `php artisan afree:users:create` : l'assistant crée l'organisation si nécessaire et le compte dans la base, demande le mot de passe sans l'afficher et refuse les mots de passe de moins de 12 caractères. Accéder ensuite à `http://localhost:8080/login`.
+
+Le socle d'authentification et d'autorisation ainsi que les écarts de préparation à la production sont détaillés dans le [cadrage de sécurité du socle](docs/security/production-baseline.md). Ce cadrage conclut que la gestion du cycle de vie des comptes et des jetons, la récupération d'accès et l'exploitation de production doivent être complétées avant d'utiliser des données réelles.
 
 ## Structure du dépôt
 
@@ -188,6 +199,7 @@ Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf
 │   ├── afree_partners/
 │   ├── afree_catalog/
 │   ├── afree_inventory/
+│   ├── afree_service/       # interventions et prestations de service
 │   ├── afree_crm/
 │   ├── afree_sales/
 │   ├── afree_purchase/
@@ -203,6 +215,7 @@ Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf
 │   ├── adr/
 │   ├── architecture/
 │   ├── contracts/
+│   ├── security/
 │   └── student-guide/
 ├── docker-compose.yml
 ├── composer.json             # dépôts Composer locaux de type path
@@ -249,7 +262,7 @@ Le cahier des charges propose 16 semaines, soit 8 sprints de deux semaines ; les
 | 7 | Durcissement sécurité, documentation et MVP candidat ; scénario de bout en bout vert |
 | 8 | Version 1.0.0, démonstration et rétrospective |
 
-Ordre d'intégration cible : `afree_base` → `afree_org` → `afree_partners` et `afree_catalog` (en parallèle) → `afree_hr` et `afree_inventory` → `afree_crm` → `afree_sales` → `afree_purchase` → `afree_billing` → `afree_reporting`.
+Ordre d'intégration cible : `afree_base` → `afree_org` → `afree_partners` et `afree_catalog` (en parallèle) → `afree_service`, `afree_hr` et `afree_inventory` → `afree_crm` → `afree_sales` → `afree_purchase` → `afree_billing` → `afree_reporting`.
 
 ## Direction UI/UX
 
@@ -275,12 +288,20 @@ make install
 # Remplacer DB_PASSWORD dans .env par un mot de passe local non partagé.
 make up
 make activate-demo
+docker compose exec app php artisan afree:modules:activate afree_demo
+docker compose exec app php artisan afree:modules:activate afree_catalog
+docker compose exec app php artisan afree:modules:activate afree_crm
+docker compose exec app php artisan afree:modules:activate afree_partners
+docker compose exec app php artisan afree:modules:activate afree_service
+docker compose exec app php artisan afree:modules:activate afree_inventory
 docker compose exec app php artisan afree:modules:activate afree_ui_test
 ```
 
 `make up` démarre `app` (PHP-FPM), `web` (Nginx), `db` (PostgreSQL), `redis`, `mailpit`, ainsi que `scheduler` (relais de l'outbox chaque minute) et `queue` (jobs en file). Seul `app` prépare la base ; `scheduler` et `queue` attendent qu'il soit sain.
 
 Le démarrage du conteneur `app` attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
+
+Après activation et attribution des permissions, le module **Partenaires** ouvre son interface de gestion complète sur `http://localhost:8080/partners` : clients/fournisseurs, contacts, adresses et import CSV. Le module **CRM** ouvre son interface sur `http://localhost:8080/crm` : pipeline des opportunités, prospects (qualification, conversion en client de Partenaires, disqualification), opportunités et activités ; voir [`modules/afree_crm/README.md`](modules/afree_crm/README.md). Le module **Interventions** ouvre son interface sur `http://localhost:8080/service/interventions` pour planifier et suivre les prestations, le travail effectué, les pièces consignées et la validation client. Les modules **Catalogue** et **Stocks** apparaissent également dans le tableau de bord, mais leurs interfaces métier complètes restent à développer ; leur activation ne fournit pas les opérations encore absentes.
 
 Le tableau de bord du socle répond sur `http://localhost:8080`, Mailpit sur `http://localhost:8025` et le module de test expose son interface sur `http://localhost:8080/ui-test` après activation. Le module exemple expose `GET /api/v1/demo/health`. Pour vérifier le démarrage :
 

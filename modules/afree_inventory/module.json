@@ -14,11 +14,11 @@
     "table_prefix": "inventory_",
     "compatibility": {
         "afree_erp": ">=0.1.0 <1.0.0",
-        "php": ">=8.3"
+        "php": ">=8.3 <8.6"
     },
     "dependencies": {
         "required": {
-            "afree_base": "^0.1",
+            "afree_base": "^1.0",
             "afree_catalog": "^0.1"
         },
         "optional": {}
@@ -32,6 +32,13 @@
         { "code": "inventory.warehouse.manage", "label": "Gérer les entrepôts" }
     ],
     "menus": [
+        {
+            "id": "inventory.section",
+            "label": "Stocks",
+            "path": "/modules/inventory",
+            "icon": "warehouse",
+            "order": 300
+        },
         {
             "id": "inventory.reservations",
             "label": "Réservations de stock",

@@ -29,33 +29,55 @@ final class AuthenticatedSessionController
             'email' => ['required', 'string', 'email', 'max:254'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'Saisissez votre adresse e-mail.',
-            'email.email' => 'Saisissez une adresse e-mail valide.',
-            'password.required' => 'Saisissez votre mot de passe.',
+            'email.required' => __('ui.validation.email_required'),
+            'email.email' => __('ui.validation.email_invalid'),
+            'password.required' => __('ui.validation.password_required'),
         ]);
 
-        if (! Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'))) {
+        if (! Auth::validate([...$credentials, 'is_active' => true])) {
             throw ValidationException::withMessages([
-                'email' => 'Adresse e-mail ou mot de passe incorrect.',
+                'email' => __('ui.auth.invalid_credentials'),
+            ]);
+        }
+
+        $user = User::query()
+            ->where('email', $credentials['email'])
+            ->where('is_active', true)
+            ->first();
+
+        if (! $user instanceof User) {
+            throw ValidationException::withMessages([
+                'email' => __('ui.auth.invalid_credentials'),
             ]);
         }
 
         $request->session()->regenerate();
 
-        $user = $request->user();
-        if ($user instanceof User) {
-            $user->forceFill(['last_login_at' => now()])->save();
+        if ($user->mfa_enabled_at !== null) {
+            $request->session()->put([
+                'mfa_login_user_id' => (string) $user->getKey(),
+                'mfa_login_remember' => $request->boolean('remember'),
+                'mfa_login_expires_at' => time() + 300,
+            ]);
+
+            return redirect()->route('login.mfa');
         }
+
+        Auth::guard('web')->login($user, $request->boolean('remember'));
+        $request->session()->put('auth_version', $user->auth_version);
+        $user->forceFill(['last_login_at' => now()])->save();
 
         return redirect()->intended(route('dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        $locale = app()->getLocale();
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('locale', $locale);
 
         return redirect()->route('login');
     }
