@@ -97,3 +97,5 @@ L'alerte part par e-mail au destinataire de la règle, via le `NotificationSende
 ```bash
 php artisan test --filter=Reporting
 ```
+- Note d'intégration : vérification des routes et du contrôleur web sur la branche `feat/afree-reporting-module`.
+
