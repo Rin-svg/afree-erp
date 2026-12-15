@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Afree\Base\Contracts\Authorization\Authorizer;
+use Afree\Base\Authorization\RbacAuthorizer;
 use Afree\Base\Identity\User;
 use Afree\Ui\Test\UiTestServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,7 +63,6 @@ final class SharedExperienceTest extends TestCase
         Storage::fake('local');
         $user = $this->createUser();
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/YqgAAAAASUVORK5CYII=', true);
-        $this->assertIsString($png);
 
         $this->actingAs($user)->patch(route('account.profile.update'), [
             'name' => $user->name,
@@ -181,7 +180,7 @@ final class SharedExperienceTest extends TestCase
             'role_id' => $roleId,
             'created_at' => now(),
         ]);
-        $this->app->make(Authorizer::class)->flush();
+        $this->app->make(RbacAuthorizer::class)->flush();
         $user->forceFill(['mfa_enabled_at' => now()])->save();
 
         $this->actingAs($user)->get(route('admin.organization'))->assertOk();
