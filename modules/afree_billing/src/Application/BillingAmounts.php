@@ -9,6 +9,12 @@ use Afree\Base\Contracts\Money\MoneyException;
 use Afree\Base\Contracts\Settings\ModuleSettings;
 use Afree\Billing\Domain\BillingInvalid;
 
+/**
+ * Turns user input into Money and quantity values: decimal strings only,
+ * two decimals for amounts, three for quantities, never negative and never
+ * a float. Without an explicit currency, the billing default currency
+ * (module setting "default_currency", XAF otherwise) applies.
+ */
 final class BillingAmounts
 {
     public const string DEFAULT_CURRENCY = 'XAF';
@@ -24,6 +30,7 @@ final class BillingAmounts
             : self::DEFAULT_CURRENCY;
     }
 
+    /** @throws BillingInvalid */
     public function currency(mixed $currency): string
     {
         if ($currency === null || $currency === '') {
@@ -37,6 +44,7 @@ final class BillingAmounts
         return strtoupper(trim($currency));
     }
 
+    /** @throws BillingInvalid */
     public function money(mixed $amount, string $currency): Money
     {
         $currency = $this->currency($currency);
@@ -59,6 +67,7 @@ final class BillingAmounts
         return $money;
     }
 
+    /** @throws BillingInvalid */
     public function quantity(mixed $quantity): string
     {
         if ($quantity === null || $quantity === '') {
