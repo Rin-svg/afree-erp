@@ -6,6 +6,10 @@ namespace Afree\Billing\Contracts\Events;
 
 use Afree\Base\Contracts\Events\IntegrationEvent;
 
+/**
+ * Public event: a fully received billing order was closed.
+ * Other modules subscribe to "billing.order_closed.v1".
+ */
 final readonly class OrderClosed implements IntegrationEvent
 {
     public function __construct(

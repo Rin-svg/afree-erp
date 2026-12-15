@@ -6,6 +6,10 @@ namespace Afree\Billing\Contracts\Events;
 
 use Afree\Base\Contracts\Events\IntegrationEvent;
 
+/**
+ * Public event: a billing order was approved and may be received.
+ * Other modules subscribe to "billing.order_approved.v1".
+ */
 final readonly class OrderApproved implements IntegrationEvent
 {
     public function __construct(

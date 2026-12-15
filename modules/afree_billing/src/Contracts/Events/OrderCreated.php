@@ -6,6 +6,10 @@ namespace Afree\Billing\Contracts\Events;
 
 use Afree\Base\Contracts\Events\IntegrationEvent;
 
+/**
+ * Public event: a billing order was created as a draft.
+ * Other modules subscribe to "billing.order_created.v1".
+ */
 final readonly class OrderCreated implements IntegrationEvent
 {
     public function __construct(

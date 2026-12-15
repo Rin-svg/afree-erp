@@ -6,6 +6,10 @@ namespace Afree\Billing\Contracts\Events;
 
 use Afree\Base\Contracts\Events\IntegrationEvent;
 
+/**
+ * Public event: a billing order was cancelled.
+ * Other modules subscribe to "billing.order_cancelled.v1".
+ */
 final readonly class OrderCancelled implements IntegrationEvent
 {
     public function __construct(
