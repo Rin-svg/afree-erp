@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Afree\Org\Http;
+
+use Afree\Base\Contracts\Audit\AuditTrail;
+use Afree\Base\Contracts\Organizations\OrganizationContext;
+use Afree\Org\Infrastructure\Team;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+final class TeamController
+{
+    public function index(): JsonResponse
+    {
+        $teams = Team::query()->orderBy('code')->limit(100)->get();
+
+        return new JsonResponse([
+            'data' => $teams->map(static fn (Team $team): array => $team->toApiArray())->all(),
+        ]);
+    }
+
+    public function store(Request $request, AuditTrail $audit, OrganizationContext $orgContext): JsonResponse
+    {
+        /** @var array{code: string, name: string, department_id?: string|null, lead_user_id?: string|null} $input */
+        $input = $request->validate([
+            'code' => [
+                'required',
+                'string',
+                'max:32',
+                Rule::unique('org_teams', 'code')->where('organization_id', $orgContext->require()),
+            ],
+            'name' => ['required', 'string', 'max:120'],
+            'department_id' => ['nullable', 'uuid'],
+            'lead_user_id' => ['nullable', 'uuid'],
+        ]);
+
+        $team = DB::transaction(static function () use ($input, $audit): Team {
+            $team = Team::query()->create($input);
+            $audit->record('org.team.created', 'org_team', $team->id, ['code' => $team->code]);
+
+            return $team;
+        });
+
+        return new JsonResponse(['data' => $team->toApiArray()], 201);
+    }
+
+    public function update(Request $request, string $teamId, AuditTrail $audit): JsonResponse
+    {
+        $team = Team::query()->findOrFail($teamId);
+
+        /** @var array<string, mixed> $input */
+        $input = $request->validate([
+            'name' => ['sometimes', 'string', 'max:120'],
+            'department_id' => ['nullable', 'uuid'],
+            'lead_user_id' => ['nullable', 'uuid'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        DB::transaction(static function () use ($team, $input, $audit): void {
+            $team->update($input);
+            $audit->record('org.team.updated', 'org_team', $team->id, ['code' => $team->code]);
+        });
+
+        return new JsonResponse(['data' => $team->toApiArray()]);
+    }
+}
