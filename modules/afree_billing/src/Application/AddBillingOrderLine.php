@@ -9,6 +9,7 @@ use Afree\Billing\Domain\BillingConflict;
 use Afree\Billing\Infrastructure\BillingOrderLine;
 use Illuminate\Database\ConnectionInterface;
 
+/** Adds a product line to a draft billing order and recomputes its total. */
 final class AddBillingOrderLine
 {
     public function __construct(
@@ -19,6 +20,7 @@ final class AddBillingOrderLine
         private readonly AuditTrail $audit,
     ) {}
 
+    /** @param array<string, mixed> $data validated input */
     public function __invoke(string $orderId, array $data): BillingOrderLine
     {
         return $this->database->transaction(function () use ($orderId, $data): BillingOrderLine {
