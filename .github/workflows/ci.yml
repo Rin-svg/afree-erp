@@ -56,6 +56,18 @@ jobs:
       - run: composer validate
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
+      - name: Verify production entrypoint does not run migrations
+        run: bash ops/test-production-entrypoint.sh
+      - name: Test encrypted PostgreSQL backup and restore
+        if: matrix.php-version == '8.3'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes age postgresql-client
+          printf '%s:%s:*:%s:%s\n' "$DB_HOST" "$DB_PORT" "$DB_USERNAME" "$DB_PASSWORD" > "$RUNNER_TEMP/afree.pgpass"
+          chmod 600 "$RUNNER_TEMP/afree.pgpass"
+          export PGPASSFILE="$RUNNER_TEMP/afree.pgpass"
+          export PGHOST="$DB_HOST" PGPORT="$DB_PORT" PGUSER="$DB_USERNAME" PGDATABASE="$DB_DATABASE"
+          bash ops/test-postgres-backup.sh
       - run: php artisan afree:modules:validate
       - run: php artisan test
       - name: Migrations are reversible (up, down, up)

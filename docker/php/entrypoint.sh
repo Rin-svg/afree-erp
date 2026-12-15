@@ -8,14 +8,15 @@ writable_dirs() {
     chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 }
 
-# The scheduler and queue services bypass this entrypoint
-# (entrypoint: ["php"]), so only "app" prepares the database.
-if [ "${APP_ENV:-local}" != "testing" ]; then
+# Only local development prepares the database at application startup.
+if [ "${APP_ENV:-local}" = "local" ]; then
     find bootstrap/cache -maxdepth 1 -type f -name '*.php' -delete
     writable_dirs
     php artisan migrate --force
     php artisan afree:modules:discover
     # Files created by the commands above belong to root.
+    writable_dirs
+elif [ "${APP_ENV:-local}" != "testing" ]; then
     writable_dirs
 fi
 
