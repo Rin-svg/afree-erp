@@ -10,6 +10,23 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
+/**
+ * Ordered product line with its product snapshot. Internal to afree_billing.
+ *
+ * @property string $id
+ * @property string $organization_id
+ * @property string $order_id
+ * @property string $product_id
+ * @property string $sku
+ * @property string $name
+ * @property string|null $unit_id
+ * @property string $unit_price numeric(14,2) as a decimal string
+ * @property string $quantity numeric(14,3) as a decimal string
+ * @property string $received_quantity numeric(14,3) as a decimal string
+ * @property string $line_total numeric(14,2) as a decimal string
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
 final class BillingOrderLine extends Model
 {
     use BelongsToOrganization;
@@ -49,6 +66,7 @@ final class BillingOrderLine extends Model
         return bccomp((string) $this->quantity, (string) $this->received_quantity, 3) <= 0;
     }
 
+    /** @return array<string, mixed> */
     public function toApiArray(): array
     {
         return [

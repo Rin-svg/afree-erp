@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Afree\Billing\Http\Web;
 
+/**
+ * Displays a decimal amount for the current locale without converting it to
+ * a float: "1 500 000,00 XAF" in French, "1,500,000.00 XAF" in English.
+ */
 final class MoneyFormat
 {
     public static function display(string $amount, string $currency, ?string $locale = null): string
