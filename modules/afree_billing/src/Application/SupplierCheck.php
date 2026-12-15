@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace Afree\Billing\Application;
 
+use Afree\Billing\Domain\BillingInvalid;
 use Afree\Partners\Contracts\PartnerDirectory;
 use Afree\Partners\Contracts\PartnerSummary;
-use Afree\Billing\Domain\BillingInvalid;
 
+/**
+ * Checks a supplier through the public contract of afree_partners: the
+ * billing module never reads the partners' tables. An order can only be
+ * placed with an active supplier of the current organization.
+ */
 final class SupplierCheck
 {
     public function __construct(private readonly PartnerDirectory $partners) {}
 
+    /** @throws BillingInvalid */
     public function assertActiveSupplier(string $supplierId): PartnerSummary
     {
         $supplierId = trim($supplierId);

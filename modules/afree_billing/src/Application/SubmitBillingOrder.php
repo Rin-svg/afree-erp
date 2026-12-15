@@ -15,6 +15,7 @@ use Afree\Billing\Infrastructure\BillingOrderLine;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
+/** Submits a draft order for approval. It must contain at least one line. */
 final class SubmitBillingOrder
 {
     public function __construct(
