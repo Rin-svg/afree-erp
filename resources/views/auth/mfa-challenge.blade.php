@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f7f6f7">
     <title>{{ __('ui.auth.mfa_title') }} | Afree-ERP</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('afree-mark.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
 </head>
 <body>
 <main class="login-shell">
     <section class="welcome-panel" aria-labelledby="welcome-title">
         <a class="brand" href="{{ route('login') }}" aria-label="Afree-ERP">
-            <span class="brand-mark" aria-hidden="true">A</span>
+            <span class="brand-mark" aria-hidden="true"><img src="{{ asset('afree-mark.svg') }}" width="24" height="24" alt=""></span>
             <span>Afree-ERP<small>Gestion intégrée</small></span>
         </a>
         <div class="welcome-copy">

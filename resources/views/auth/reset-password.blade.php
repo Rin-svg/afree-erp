@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f7f6f7">
     <title>{{ __('ui.auth.reset_title') }} | Afree-ERP</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('afree-mark.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
 </head>
 <body>
 <main class="login-shell">
     <section class="welcome-panel">
-        <a class="brand" href="{{ route('login') }}"><span class="brand-mark" aria-hidden="true">A</span><span>Afree-ERP<small>{{ __('ui.brand.tagline') }}</small></span></a>
+        <a class="brand" href="{{ route('login') }}"><span class="brand-mark" aria-hidden="true"><img src="{{ asset('afree-mark.svg') }}" width="24" height="24" alt=""></span><span>Afree-ERP<small>{{ __('ui.brand.tagline') }}</small></span></a>
         <div class="welcome-copy">
             <p class="eyebrow">{{ __('ui.auth.recovery_eyebrow') }}</p>
             <h1>{{ __('ui.auth.reset_choose') }} <span>{{ __('ui.auth.reset_highlight') }}</span></h1>
