@@ -26,8 +26,8 @@ final class ListPartners
         }
 
         if (($filters['q'] ?? null) !== null && $filters['q'] !== '') {
-            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['q']);
-            $query->where('name', 'like', '%'.$escaped.'%');
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($filters['q']));
+            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '\'", ['%'.$escaped.'%']);
         }
 
         if (array_key_exists('is_customer', $filters)) {
