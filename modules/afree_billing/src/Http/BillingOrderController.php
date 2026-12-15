@@ -6,12 +6,12 @@ namespace Afree\Billing\Http;
 
 use Afree\Billing\Application\AddBillingOrderLine;
 use Afree\Billing\Application\ApproveBillingOrder;
+use Afree\Billing\Application\BillingRecords;
 use Afree\Billing\Application\CancelBillingOrder;
 use Afree\Billing\Application\CloseBillingOrder;
 use Afree\Billing\Application\CreateBillingOrder;
 use Afree\Billing\Application\GetBillingOrder;
 use Afree\Billing\Application\ListBillingOrders;
-use Afree\Billing\Application\BillingRecords;
 use Afree\Billing\Application\RejectBillingOrder;
 use Afree\Billing\Application\RemoveBillingOrderLine;
 use Afree\Billing\Application\SubmitBillingOrder;
@@ -24,12 +24,17 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
+/**
+ * Thin controller: validation and HTTP mapping only, the rules live in the
+ * use cases.
+ */
 final class BillingOrderController
 {
     use MapsBillingErrors;
 
     public function index(Request $request, ListBillingOrders $listOrders): JsonResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate([
             'status' => BillingRules::statusFilter(),
             'supplier_id' => ['sometimes', 'uuid'],
@@ -44,6 +49,7 @@ final class BillingOrderController
             'per_page' => is_numeric($input['per_page'] ?? null) ? (int) $input['per_page'] : null,
         ]);
 
+        /** @var list<BillingOrder> $orders */
         $orders = $page->items();
 
         return new JsonResponse([
@@ -54,6 +60,7 @@ final class BillingOrderController
 
     public function store(Request $request, CreateBillingOrder $createOrder): JsonResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::orderCreate());
         $order = $this->mapErrors(static fn (): BillingOrder => $createOrder($input));
 
@@ -73,6 +80,7 @@ final class BillingOrderController
 
     public function update(string $order, Request $request, UpdateBillingOrder $updateOrder): JsonResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::orderUpdate());
         $updated = $this->mapErrors(static fn (): BillingOrder => $updateOrder($order, $input));
 
@@ -95,6 +103,7 @@ final class BillingOrderController
 
     public function reject(string $order, Request $request, RejectBillingOrder $rejectOrder): JsonResponse
     {
+        /** @var array{reason: string} $input */
         $input = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $rejected = $this->mapErrors(static fn (): BillingOrder => $rejectOrder($order, $input['reason']));
 
@@ -103,6 +112,7 @@ final class BillingOrderController
 
     public function cancel(string $order, Request $request, CancelBillingOrder $cancelOrder): JsonResponse
     {
+        /** @var array{reason?: string|null} $input */
         $input = $request->validate(['reason' => ['sometimes', 'nullable', 'string', 'max:500']]);
         $cancelled = $this->mapErrors(static fn (): BillingOrder => $cancelOrder($order, $input['reason'] ?? null));
 
@@ -118,6 +128,7 @@ final class BillingOrderController
 
     public function storeLine(string $order, Request $request, AddBillingOrderLine $addLine): JsonResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::lineCreate());
         $line = $this->mapErrors(static fn (): BillingOrderLine => $addLine($order, $input));
 
@@ -126,6 +137,7 @@ final class BillingOrderController
 
     public function updateLine(string $order, string $line, Request $request, UpdateBillingOrderLine $updateLine): JsonResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::lineUpdate());
         $updated = $this->mapErrors(static fn (): BillingOrderLine => $updateLine($order, $line, $input));
 
