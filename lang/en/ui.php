@@ -42,6 +42,8 @@ return [
         'name' => 'Full name',
         'profile_photo' => 'Profile photo',
         'profile_photo_hint' => 'Choose a JPG, PNG or WebP image up to 2 MB.',
+        'profile_photo_view' => 'Enlarge profile photo',
+        'profile_photo_view_hint' => 'Click the photo to enlarge it.',
         'email' => 'Email address',
         'email_readonly' => 'To change your email address, contact an administrator.',
         'locale' => 'Preferred language',
