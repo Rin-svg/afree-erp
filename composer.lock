@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/afree-base",
-                "reference": "60477c00e6b205efbec15c292f287c6078298ce4"
+                "reference": "192037f1bc237e11538561af8757f20a215eb68d"
             },
             "require": {
                 "composer/semver": "^3.4",
@@ -36,9 +36,6 @@
                     "Afree\\Base\\": "src/"
                 }
             },
-            "license": [
-                "MIT"
-            ],
             "description": "Module kernel and shared infrastructure for Afree-ERP",
             "transport-options": {
                 "symlink": true,
@@ -51,7 +48,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/afree_catalog",
-                "reference": "4ee03af3e12ac67cc00dd11552532acfce30698a"
+                "reference": "8f3564a4a016ba7d77b722d64b72a56141123d3a"
             },
             "require": {
                 "afree/base": "^1.0",
@@ -65,9 +62,6 @@
                     "Afree\\Catalog\\": "src/"
                 }
             },
-            "license": [
-                "MIT"
-            ],
             "description": "Afree-ERP module afree_catalog",
             "transport-options": {
                 "symlink": true,
@@ -80,7 +74,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/afree_demo",
-                "reference": "a68c1179da699aa7cf809920c243a9266e58c66e"
+                "reference": "46b4ede21f312a5e638cdcd7b456f31c897d2138"
             },
             "require": {
                 "afree/base": "^1.0",
@@ -94,9 +88,6 @@
                     "Afree\\Demo\\": "src/"
                 }
             },
-            "license": [
-                "MIT"
-            ],
             "description": "Demonstration module used to verify the Afree-ERP module contract",
             "transport-options": {
                 "symlink": true,
@@ -109,7 +100,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/afree_inventory",
-                "reference": "166e9cb5726558797fbea14937c31019af5448a2"
+                "reference": "c7856aa1a6e9ee3210b7b387fe180f472005baf3"
             },
             "require": {
                 "afree/base": "^1.0",
@@ -123,9 +114,6 @@
                     "Afree\\Inventory\\": "src/"
                 }
             },
-            "license": [
-                "MIT"
-            ],
             "description": "Afree-ERP module afree_inventory",
             "transport-options": {
                 "symlink": true,
@@ -138,14 +126,11 @@
             "dist": {
                 "type": "path",
                 "url": "modules/afree_partners",
-                "reference": "bdbcf18a27bd79728b8806c8087091978b5c54ff"
+                "reference": "c12bbca61ce552badd59d799de33e05c4541e222"
             },
             "require": {
                 "afree/base": "^1.0",
-                "illuminate/database": "^12.0",
-                "illuminate/http": "^12.0",
                 "illuminate/support": "^12.0",
-                "illuminate/validation": "^12.0",
                 "php": ">=8.3 <8.6"
             },
             "type": "library",
@@ -154,9 +139,6 @@
                     "Afree\\Partners\\": "src/"
                 }
             },
-            "license": [
-                "MIT"
-            ],
             "description": "Afree-ERP module afree_partners",
             "transport-options": {
                 "symlink": true,
@@ -202,7 +184,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/afree_ui_test",
-                "reference": "027beea1a47524ee1f73873610b99f2a8834527e"
+                "reference": "15838d82406d49348474d5eeb1297c1126dd7936"
             },
             "require": {
                 "afree/base": "^1.0",
@@ -215,9 +197,6 @@
                     "Afree\\Ui\\Test\\": "src/"
                 }
             },
-            "license": [
-                "MIT"
-            ],
             "description": "Afree-ERP module afree_ui_test",
             "transport-options": {
                 "symlink": true,
