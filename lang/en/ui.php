@@ -278,5 +278,13 @@ return [
         'crm.opportunity.close' => 'Win or lose an opportunity',
         'crm.activity.read' => 'View sales activities',
         'crm.activity.manage' => 'Manage sales activities',
+        'purchase.order.read' => 'View purchase orders',
+        'purchase.order.create' => 'Create a purchase order',
+        'purchase.order.update' => 'Update a purchase order',
+        'purchase.order.submit' => 'Submit a purchase order',
+        'purchase.order.approve' => 'Approve or reject a purchase order',
+        'purchase.order.cancel' => 'Cancel or close a purchase order',
+        'purchase.receipt.read' => 'View goods receipts',
+        'purchase.receipt.create' => 'Record a goods receipt',
     ],
 ];

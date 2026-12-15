@@ -278,5 +278,13 @@ return [
         'crm.opportunity.close' => 'Gagner ou perdre une opportunité',
         'crm.activity.read' => 'Consulter les activités commerciales',
         'crm.activity.manage' => 'Gérer les activités commerciales',
+        'purchase.order.read' => 'Consulter les commandes d’achat',
+        'purchase.order.create' => 'Créer une commande d’achat',
+        'purchase.order.update' => 'Modifier une commande d’achat',
+        'purchase.order.submit' => 'Soumettre une commande d’achat',
+        'purchase.order.approve' => 'Approuver ou refuser une commande d’achat',
+        'purchase.order.cancel' => 'Annuler ou clôturer une commande d’achat',
+        'purchase.receipt.read' => 'Consulter les bons de réception',
+        'purchase.receipt.create' => 'Enregistrer une réception',
     ],
 ];
