@@ -53,7 +53,7 @@ paths:
         '409':
           description: inventory.insufficient_stock
         '422':
-          description: Validation échouée.       
+          description: Validation échouée.        
 components:
   securitySchemes:
     bearerToken:
