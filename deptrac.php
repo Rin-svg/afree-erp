@@ -32,11 +32,17 @@ return static function (DeptracConfig $config): void {
     $crmInternal = Layer::withName('CrmInternal')->collectors(
         ClassLikeConfig::create('^Afree\\\\Crm\\\\(?!Contracts\\\\)'),
     );
+    $orgContracts = Layer::withName('OrgContracts')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Org\\\\Contracts\\\\'),
+    );
+    $orgInternal = Layer::withName('OrgInternal')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Org\\\\(?!Contracts\\\\)'),
+    );
 
     $config
-        ->paths('./app', './packages/afree-base/src', './modules/afree_demo/src', './modules/afree_partners/src', './modules/afree_crm/src')
+        ->paths('./app', './packages/afree-base/src', './modules/afree_demo/src', './modules/afree_org/src', './modules/afree_partners/src', './modules/afree_crm/src')
         ->cacheFile('./storage/framework/cache/deptrac.cache')
-        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $crmContracts, $crmInternal)
+        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $crmContracts, $crmInternal, $orgContracts, $orgInternal)
         ->rulesets(
             Ruleset::forLayer($baseContracts)->accesses($baseContracts),
             Ruleset::forLayer($baseInternal)->accesses($baseInternal, $baseContracts),
@@ -47,5 +53,7 @@ return static function (DeptracConfig $config): void {
             // The CRM reaches afree_partners only through its public contract.
             Ruleset::forLayer($crmContracts)->accesses($crmContracts, $baseContracts),
             Ruleset::forLayer($crmInternal)->accesses($crmInternal, $crmContracts, $partnersContracts, $baseContracts),
+            Ruleset::forLayer($orgContracts)->accesses($orgContracts, $baseContracts),
+            Ruleset::forLayer($orgInternal)->accesses($orgInternal, $orgContracts, $baseContracts),
         );
 };
