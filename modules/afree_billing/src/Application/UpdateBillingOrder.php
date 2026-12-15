@@ -9,6 +9,10 @@ use Afree\Billing\Domain\BillingConflict;
 use Afree\Billing\Infrastructure\BillingOrder;
 use Illuminate\Database\ConnectionInterface;
 
+/**
+ * Updates the editable fields of a draft billing order: supplier, expected
+ * date and notes. Once submitted, the order header is read-only.
+ */
 final class UpdateBillingOrder
 {
     private const array EDITABLE = ['supplier_id', 'expected_date', 'notes'];
@@ -20,6 +24,7 @@ final class UpdateBillingOrder
         private readonly AuditTrail $audit,
     ) {}
 
+    /** @param array<string, mixed> $data validated input (partial) */
     public function __invoke(string $orderId, array $data): BillingOrder
     {
         return $this->database->transaction(function () use ($orderId, $data): BillingOrder {

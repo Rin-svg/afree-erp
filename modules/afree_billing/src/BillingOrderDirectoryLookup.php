@@ -8,6 +8,7 @@ use Afree\Billing\Contracts\BillingOrderDirectory;
 use Afree\Billing\Contracts\BillingOrderSummary;
 use Afree\Billing\Infrastructure\BillingOrder;
 
+/** Implementation of the public contract, registered through the manifest. */
 final class BillingOrderDirectoryLookup implements BillingOrderDirectory
 {
     public function exists(string $orderId): bool
@@ -17,6 +18,7 @@ final class BillingOrderDirectoryLookup implements BillingOrderDirectory
 
     public function lookup(string $orderId): ?BillingOrderSummary
     {
+        /** @var BillingOrder|null $order */
         $order = BillingOrder::query()->find($orderId);
 
         if ($order === null) {

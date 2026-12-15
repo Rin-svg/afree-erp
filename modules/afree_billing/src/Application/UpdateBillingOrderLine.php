@@ -9,6 +9,7 @@ use Afree\Billing\Domain\BillingConflict;
 use Afree\Billing\Infrastructure\BillingOrderLine;
 use Illuminate\Database\ConnectionInterface;
 
+/** Updates the product, quantity or unit price of a line of a draft order. */
 final class UpdateBillingOrderLine
 {
     public function __construct(
@@ -19,6 +20,7 @@ final class UpdateBillingOrderLine
         private readonly AuditTrail $audit,
     ) {}
 
+    /** @param array<string, mixed> $data validated input (partial) */
     public function __invoke(string $orderId, string $lineId, array $data): BillingOrderLine
     {
         return $this->database->transaction(function () use ($orderId, $lineId, $data): BillingOrderLine {
