@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Afree\Org\Http;
 
 use Afree\Base\Contracts\Audit\AuditTrail;
+use Afree\Base\Contracts\Organizations\OrganizationContext;
 use Afree\Org\Infrastructure\Department;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 final class DepartmentController
 {
@@ -21,11 +23,16 @@ final class DepartmentController
         ]);
     }
 
-    public function store(Request $request, AuditTrail $audit): JsonResponse
+    public function store(Request $request, AuditTrail $audit, OrganizationContext $orgContext): JsonResponse
     {
         /** @var array{code: string, name: string, site_id?: string|null, parent_id?: string|null} $input */
         $input = $request->validate([
-            'code' => ['required', 'string', 'max:32'],
+            'code' => [
+                'required',
+                'string',
+                'max:32',
+                Rule::unique('org_departments', 'code')->where('organization_id', $orgContext->require()),
+            ],
             'name' => ['required', 'string', 'max:120'],
             'site_id' => ['nullable', 'uuid'],
             'parent_id' => ['nullable', 'uuid'],
