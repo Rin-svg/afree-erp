@@ -18,5 +18,7 @@ return [
     'partners.section' => 'Partners',
     'partners.name' => 'Partners',
     'partners.description' => 'Shared customer and supplier records, including contacts and addresses.',
+    'service.section' => 'Service jobs',
+    'service.name' => 'Service interventions',
     'ui_test.dashboard' => 'Test module',
 ];
