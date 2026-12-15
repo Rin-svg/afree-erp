@@ -1,6 +1,7 @@
 {
     "name": "afree/demo",
     "description": "Demonstration module used to verify the Afree-ERP module contract",
+    "license": "MIT",
     "type": "library",
     "version": "0.1.0",
     "require": {

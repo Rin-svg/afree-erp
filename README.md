@@ -4,7 +4,7 @@ ERP open source modulaire pour les petites entreprises de négoce et de services
 
 > **État du projet :** le squelette initial est en place : hôte Laravel 12, registre et cycle de vie des modules, événements d'activation/désactivation après commit, vérification à la requête de l'état actif des routes, contrat JSON, contrôles PHPStan/Deptrac, CI et module de démonstration. L'environnement Docker Compose a été démarré et vérifié, et la CI GitHub est verte. Le socle transversal (étape 7) est en grande partie livré : organisations et isolation automatique, identité, RBAC, audit, corrélation des requêtes, erreurs RFC 9457, objet `Money`, outbox transactionnelle avec consommateurs idempotents et numérotation documentaire sans trou (voir [Socle transversal](#socle-transversal-disponible) et les [ADR](docs/adr/README.md)). Les fonctionnalités ERP métier restent à développer.
 
-> **Licence :** à choisir et ajouter avant d'accepter des contributions ou de réutiliser le code ; la visibilité publique du dépôt ne constitue pas une licence d'utilisation.
+> **Licence :** MIT ; voir [`LICENSE`](LICENSE) pour les conditions de réutilisation, d'attribution et de garantie.
 
 Le périmètre et les décisions de ce README sont synthétisés à partir du *cahier des charges technique Afree-ERP, version 1.0, 25 novembre 2026*. Les versions supportées du socle et le contrat de module de référence sont définis dans [`docs/contracts/module-contract-v1.0.0.md`](docs/contracts/module-contract-v1.0.0.md).
 

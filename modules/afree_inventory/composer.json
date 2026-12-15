@@ -1,6 +1,7 @@
 {
     "name": "afree/inventory",
     "description": "Afree-ERP module afree_inventory",
+    "license": "MIT",
     "type": "library",
     "version": "0.1.0",
     "require": {

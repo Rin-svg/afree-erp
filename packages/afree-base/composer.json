@@ -1,6 +1,7 @@
 {
     "name": "afree/base",
     "description": "Module kernel and shared infrastructure for Afree-ERP",
+    "license": "MIT",
     "type": "library",
     "version": "1.0.0",
     "require": {

@@ -1,6 +1,7 @@
 {
     "name": "afree/partners",
     "description": "Afree-ERP module afree_partners",
+    "license": "MIT",
     "type": "library",
     "version": "0.1.0",
     "require": {
