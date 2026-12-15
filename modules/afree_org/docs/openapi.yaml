@@ -100,6 +100,66 @@ paths:
           $ref: '#/components/responses/Problem'
         '403':
           $ref: '#/components/responses/Problem'
+  /teams:
+    get:
+      operationId: listTeams
+      summary: Lister les équipes de l'organisation
+      responses:
+        '200':
+          description: Liste des équipes.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createTeam
+      summary: Créer une équipe
+      responses:
+        '201':
+          description: Équipe créée.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /teams/{teamId}:
+    patch:
+      operationId: updateTeam
+      summary: Mettre à jour une équipe
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Équipe mise à jour.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /profile:
+    get:
+      operationId: showCompanyProfile
+      summary: Consulter le profil d'entreprise
+      responses:
+        '200':
+          description: Profil d'entreprise.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: upsertCompanyProfile
+      summary: Créer ou mettre à jour le profil d'entreprise
+      responses:
+        '200':
+          description: Profil d'entreprise enregistré.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     bearerToken:
