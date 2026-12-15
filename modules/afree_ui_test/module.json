@@ -28,7 +28,7 @@
             "label": "Module de test",
             "path": "/ui-test",
             "route": "ui_test.dashboard",
-            "icon": "flask",
+            "icon": "clipboard-check",
             "order": 10
         }
     ],

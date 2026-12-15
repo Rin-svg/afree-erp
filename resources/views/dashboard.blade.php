@@ -34,9 +34,36 @@
                 <a class="module-card" href="{{ $item->path }}">
                     <span class="module-icon" aria-hidden="true">
                         <svg viewBox="0 0 48 48" fill="none">
-                            <path d="M7 10.5A3.5 3.5 0 0 1 10.5 7h10A3.5 3.5 0 0 1 24 10.5v10a3.5 3.5 0 0 1-3.5 3.5h-10A3.5 3.5 0 0 1 7 20.5v-10ZM27 10.5A3.5 3.5 0 0 1 30.5 7h7a3.5 3.5 0 0 1 3.5 3.5v7a3.5 3.5 0 0 1-3.5 3.5h-7a3.5 3.5 0 0 1-3.5-3.5v-7ZM27 30.5a3.5 3.5 0 0 1 3.5-3.5h7a3.5 3.5 0 0 1 3.5 3.5v7a3.5 3.5 0 0 1-3.5 3.5h-7a3.5 3.5 0 0 1-3.5-3.5v-7ZM7 30.5A3.5 3.5 0 0 1 10.5 27h10a3.5 3.5 0 0 1 3.5 3.5v7a3.5 3.5 0 0 1-3.5 3.5h-10A3.5 3.5 0 0 1 7 37.5v-7Z" fill="currentColor"/>
-                            <circle cx="17.5" cy="15.5" r="2" fill="#ffb22f"/>
-                            <path d="M34 10v5m-2.5-2.5h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                            @switch($item->icon)
+                                @case('box')
+                                    <path d="m24 6 16 9v18l-16 9-16-9V15l16-9Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="m8 15 16 9 16-9M24 24v18M16 10.5l16 9" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                                    <circle cx="32" cy="19.5" r="2.5" fill="#ffb22f"/>
+                                    @break
+                                @case('users')
+                                    <circle cx="18" cy="16" r="6" fill="currentColor"/>
+                                    <circle cx="33" cy="18" r="4.5" fill="currentColor"/>
+                                    <path d="M6 38c0-7 5.4-12 12-12s12 5 12 12v2H6v-2ZM29 28c6-1.6 12 2.4 13 8v4h-9" fill="currentColor"/>
+                                    <circle cx="18" cy="16" r="2" fill="#ffb22f"/>
+                                    @break
+                                @case('warehouse')
+                                    <path d="M5 20 24 8l19 12v20H5V20Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="M12 40V24h24v16M18 29h4m4 0h4m-12 6h4m4 0h4" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M22 8h4v5h-4z" fill="#ffb22f"/>
+                                    @break
+                                @case('flask')
+                                    <path d="M18 7h12M21 7v12L11 36a3 3 0 0 0 2.6 4.5h20.8A3 3 0 0 0 37 36L27 19V7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M16 32h16l4 6H12l4-6Z" fill="currentColor"/>
+                                    <circle cx="24" cy="28" r="2.5" fill="#ffb22f"/>
+                                    @break
+                                @case('clipboard-check')
+                                    <rect x="10" y="10" width="28" height="32" rx="4" stroke="currentColor" stroke-width="3"/>
+                                    <path d="M18 10V7h12v3M16 22h7m-7 7h5m5 1 3 3 7-8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="17" cy="22" r="2" fill="#ffb22f"/>
+                                    @break
+                                @default
+                                    <path d="M10 10h12v12H10zM27 10h11v11H27zM27 27h11v11H27zM10 27h12v11H10z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                            @endswitch
                         </svg>
                     </span>
                     <span class="module-copy">
