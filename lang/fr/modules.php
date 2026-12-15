@@ -4,7 +4,6 @@ return [
     'catalog.section' => 'Catalogue',
     'catalog.name' => 'Catalogue produits et services',
     'catalog.description' => 'Catalogue produits et services, avec prix, taxes et historique.',
-    'catalog.name' => 'Catalogue produits et services',
     'crm.section' => 'CRM',
     'crm.name' => 'CRM',
     'crm.description' => 'Prospects, opportunités, activités commerciales et pipeline de ventes.',
@@ -14,7 +13,7 @@ return [
     'hr.section' => 'Ressources humaines',
     'demo.probes' => 'Sondes',
     'demo.probes.description' => 'Point d’entrée de la sonde de démonstration et de son historique.',
-    'inventory.section' => 'Inventory',
+    'inventory.section' => 'Stocks',
     'inventory.name' => 'Stocks et inventaire',
     'inventory.description' => 'Entrepôts, niveaux de stock, mouvements, réservations et inventaires physiques.',
     'partners.section' => 'Partenaires',
@@ -28,3 +27,4 @@ return [
     'billing.name' => 'Facturation',
     'billing.description' => 'Factures clients, paiements, imputations et avoirs.',
     'ui_test.dashboard' => 'Module de test',
+];
