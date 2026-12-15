@@ -33,7 +33,9 @@ final class ReportingDemoAndWebTest extends TestCase
         // La console de test existe déjà avant l'enregistrement du provider :
         // on y ajoute la commande à la main (en production, le provider le fait).
         $kernel = $this->app->make(Kernel::class);
-        $this->assertInstanceOf(ConsoleKernel::class, $kernel);
+        if (! $kernel instanceof ConsoleKernel) {
+            $this->fail('La console de test est inattendue.');
+        }
         $kernel->registerCommand($this->app->make(LoadDemoDataCommand::class));
     }
 

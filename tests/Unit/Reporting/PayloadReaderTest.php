@@ -50,6 +50,14 @@ final class PayloadReaderTest extends TestCase
 
         $this->expectException(InvalidEventPayload::class);
 
-        $method === 'currency' ? $reader->currency() : $reader->{$method}('field');
+        $value = match ($method) {
+            'string' => $reader->string('field'),
+            'decimal' => $reader->decimal('field'),
+            'date' => $reader->date('field'),
+            'currency' => $reader->currency(),
+            default => $reader->list('field'),
+        };
+
+        $this->fail('Format accepté à tort : '.var_export($value, true));
     }
 }

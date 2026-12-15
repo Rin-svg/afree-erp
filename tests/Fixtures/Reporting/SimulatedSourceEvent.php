@@ -21,6 +21,7 @@ abstract class SimulatedSourceEvent implements IntegrationEvent
         return 1;
     }
 
+    /** @return array<string, mixed> */
     public function payload(): array
     {
         return $this->payload;
