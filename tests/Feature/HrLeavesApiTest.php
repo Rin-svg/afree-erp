@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use Afree\Base\Contracts\Testing\EventPublisherFake;
 use Afree\Hr\Contracts\Events\LeaveApproved;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\Hr\InteractsWithHr;
@@ -170,6 +171,7 @@ final class HrLeavesApiTest extends TestCase
         $this->api($employeeToken)->getJson("/api/v1/hr/leave-requests/{$id}")->assertOk()->assertJsonPath('data.status', 'pending');
     }
 
+    /** @return TestResponse<JsonResponse> */
     private function request(string $start, string $end, ?string $leaveType = null, ?string $employee = null): TestResponse
     {
         return $this->api($this->admin)->postJson('/api/v1/hr/leave-requests', [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -104,6 +105,7 @@ final class HrAttendanceApiTest extends TestCase
         ])->assertForbidden();
     }
 
+    /** @return TestResponse<JsonResponse> */
     private function record(string $day, string $status, ?string $checkIn, ?string $checkOut): TestResponse
     {
         return $this->api($this->admin)->postJson('/api/v1/hr/attendances', [
