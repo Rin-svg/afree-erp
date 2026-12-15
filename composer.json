@@ -10,9 +10,12 @@
         "afree/catalog": "0.1.0",
         "afree/crm": "0.1.0",
         "afree/demo": "0.1.0",
+        "afree/hr": "0.1.0",
         "afree/inventory": "0.1.0",
         "afree/org": "0.1.0",
         "afree/partners": "0.1.0",
+        "afree/reporting": "0.1.0",
+        "afree/service": "0.1.0",
         "afree/ui-test": "0.1.0",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
@@ -78,9 +81,30 @@
                 "symlink": true
             }
         },
-       {
+        {
+            "type": "path",
+            "url": "modules/afree_service",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
             "type": "path",
             "url": "modules/afree_inventory",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "modules/afree_hr",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "modules/afree_reporting",
             "options": {
                 "symlink": true
             }

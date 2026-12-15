@@ -9,6 +9,12 @@ parameters:
         - modules/afree_demo/src
         - modules/afree_org/src
         - modules/afree_partners/src
+        - modules/afree_service/src
         - modules/afree_crm/src
+        - modules/afree_inventory/src
         - tests
+    excludePaths:
+        analyse:
+            # The stock movement engine is delivered separately.
+            - modules/afree_inventory/src/Infrastructure/EloquentStockReceiver.php
     tmpDir: storage/framework/cache/phpstan

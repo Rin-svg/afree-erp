@@ -76,6 +76,21 @@ final class PartnerContractEventsTest extends TestCase
         $this->assertNull($context->runAs($globex, static fn (): ?PartnerSummary => $directory->lookup($id)));
     }
 
+    public function test_customer_search_is_filtered_and_organization_scoped(): void
+    {
+        $id = $this->createPartnerViaApi();
+        $directory = $this->app->make(PartnerDirectory::class);
+        $context = $this->app->make(OrganizationContext::class);
+
+        $customers = $context->runAs($this->acme, static fn (): array => $directory->searchCustomers('Ndiaye'));
+
+        $this->assertCount(1, $customers);
+        $this->assertSame($id, $customers[0]->id);
+
+        $globex = $this->createOrganization('Globex');
+        $this->assertSame([], $context->runAs($globex, static fn (): array => $directory->searchCustomers('Ndiaye')));
+    }
+
     public function test_created_updated_and_archived_events_are_published_after_commit(): void
     {
         $events = EventPublisherFake::install($this->app);

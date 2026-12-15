@@ -4,9 +4,9 @@ info:
   version: 0.1.0
   description: >
     Entrepôts, niveaux de stock, mouvements, réservations et inventaires
-    physiques. Cette version décrit la route de santé et les entrepôts ; les
-    autres routes du module y seront ajoutées au fur et à mesure. Les erreurs
-    suivent la RFC 9457 (application/problem+json).
+    physiques. Cette version décrit les routes de santé, les entrepôts et les
+    réservations de stock. Les erreurs suivent la RFC 9457
+    (application/problem+json).
 servers:
   - url: /api/v1/inventory
 security:
@@ -20,7 +20,6 @@ paths:
       responses:
         '200':
           description: Le module est actif.
-
   /warehouses:
     get:
       operationId: listWarehouses
@@ -68,7 +67,6 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
-
   /warehouses/{warehouse}:
     parameters:
       - $ref: '#/components/parameters/WarehouseId'
@@ -128,6 +126,203 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /reservations:
+    get:
+      operationId: listInventoryReservations
+      summary: Lister les réservations de stock
+      description: Nécessite inventory.stock.read. Les plus récentes d'abord, 100 au maximum.
+      parameters:
+        - name: sales_order_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [confirmed, refused, released]
+      responses:
+        '200':
+          description: Réservations de l'organisation courante.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reservation'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestInventoryReservation
+      summary: Demander une réservation de stock
+      description: >
+        Nécessite inventory.reservation.manage. La quantité disponible est lue
+        et verrouillée (lockForUpdate) : la réservation est confirmée si la
+        quantité suffit, refusée sinon. Le résultat part par événement.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/ReservationResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /reservations/{reservation}/release:
+    parameters:
+      - name: reservation
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: releaseInventoryReservation
+      summary: Libérer une réservation
+      description: Nécessite inventory.reservation.manage. La quantité revient au stock.
+      responses:
+        '200':
+          $ref: '#/components/responses/ReservationResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /adjustments:
+    get:
+      operationId: listAdjustments
+      summary: Lister les inventaires physiques
+      description: Nécessite inventory.stock.read. Du plus récent au plus ancien.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [draft, validated, cancelled]
+        - name: warehouse_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Inventaires de l'organisation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Adjustment'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createAdjustment
+      summary: Enregistrer un inventaire physique (brouillon)
+      description: >
+        Nécessite inventory.adjustment.create. Enregistre les quantités
+        comptées dans un entrepôt. Le stock ne change qu'à la validation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/AdjustmentResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /adjustments/{adjustment}:
+    parameters:
+      - $ref: '#/components/parameters/AdjustmentId'
+    get:
+      operationId: getAdjustment
+      summary: Consulter un inventaire physique
+      description: Nécessite inventory.stock.read.
+      responses:
+        '200':
+          $ref: '#/components/responses/AdjustmentResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /adjustments/{adjustment}/validate:
+    parameters:
+      - $ref: '#/components/parameters/AdjustmentId'
+    post:
+      operationId: validateAdjustment
+      summary: Valider un inventaire physique
+      description: >
+        Nécessite inventory.adjustment.validate. Pour chaque produit compté,
+        l'écart avec le stock théorique est calculé et enregistré comme un
+        mouvement d'ajustement. Un inventaire validé ou annulé ne peut plus
+        être validé (409).
+      responses:
+        '200':
+          $ref: '#/components/responses/AdjustmentResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+
+  /adjustments/{adjustment}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/AdjustmentId'
+    post:
+      operationId: cancelAdjustment
+      summary: Annuler un inventaire physique
+      description: Nécessite inventory.adjustment.create. Seul un brouillon peut être annulé (sinon 409) ; le stock n'est pas modifié.
+      responses:
+        '200':
+          $ref: '#/components/responses/AdjustmentResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
 
 components:
   securitySchemes:
@@ -135,6 +330,13 @@ components:
       type: http
       scheme: bearer
   parameters:
+    AdjustmentId:
+      name: adjustment
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     WarehouseId:
       name: warehouse
       in: path
@@ -143,6 +345,51 @@ components:
         type: string
         format: uuid
   schemas:
+    Adjustment:
+      type: object
+      required: [id, warehouse_id, status, created_at, lines]
+      properties:
+        id: { type: string, format: uuid }
+        warehouse_id: { type: string, format: uuid }
+        reason: { type: [string, 'null'] }
+        status: { type: string, enum: [draft, validated, cancelled] }
+        validated_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdjustmentLine'
+    AdjustmentLine:
+      type: object
+      required: [product_id, counted_quantity]
+      properties:
+        product_id: { type: string, format: uuid }
+        counted_quantity: { type: string, examples: ['12.000'] }
+        expected_quantity:
+          type: [string, 'null']
+          description: Stock théorique au moment de la validation.
+        difference:
+          type: [string, 'null']
+          description: Compté moins théorique, signé.
+    AdjustmentInput:
+      type: object
+      required: [warehouse_id, lines]
+      properties:
+        warehouse_id: { type: string, format: uuid }
+        reason: { type: [string, 'null'], maxLength: 255 }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            required: [product_id, counted_quantity]
+            properties:
+              product_id: { type: string, format: uuid }
+              counted_quantity:
+                type: string
+                pattern: '^\d+(\.\d{1,3})?$'
+                examples: ['12.5']
     Warehouse:
       type: object
       required: [id, code, name, is_default, created_at]
@@ -160,6 +407,30 @@ components:
         name: { type: string, maxLength: 200 }
         address: { type: [string, 'null'], maxLength: 500 }
         is_default: { type: boolean }
+    Reservation:
+      type: object
+      required: [id, sales_order_id, product_id, warehouse_id, quantity, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        sales_order_id: { type: string, format: uuid }
+        sales_order_line_id: { type: [string, 'null'], format: uuid }
+        product_id: { type: string, format: uuid }
+        warehouse_id: { type: string, format: uuid }
+        quantity: { type: string, examples: ['2.000'] }
+        status: { type: string, enum: [confirmed, refused, released] }
+        refusal_reason: { type: [string, 'null'] }
+        confirmed_at: { type: [string, 'null'], format: date-time }
+        released_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+    ReservationInput:
+      type: object
+      required: [sales_order_id, product_id, warehouse_id, quantity]
+      properties:
+        sales_order_id: { type: string, format: uuid }
+        sales_order_line_id: { type: [string, 'null'], format: uuid }
+        product_id: { type: string, format: uuid }
+        warehouse_id: { type: string, format: uuid }
+        quantity: { type: string, pattern: '^\d{1,11}(\.\d{1,3})?$', examples: ['2.000'] }
     Problem:
       type: object
       required: [type, title, status]
@@ -170,6 +441,16 @@ components:
         detail: { type: string }
         correlation_id: { type: string }
   responses:
+    AdjustmentResponse:
+      description: Un inventaire physique.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Adjustment'
     WarehouseResponse:
       description: Un entrepôt.
       content:
@@ -180,6 +461,16 @@ components:
             properties:
               data:
                 $ref: '#/components/schemas/Warehouse'
+    ReservationResponse:
+      description: Une réservation de stock.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Reservation'
     Problem:
       description: Erreur au format RFC 9457.
       content:

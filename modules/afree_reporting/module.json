@@ -1,0 +1,96 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_reporting",
+    "name": "Reporting et notifications",
+    "version": "0.1.0",
+    "description": "Tableaux de bord, indicateurs, rapports, exports et règles de notification, alimentés uniquement par les événements des autres modules.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Reporting",
+    "provider": "Afree\\Reporting\\ReportingServiceProvider",
+    "table_prefix": "reporting_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0"
+        },
+        "optional": {}
+    },
+    "services": {
+        "Afree\\Reporting\\Application\\SourceAvailability": "Afree\\Reporting\\Infrastructure\\ModuleRegistrySourceAvailability"
+    },
+    "permissions": [
+        {
+            "code": "reporting.dashboard.read",
+            "label": "Consulter les tableaux de bord et les indicateurs"
+        },
+        {
+            "code": "reporting.dashboard.manage",
+            "label": "Gérer les tableaux de bord et leurs widgets"
+        },
+        {
+            "code": "reporting.report.run",
+            "label": "Lancer les rapports"
+        },
+        {
+            "code": "reporting.export.run",
+            "label": "Exporter les rapports"
+        },
+        {
+            "code": "reporting.rule.manage",
+            "label": "Gérer les règles de notification"
+        }
+    ],
+    "menus": [
+        {
+            "id": "reporting.section",
+            "label": "Reporting",
+            "path": "/reporting",
+            "route": "reporting.index",
+            "permission": "reporting.dashboard.read",
+            "icon": "chart",
+            "order": 900
+        }
+    ],
+    "events": {
+        "publishes": [
+            "reporting.report_generated.v1"
+        ],
+        "subscribes": {
+            "sales.order_validated.v1": [
+                "Afree\\Reporting\\Listeners\\RecordOrderValidated"
+            ],
+            "billing.invoice_generated.v1": [
+                "Afree\\Reporting\\Listeners\\RecordInvoiceGenerated"
+            ],
+            "billing.payment_received.v1": [
+                "Afree\\Reporting\\Listeners\\RecordPaymentReceived"
+            ],
+            "billing.invoice_overdue.v1": [
+                "Afree\\Reporting\\Listeners\\HandleInvoiceOverdue"
+            ],
+            "inventory.stock_movement_recorded.v1": [
+                "Afree\\Reporting\\Listeners\\RecordStockMovement"
+            ],
+            "inventory.stock_level_low.v1": [
+                "Afree\\Reporting\\Listeners\\NotifyStockLevelLow"
+            ],
+            "hr.employee_created.v1": [
+                "Afree\\Reporting\\Listeners\\RecordEmployeeCreated"
+            ]
+        }
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "reporting"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}
