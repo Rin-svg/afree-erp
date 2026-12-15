@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Afree\Org\Http;
+
+use Afree\Base\Contracts\Audit\AuditTrail;
+use Afree\Org\Infrastructure\Site;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+final class SiteController
+{
+    public function index(): JsonResponse
+    {
+        $sites = Site::query()->orderBy('code')->limit(100)->get();
+
+        return new JsonResponse([
+            'data' => $sites->map(static fn (Site $site): array => $site->toApiArray())->all(),
+        ]);
+    }
+
+    public function store(Request $request, AuditTrail $audit): JsonResponse
+    {
+        /** @var array{code: string, name: string, address?: string|null, city?: string|null, country_code?: string|null, is_headquarters?: bool} $input */
+        $input = $request->validate([
+            'code' => ['required', 'string', 'max:32'],
+            'name' => ['required', 'string', 'max:120'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'country_code' => ['nullable', 'string', 'size:2'],
+            'is_headquarters' => ['sometimes', 'boolean'],
+        ]);
+
+        $site = DB::transaction(static function () use ($input, $audit): Site {
+            $site = Site::query()->create($input);
+            $audit->record('org.site.created', 'org_site', $site->id, ['code' => $site->code]);
+
+            return $site;
+        });
+
+        return new JsonResponse(['data' => $site->toApiArray()], 201);
+    }
+
+    public function update(Request $request, string $siteId, AuditTrail $audit): JsonResponse
+    {
+        $site = Site::query()->findOrFail($siteId);
+
+        /** @var array<string, mixed> $input */
+        $input = $request->validate([
+            'name' => ['sometimes', 'string', 'max:120'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'country_code' => ['nullable', 'string', 'size:2'],
+            'is_headquarters' => ['sometimes', 'boolean'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        DB::transaction(static function () use ($site, $input, $audit): void {
+            $site->update($input);
+            $audit->record('org.site.updated', 'org_site', $site->id, ['code' => $site->code]);
+        });
+
+        return new JsonResponse(['data' => $site->toApiArray()]);
+    }
+}

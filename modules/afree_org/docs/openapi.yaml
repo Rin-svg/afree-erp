@@ -1,0 +1,124 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Organisation (afree_org)
+  version: 0.1.0
+  description: >
+    Gestion des sites, départements, équipes, profil d'entreprise et administration des comptes.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /api/v1/org
+security:
+  - bearerToken: []
+paths:
+  /health:
+    get:
+      operationId: orgHealth
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+        '404':
+          $ref: '#/components/responses/Problem'
+  /sites:
+    get:
+      operationId: listSites
+      summary: Lister les sites de l'organisation
+      responses:
+        '200':
+          description: Liste des sites.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createSite
+      summary: Créer un site
+      responses:
+        '201':
+          description: Site créé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /sites/{siteId}:
+    patch:
+      operationId: updateSite
+      summary: Mettre à jour un site
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Site mis à jour.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /departments:
+    get:
+      operationId: listDepartments
+      summary: Lister les départements de l'organisation
+      responses:
+        '200':
+          description: Liste des départements.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createDepartment
+      summary: Créer un département
+      responses:
+        '201':
+          description: Département créé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /departments/{departmentId}:
+    patch:
+      operationId: updateDepartment
+      summary: Mettre à jour un département
+      parameters:
+        - name: departmentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Département mis à jour.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  responses:
+    Problem:
+      description: Erreur RFC 9457 (application/problem+json)
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status]
+            properties:
+              type:
+                type: string
+              title:
+                type: string
+              status:
+                type: integer
+              detail:
+                type: string
