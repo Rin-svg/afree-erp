@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Afree\Catalog\Tests\Unit;
+namespace Tests\Unit\Catalog;
 
 use Afree\Catalog\Domain\CatalogInvalid;
 use Afree\Catalog\Domain\ProductAlreadyArchived;

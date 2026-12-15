@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Afree\Catalog\Tests\Unit;
+namespace Tests\Unit\Catalog;
 
 use Afree\Base\Contracts\Money\Money;
 use Afree\Catalog\Domain\PriceCalculator;
