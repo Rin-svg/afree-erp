@@ -50,9 +50,6 @@ Route::middleware(['auth', 'afree.active', 'afree.organization', 'afree.mfa'])->
     Route::get('/modules/catalog', [ModuleOverviewController::class, 'catalog'])
         ->middleware('afree.module:afree_catalog')
         ->name('modules.catalog');
-    Route::get('/modules/partners', [ModuleOverviewController::class, 'partners'])
-        ->middleware('afree.module:afree_partners')
-        ->name('modules.partners');
     Route::get('/modules/inventory', [ModuleOverviewController::class, 'inventory'])
         ->middleware('afree.module:afree_inventory')
         ->name('modules.inventory');

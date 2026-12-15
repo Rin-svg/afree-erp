@@ -50,12 +50,15 @@ final class PartnerWebInterfaceTest extends TestCase
         $this->actingAs($withoutPermissions)->get(route('partners.import'))->assertForbidden();
         $this->actingAs($withoutPermissions)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('/partners', false);
+            ->assertDontSee('/partners', false);
 
         $this->actingAs($reader)->get(route('partners.index'))
             ->assertOk()
             ->assertSee(__('partners::ui.index.heading'))
             ->assertSee(__('partners::ui.index.empty'));
+        $this->actingAs($reader)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('/partners', false);
         $this->actingAs($reader)->get(route('partners.create'))->assertForbidden();
         $this->actingAs($reader)->get(route('partners.import'))->assertForbidden();
     }
