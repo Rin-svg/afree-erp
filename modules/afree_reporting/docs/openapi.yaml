@@ -1,0 +1,692 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Reporting
+  version: 0.1.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: >
+    Indicateurs (KPI), rapports prédéfinis, export CSV, tableaux de bord
+    personnalisables et règles de notification. Les chiffres viennent des
+    événements publiés par les modules ventes, facturation, stocks et RH :
+    le reporting ne lit jamais leurs tables. Quand un module source n'est
+    pas actif, l'indicateur ou le rapport répond « Données indisponibles »
+    au lieu d'une erreur. Toutes les erreurs suivent la RFC 9457
+    (application/problem+json).
+servers:
+  - url: /api/v1/reporting
+security:
+  - bearerToken: []
+tags:
+  - name: Indicateurs
+    description: Valeurs calculées sur une période.
+  - name: Rapports
+    description: Rapports prédéfinis et export CSV.
+  - name: Tableaux de bord
+    description: Tableaux de bord et leurs widgets.
+  - name: Notifications
+    description: Règles d'alerte (stock bas, facture en retard).
+paths:
+  /health:
+    get:
+      operationId: reportingHealth
+      tags: [Indicateurs]
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+        '429':
+          $ref: '#/components/responses/Problem'
+
+  /kpis:
+    get:
+      operationId: listKpis
+      tags: [Indicateurs]
+      summary: Calculer les indicateurs sur une période
+      description: Nécessite reporting.dashboard.read. Par défaut, le mois en cours et la devise XAF.
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: Liste des indicateurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Kpi'
+                  meta:
+                    type: object
+                    properties:
+                      period:
+                        $ref: '#/components/schemas/Period'
+                      currency: { type: string }
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [Rapports]
+      summary: Lister les rapports prédéfinis
+      description: Nécessite reporting.report.run.
+      responses:
+        '200':
+          description: Rapports disponibles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReportDefinition'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+
+  /reports/{code}/run:
+    post:
+      operationId: runReport
+      tags: [Rapports]
+      summary: Exécuter un rapport
+      description: >
+        Nécessite reporting.report.run. Chaque exécution est historisée et
+        publie reporting.report_generated.v1 quand les données sont disponibles.
+      parameters:
+        - $ref: '#/components/parameters/ReportCode'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: Résultat du rapport.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReportResult'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /reports/{code}/export:
+    get:
+      operationId: exportReport
+      tags: [Rapports]
+      summary: Exporter un rapport en CSV
+      description: >
+        Nécessite reporting.export.run. Seul le format csv est pris en charge
+        (UTF-8 avec BOM, séparateur point-virgule) ; tout autre format donne 422.
+      parameters:
+        - $ref: '#/components/parameters/ReportCode'
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [csv]
+            default: csv
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: Fichier CSV.
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /dashboards:
+    get:
+      operationId: listDashboards
+      tags: [Tableaux de bord]
+      summary: Lister les tableaux de bord
+      description: >
+        Nécessite reporting.dashboard.read. Avec mine=1, seulement les tableaux
+        pour tout le monde et ceux des rôles de l'utilisateur connecté.
+      parameters:
+        - name: mine
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Tableaux de bord.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Dashboard'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createDashboard
+      tags: [Tableaux de bord]
+      summary: Créer un tableau de bord
+      description: Nécessite reporting.dashboard.manage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DashboardInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/DashboardResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /dashboards/{dashboard}:
+    get:
+      operationId: showDashboard
+      tags: [Tableaux de bord]
+      summary: Afficher un tableau de bord avec ses widgets
+      description: Nécessite reporting.dashboard.read. Chaque widget indicateur contient sa valeur sur la période.
+      parameters:
+        - $ref: '#/components/parameters/DashboardId'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          $ref: '#/components/responses/DashboardResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateDashboard
+      tags: [Tableaux de bord]
+      summary: Modifier un tableau de bord
+      description: Nécessite reporting.dashboard.manage.
+      parameters:
+        - $ref: '#/components/parameters/DashboardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DashboardInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/DashboardResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteDashboard
+      tags: [Tableaux de bord]
+      summary: Supprimer un tableau de bord et ses widgets
+      description: Nécessite reporting.dashboard.manage.
+      parameters:
+        - $ref: '#/components/parameters/DashboardId'
+      responses:
+        '204':
+          description: Supprimé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /dashboards/{dashboard}/widgets:
+    post:
+      operationId: addWidget
+      tags: [Tableaux de bord]
+      summary: Ajouter un widget
+      description: >
+        Nécessite reporting.dashboard.manage. La référence doit être un code
+        d'indicateur (type kpi) ou de rapport (type report) existant.
+      parameters:
+        - $ref: '#/components/parameters/DashboardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WidgetInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/WidgetResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /dashboards/{dashboard}/widgets/{widget}:
+    patch:
+      operationId: updateWidget
+      tags: [Tableaux de bord]
+      summary: Modifier un widget (titre, position, largeur)
+      description: Nécessite reporting.dashboard.manage.
+      parameters:
+        - $ref: '#/components/parameters/DashboardId'
+        - $ref: '#/components/parameters/WidgetId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: [string, 'null'], maxLength: 120 }
+                position: { type: integer, minimum: 0, maximum: 999 }
+                width: { type: integer, minimum: 1, maximum: 4 }
+      responses:
+        '200':
+          $ref: '#/components/responses/WidgetResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removeWidget
+      tags: [Tableaux de bord]
+      summary: Retirer un widget
+      description: Nécessite reporting.dashboard.manage.
+      parameters:
+        - $ref: '#/components/parameters/DashboardId'
+        - $ref: '#/components/parameters/WidgetId'
+      responses:
+        '204':
+          description: Retiré.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /notification-rules:
+    get:
+      operationId: listNotificationRules
+      tags: [Notifications]
+      summary: Lister les règles de notification
+      description: Nécessite reporting.rule.manage.
+      responses:
+        '200':
+          description: Règles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NotificationRule'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createNotificationRule
+      tags: [Notifications]
+      summary: Créer une règle de notification
+      description: >
+        Nécessite reporting.rule.manage. Le destinataire doit appartenir à
+        l'organisation courante. Le seuil ne sert qu'aux règles de stock.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRuleInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/NotificationRuleResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /notification-rules/{rule}:
+    get:
+      operationId: showNotificationRule
+      tags: [Notifications]
+      summary: Afficher une règle
+      description: Nécessite reporting.rule.manage.
+      parameters:
+        - $ref: '#/components/parameters/RuleId'
+      responses:
+        '200':
+          $ref: '#/components/responses/NotificationRuleResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateNotificationRule
+      tags: [Notifications]
+      summary: Modifier une règle
+      description: Nécessite reporting.rule.manage.
+      parameters:
+        - $ref: '#/components/parameters/RuleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRuleInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/NotificationRuleResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteNotificationRule
+      tags: [Notifications]
+      summary: Supprimer une règle
+      description: Nécessite reporting.rule.manage.
+      parameters:
+        - $ref: '#/components/parameters/RuleId'
+      responses:
+        '204':
+          description: Supprimée.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  parameters:
+    From:
+      name: from
+      in: query
+      required: false
+      description: Début de période (inclus). Par défaut le premier jour du mois.
+      schema:
+        type: string
+        format: date
+    To:
+      name: to
+      in: query
+      required: false
+      description: Fin de période (incluse). Par défaut aujourd'hui.
+      schema:
+        type: string
+        format: date
+    Currency:
+      name: currency
+      in: query
+      required: false
+      description: Devise des montants (code ISO 4217). Par défaut XAF.
+      schema:
+        type: string
+        minLength: 3
+        maxLength: 3
+        default: XAF
+    ReportCode:
+      name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-z][a-z0-9_]{1,63}$'
+    DashboardId:
+      name: dashboard
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    WidgetId:
+      name: widget
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RuleId:
+      name: rule
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Period:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+    Kpi:
+      type: object
+      required: [code, label, module, value, unit, status]
+      properties:
+        code: { type: string }
+        label: { type: string }
+        module: { type: string }
+        value: { type: [string, 'null'], description: Nombre décimal en texte, null si indisponible. }
+        unit: { type: [string, 'null'] }
+        status: { type: string, enum: [ok, unavailable] }
+        message: { type: [string, 'null'], examples: ['Données indisponibles'] }
+    ReportDefinition:
+      type: object
+      required: [code, name, source_module]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        source_module: { type: string }
+    ReportResult:
+      type: object
+      required: [report, name, period, status, columns, rows]
+      properties:
+        report: { type: string, description: Code du rapport. }
+        name: { type: string }
+        run_id: { type: [string, 'null'], format: uuid }
+        period:
+          $ref: '#/components/schemas/Period'
+        status: { type: string, enum: [completed, unavailable] }
+        message: { type: [string, 'null'] }
+        columns:
+          type: array
+          items:
+            type: object
+            required: [key, label]
+            properties:
+              key: { type: string }
+              label: { type: string }
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    Dashboard:
+      type: object
+      required: [id, name, is_default]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        role_code: { type: [string, 'null'], description: Rôle visé, null pour tout le monde. }
+        is_default: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        widgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Widget'
+    DashboardInput:
+      type: object
+      properties:
+        name: { type: string, maxLength: 120 }
+        description: { type: [string, 'null'], maxLength: 500 }
+        role_code: { type: [string, 'null'], pattern: '^[a-z][a-z0-9_]{1,63}$' }
+        is_default: { type: boolean }
+    Widget:
+      type: object
+      required: [id, type, reference, position, width]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [kpi, report] }
+        reference: { type: string }
+        title: { type: [string, 'null'] }
+        position: { type: integer }
+        width: { type: integer, minimum: 1, maximum: 4 }
+        kpi:
+          oneOf:
+            - $ref: '#/components/schemas/Kpi'
+            - type: 'null'
+        report:
+          $ref: '#/components/schemas/ReportDefinition'
+    WidgetInput:
+      type: object
+      required: [type, reference]
+      properties:
+        type: { type: string, enum: [kpi, report] }
+        reference: { type: string, maxLength: 64 }
+        title: { type: [string, 'null'], maxLength: 120 }
+        position: { type: integer, minimum: 0, maximum: 999 }
+        width: { type: integer, minimum: 1, maximum: 4 }
+    NotificationRule:
+      type: object
+      required: [id, name, type, recipient_user_id, is_active, trigger_count]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string, enum: [stock_below_threshold, invoice_overdue] }
+        threshold: { type: [string, 'null'] }
+        recipient_user_id: { type: string, format: uuid }
+        is_active: { type: boolean }
+        last_triggered_at: { type: [string, 'null'], format: date-time }
+        trigger_count: { type: integer, minimum: 0 }
+    NotificationRuleInput:
+      type: object
+      properties:
+        name: { type: string, maxLength: 120 }
+        type: { type: string, enum: [stock_below_threshold, invoice_overdue] }
+        threshold: { type: [number, 'null'], minimum: 0 }
+        recipient_user_id: { type: string, format: uuid }
+        is_active: { type: boolean }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        correlation_id: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+  responses:
+    DashboardResponse:
+      description: Un tableau de bord.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Dashboard'
+    WidgetResponse:
+      description: Un widget.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Widget'
+    NotificationRuleResponse:
+      description: Une règle de notification.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/NotificationRule'
+    Problem:
+      description: Erreur au format RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
