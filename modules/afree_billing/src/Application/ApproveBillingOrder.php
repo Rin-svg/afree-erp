@@ -13,6 +13,7 @@ use Afree\Billing\Infrastructure\BillingOrder;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
+/** Approves a submitted order, which may then be received. */
 final class ApproveBillingOrder
 {
     public function __construct(
