@@ -1,0 +1,65 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_service",
+    "name": "Interventions et services",
+    "version": "0.1.0",
+    "description": "Planification, suivi et clôture des interventions chez les clients.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Service",
+    "provider": "Afree\\Service\\ServiceServiceProvider",
+    "table_prefix": "afreeservice_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0",
+            "afree_partners": "^0.1.0"
+        },
+        "optional": {}
+    },
+    "permissions": [
+        { "code": "service.intervention.read", "label": "Consulter les interventions" },
+        { "code": "service.intervention.create", "label": "Créer des interventions" },
+        { "code": "service.intervention.update", "label": "Planifier et modifier les interventions" },
+        { "code": "service.intervention.start", "label": "Démarrer les interventions" },
+        { "code": "service.intervention.complete", "label": "Clôturer les interventions" },
+        { "code": "service.intervention.cancel", "label": "Annuler les interventions" },
+        { "code": "service.intervention.approve", "label": "Enregistrer l'approbation du client" },
+        { "code": "service.work_log.manage", "label": "Consigner le travail effectué" },
+        { "code": "service.material.manage", "label": "Consigner les pièces utilisées" }
+    ],
+    "menus": [
+        {
+            "id": "service.section",
+            "label": "Interventions",
+            "path": "/service/interventions",
+            "route": "service.interventions.index",
+            "permission": "service.intervention.read",
+            "icon": "calendar-check",
+            "order": 400
+        }
+    ],
+    "events": {
+        "publishes": [
+            "service.intervention_created.v1",
+            "service.intervention_status_changed.v1",
+            "service.work_log_recorded.v1",
+            "service.material_recorded.v1",
+            "service.customer_approved.v1"
+        ],
+        "subscribes": {}
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "service"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}

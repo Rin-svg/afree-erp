@@ -33,4 +33,29 @@ final class PartnerDirectoryLookup implements PartnerDirectory
             $partner->status,
         );
     }
+
+    public function searchCustomers(?string $term = null, int $limit = 25): array
+    {
+        $query = Partner::query()
+            ->where('is_customer', true)
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->orderBy('id')
+            ->limit(max(1, min($limit, 100)));
+
+        if ($term !== null && trim($term) !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower(trim($term)));
+            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '\'", ['%'.$escaped.'%']);
+        }
+
+        return $query->get()
+            ->map(static fn (Partner $partner): PartnerSummary => new PartnerSummary(
+                $partner->id,
+                $partner->name,
+                $partner->is_customer,
+                $partner->is_supplier,
+                $partner->status,
+            ))
+            ->all();
+    }
 }
