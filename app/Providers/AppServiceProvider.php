@@ -6,6 +6,9 @@ namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\QueueBusy;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -17,6 +20,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(QueueBusy::class, static function (QueueBusy $event): void {
+            Log::warning('queue.busy', [
+                'connection' => $event->connection,
+                'queue' => $event->queue,
+                'size' => $event->size,
+            ]);
+        });
+
         RateLimiter::for('login', static function (Request $request): array {
             $email = $request->input('email');
             $normalizedEmail = is_string($email) ? Str::lower(trim($email)) : '';
@@ -69,12 +80,51 @@ class AppServiceProvider extends ServiceProvider
         if (in_array(config('session.driver'), ['array', 'cookie', 'file'], true)) {
             $problems[] = 'SESSION_DRIVER must use a shared database or Redis store';
         }
-        if (in_array(config('mail.default'), ['array', 'log'], true)) {
-            $problems[] = 'MAIL_MAILER must deliver password recovery messages';
+        if (in_array(config('queue.default'), ['sync', 'null'], true)) {
+            $problems[] = 'QUEUE_CONNECTION must use a durable queue backend';
+        }
+        if (config('queue.failed.driver') === 'null') {
+            $problems[] = 'QUEUE_FAILED_DRIVER must persist failed jobs';
+        }
+        if ($this->mailerUsesUnsafeTransport(
+            (string) config('mail.default'),
+            (array) config('mail.mailers', []),
+        )) {
+            $problems[] = 'MAIL_MAILER must not use array or log transports, including as a fallback';
         }
 
         if ($problems !== []) {
             throw new LogicException('Unsafe production configuration: '.implode('; ', $problems).'.');
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $mailers
+     * @param  list<string>  $visited
+     */
+    private function mailerUsesUnsafeTransport(string $name, array $mailers, array $visited = []): bool
+    {
+        if (in_array($name, $visited, true)) {
+            return true;
+        }
+
+        $mailer = $mailers[$name] ?? null;
+        if (! is_array($mailer)) {
+            return in_array($name, ['array', 'log'], true);
+        }
+
+        if (in_array($mailer['transport'] ?? $name, ['array', 'log'], true)) {
+            return true;
+        }
+
+        $visited[] = $name;
+
+        foreach ((array) ($mailer['mailers'] ?? []) as $fallback) {
+            if (is_string($fallback) && $this->mailerUsesUnsafeTransport($fallback, $mailers, $visited)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
