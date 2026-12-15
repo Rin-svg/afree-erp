@@ -38,8 +38,10 @@ return [
     ],
     'account' => [
         'profile_title' => 'Profil et préférences',
-        'profile_description' => 'Personnalisez votre nom d’affichage et la langue de votre interface.',
+        'profile_description' => 'Personnalisez votre nom d’affichage, votre photo et la langue de votre interface.',
         'name' => 'Nom complet',
+        'profile_photo' => 'Photo de profil',
+        'profile_photo_hint' => 'Choisissez une image JPG, PNG ou WebP de 2 Mo maximum.',
         'email' => 'Adresse e-mail',
         'email_readonly' => 'Pour modifier votre adresse e-mail, contactez un administrateur.',
         'locale' => 'Langue préférée',

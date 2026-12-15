@@ -8,7 +8,9 @@ use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Identity\User;
 use Afree\Ui\Test\UiTestServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -54,6 +56,32 @@ final class SharedExperienceTest extends TestCase
             ->assertSee('<html lang="en">', escape: false)
             ->assertSee('Profile and preferences')
             ->assertSee('Alex Example');
+    }
+
+    public function test_each_user_can_upload_and_view_only_their_own_profile_photo(): void
+    {
+        Storage::fake('local');
+        $user = $this->createUser();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/YqgAAAAASUVORK5CYII=', true);
+        $this->assertIsString($png);
+
+        $this->actingAs($user)->patch(route('account.profile.update'), [
+            'name' => $user->name,
+            'locale' => $user->locale,
+            'profile_photo' => UploadedFile::fake()->createWithContent('avatar.png', $png),
+        ])->assertRedirect(route('account.profile'));
+
+        $user->refresh();
+        $this->assertIsString($user->profile_photo_path);
+        Storage::disk('local')->assertExists($user->profile_photo_path);
+        $this->get(route('account.profile.photo'))
+            ->assertOk()
+            ->assertHeader('content-type', 'image/png');
+        $this->get(route('account.profile'))
+            ->assertOk()
+            ->assertSee(route('account.profile.photo'), false);
+
+        $this->actingAs($this->createUser())->get(route('account.profile.photo'))->assertNotFound();
     }
 
     public function test_user_language_falls_back_to_the_organization_default(): void

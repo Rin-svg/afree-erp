@@ -17,9 +17,22 @@
             <p class="notice notice-error" role="alert">{{ __('ui.common.errors') }}</p>
         @endif
 
-        <form class="settings-form panel" method="post" action="{{ route('account.profile.update') }}">
+        <form class="settings-form panel" method="post" action="{{ route('account.profile.update') }}" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
+            <div class="form-field">
+                <label for="profile-photo">{{ __('ui.account.profile_photo') }}</label>
+                <div class="profile-photo-preview" aria-hidden="true">
+                    @if ($user->profile_photo_path)
+                        <img src="{{ route('account.profile.photo') }}" alt="">
+                    @else
+                        <span>{{ mb_strtoupper(mb_substr($user->name, 0, 2)) }}</span>
+                    @endif
+                </div>
+                <input id="profile-photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp" @if ($errors->has('profile_photo')) aria-invalid="true" aria-describedby="profile-photo-help profile-photo-error" @else aria-describedby="profile-photo-help" @endif>
+                <p class="field-hint" id="profile-photo-help">{{ __('ui.account.profile_photo_hint') }}</p>
+                @error('profile_photo') <p class="field-error" id="profile-photo-error" role="alert">{{ $message }}</p> @enderror
+            </div>
             <div class="form-field">
                 <label for="profile-name">{{ __('ui.account.name') }}</label>
                 <input id="profile-name" name="name" maxlength="160" autocomplete="name" value="{{ old('name', $user->name) }}" required @if ($errors->has('name')) aria-invalid="true" aria-describedby="profile-name-error" @endif>

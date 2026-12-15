@@ -20,6 +20,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $name
  * @property string $email
  * @property string|null $locale
+ * @property string|null $profile_photo_path
  * @property bool $is_active
  * @property string|null $remember_token
  * @property int $auth_version
