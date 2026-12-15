@@ -38,12 +38,6 @@ return static function (DeptracConfig $config): void {
     $catalogInternal = Layer::withName('CatalogInternal')->collectors(
         ClassLikeConfig::create('^Afree\\\\Catalog\\\\(?!Contracts\\\\)'),
     );
-    $purchaseContracts = Layer::withName('PurchaseContracts')->collectors(
-        ClassLikeConfig::create('^Afree\\\\Purchase\\\\Contracts\\\\'),
-    );
-    $purchaseInternal = Layer::withName('PurchaseInternal')->collectors(
-        ClassLikeConfig::create('^Afree\\\\Purchase\\\\(?!Contracts\\\\)'),
-    );
     $billingContracts = Layer::withName('BillingContracts')->collectors(
         ClassLikeConfig::create('^Afree\\\\Billing\\\\Contracts\\\\'),
     );
@@ -52,9 +46,9 @@ return static function (DeptracConfig $config): void {
     );
 
     $config
-        ->paths('./app', './packages/afree-base/src', './modules/afree_demo/src', './modules/afree_partners/src', './modules/afree_crm/src', './modules/afree_catalog/src', './modules/afree_purchase/src', './modules/afree_billing/src')
+        ->paths('./app', './packages/afree-base/src', './modules/afree_demo/src', './modules/afree_partners/src', './modules/afree_crm/src', './modules/afree_catalog/src', './modules/afree_billing/src')
         ->cacheFile('./storage/framework/cache/deptrac.cache')
-        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $crmContracts, $crmInternal, $catalogContracts, $catalogInternal, $purchaseContracts, $purchaseInternal, $billingContracts, $billingInternal)
+        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $crmContracts, $crmInternal, $catalogContracts, $catalogInternal, $billingContracts, $billingInternal)
         ->rulesets(
             Ruleset::forLayer($baseContracts)->accesses($baseContracts),
             Ruleset::forLayer($baseInternal)->accesses($baseInternal, $baseContracts),
@@ -66,8 +60,6 @@ return static function (DeptracConfig $config): void {
             Ruleset::forLayer($crmInternal)->accesses($crmInternal, $crmContracts, $partnersContracts, $baseContracts),
             Ruleset::forLayer($catalogContracts)->accesses($catalogContracts, $baseContracts),
             Ruleset::forLayer($catalogInternal)->accesses($catalogInternal, $catalogContracts, $baseContracts),
-            Ruleset::forLayer($purchaseContracts)->accesses($purchaseContracts, $baseContracts),
-            Ruleset::forLayer($purchaseInternal)->accesses($purchaseInternal, $purchaseContracts, $partnersContracts, $catalogContracts, $baseContracts),
             Ruleset::forLayer($billingContracts)->accesses($billingContracts, $baseContracts),
             Ruleset::forLayer($billingInternal)->accesses($billingInternal, $billingContracts, $partnersContracts, $catalogContracts, $baseContracts),
         );
