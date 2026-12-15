@@ -9,6 +9,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
+/**
+ * Quantity received for one order line in a receipt. Internal to afree_billing.
+ *
+ * @property string $id
+ * @property string $organization_id
+ * @property string $receipt_id
+ * @property string $order_line_id
+ * @property string $quantity numeric(14,3) as a decimal string
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
 final class BillingReceiptLine extends Model
 {
     use BelongsToOrganization;
@@ -22,6 +33,7 @@ final class BillingReceiptLine extends Model
         'quantity' => 'decimal:3',
     ];
 
+    /** @return array<string, mixed> */
     public function toApiArray(): array
     {
         return [

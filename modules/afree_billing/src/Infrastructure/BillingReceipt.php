@@ -9,6 +9,19 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
+/**
+ * Goods receipt (bon de réception) recorded against a billing order.
+ * Internal to afree_billing.
+ *
+ * @property string $id
+ * @property string $organization_id
+ * @property string $order_id
+ * @property string $number
+ * @property Carbon $received_at
+ * @property string|null $note
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
 final class BillingReceipt extends Model
 {
     use BelongsToOrganization;
@@ -22,6 +35,7 @@ final class BillingReceipt extends Model
         'received_at' => 'datetime',
     ];
 
+    /** @return array<string, mixed> */
     public function toApiArray(bool $withLines = false): array
     {
         $data = [
