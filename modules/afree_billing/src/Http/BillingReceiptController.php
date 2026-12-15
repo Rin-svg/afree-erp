@@ -11,6 +11,10 @@ use Afree\Billing\Infrastructure\BillingReceipt;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Thin controller: validation and HTTP mapping only, the rules live in the
+ * use cases.
+ */
 final class BillingReceiptController
 {
     use MapsBillingErrors;
@@ -26,6 +30,7 @@ final class BillingReceiptController
 
     public function store(string $order, Request $request, ReceiveBillingOrder $receiveOrder): JsonResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::receipt());
         $receipt = $this->mapErrors(static fn (): BillingReceipt => $receiveOrder($order, $input));
 

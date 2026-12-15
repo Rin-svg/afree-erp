@@ -12,8 +12,18 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+/**
+ * Turns the module's business exceptions into HTTP errors (404, 409, 422); the
+ * core renders them as application/problem+json.
+ */
 trait MapsBillingErrors
 {
+    /**
+     * @template T
+     *
+     * @param  callable(): T  $action
+     * @return T
+     */
     private function mapErrors(callable $action): mixed
     {
         try {
@@ -27,6 +37,10 @@ trait MapsBillingErrors
         }
     }
 
+    /**
+     * @param  LengthAwarePaginator<int, mixed>  $page
+     * @return array{current_page: int, per_page: int, total: int, last_page: int}
+     */
     private function pageMeta(LengthAwarePaginator $page): array
     {
         return [

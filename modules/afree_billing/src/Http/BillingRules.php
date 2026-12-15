@@ -7,8 +7,13 @@ namespace Afree\Billing\Http;
 use Afree\Billing\Domain\BillingOrderStatus;
 use Illuminate\Validation\Rule;
 
+/**
+ * Input validation shared by the API and the web screens. Only the shape of
+ * the data is checked here; business rules live in the use cases.
+ */
 final class BillingRules
 {
+    /** @return array<string, list<mixed>> */
     public static function orderCreate(): array
     {
         return [
@@ -23,6 +28,7 @@ final class BillingRules
         ];
     }
 
+    /** @return array<string, list<mixed>> */
     public static function orderUpdate(): array
     {
         return [
@@ -32,6 +38,7 @@ final class BillingRules
         ];
     }
 
+    /** @return array<string, list<mixed>> */
     public static function lineCreate(): array
     {
         return [
@@ -41,6 +48,7 @@ final class BillingRules
         ];
     }
 
+    /** @return array<string, list<mixed>> */
     public static function lineUpdate(): array
     {
         return [
@@ -50,6 +58,7 @@ final class BillingRules
         ];
     }
 
+    /** @return array<string, list<mixed>> */
     public static function receipt(): array
     {
         return [
@@ -61,6 +70,7 @@ final class BillingRules
         ];
     }
 
+    /** @return list<mixed> */
     public static function statusFilter(): array
     {
         return ['sometimes', 'nullable', 'string', Rule::in(BillingOrderStatus::values())];
