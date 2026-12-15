@@ -64,7 +64,7 @@ final class RoleAdministrationController
             array_values($validated['permissions'] ?? []),
         ));
 
-        return redirect()->route('admin.roles')->with('status', 'Rôle créé.');
+        return redirect()->route('admin.roles')->with('status', __('ui.status.role_created'));
     }
 
     public function update(
@@ -103,7 +103,7 @@ final class RoleAdministrationController
             }
         });
 
-        return redirect()->route('admin.roles')->with('status', 'Permissions mises à jour.');
+        return redirect()->route('admin.roles')->with('status', __('ui.status.permissions_updated'));
     }
 
     private function user(Request $request): User

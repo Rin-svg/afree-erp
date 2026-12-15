@@ -1,0 +1,224 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use Afree\Base\Contracts\Authorization\Authorizer;
+use Afree\Base\Identity\User;
+use Afree\Ui\Test\UiTestServiceProvider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class SharedExperienceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_can_change_the_interface_language(): void
+    {
+        $this->from('/login')->post(route('locale.update'), ['locale' => 'en'])
+            ->assertRedirect('/login');
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('<html lang="en">', escape: false)
+            ->assertSee('Welcome to Afree-ERP')
+            ->assertSee('Sign in');
+    }
+
+    public function test_user_can_save_a_name_and_language_preference(): void
+    {
+        $user = $this->createUser();
+
+        $this->actingAs($user)->patch(route('account.profile.update'), [
+            'name' => 'Alex Example',
+            'locale' => 'en',
+        ])->assertRedirect(route('account.profile'));
+
+        $this->assertDatabaseHas('base_users', [
+            'id' => $user->id,
+            'name' => 'Alex Example',
+            'locale' => 'en',
+        ]);
+        $this->assertDatabaseHas('base_audit_log', [
+            'organization_id' => $user->organization_id,
+            'actor_id' => $user->id,
+            'action' => 'base.user.settings_updated',
+            'subject_id' => $user->id,
+        ]);
+
+        $this->get(route('account.profile'))
+            ->assertOk()
+            ->assertSee('<html lang="en">', escape: false)
+            ->assertSee('Profile and preferences')
+            ->assertSee('Alex Example');
+    }
+
+    public function test_user_language_falls_back_to_the_organization_default(): void
+    {
+        $user = $this->createUser();
+        DB::table('base_organizations')->where('id', $user->organization_id)->update(['locale' => 'en']);
+
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('<html lang="en">', escape: false)
+            ->assertSee('Your business applications');
+    }
+
+    public function test_shared_account_and_administration_screens_render_in_english(): void
+    {
+        $user = $this->createUser();
+        $this->artisan('afree:modules:discover')->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_ui_test'])->assertSuccessful();
+        $this->app->register(UiTestServiceProvider::class);
+        DB::table('base_organizations')->where('id', $user->organization_id)->update(['locale' => 'en']);
+        $roleId = (string) Str::uuid();
+        DB::table('base_roles')->insert([
+            'id' => $roleId,
+            'organization_id' => $user->organization_id,
+            'code' => 'administrator',
+            'name' => 'Administrator',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('base_role_permissions')->insert([
+            ['role_id' => $roleId, 'permission_code' => 'base.organization.manage'],
+            ['role_id' => $roleId, 'permission_code' => 'base.users.manage'],
+            ['role_id' => $roleId, 'permission_code' => 'base.roles.manage'],
+        ]);
+        DB::table('base_user_roles')->insert([
+            'user_id' => $user->id,
+            'role_id' => $roleId,
+            'created_at' => now(),
+        ]);
+        $user->forceFill(['mfa_enabled_at' => now()])->save();
+
+        $this->actingAs($user)->get(route('account.profile'))
+            ->assertOk()
+            ->assertSee('Profile and preferences')
+            ->assertDontSee('ui.');
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Test module')
+            ->assertDontSee('ui.');
+        $this->get(route('account.security'))
+            ->assertOk()
+            ->assertSee('Account security')
+            ->assertDontSee('ui.');
+        $this->get(route('account.api-tokens'))
+            ->assertOk()
+            ->assertSee('API tokens')
+            ->assertDontSee('ui.');
+        $this->get(route('admin.organization'))
+            ->assertOk()
+            ->assertSee('Organization settings')
+            ->assertDontSee('ui.');
+        $this->get(route('admin.users'))
+            ->assertOk()
+            ->assertSee('Organization users')
+            ->assertDontSee('ui.');
+        $this->get(route('admin.roles'))
+            ->assertOk()
+            ->assertSee('Roles and permissions')
+            ->assertSee('Manage organization settings')
+            ->assertDontSee('ui.');
+    }
+
+    public function test_organization_settings_require_permission_and_update_only_the_current_organization(): void
+    {
+        $user = $this->createUser();
+        $otherOrganizationId = $this->createOrganization();
+
+        $this->actingAs($user)->get(route('admin.organization'))->assertForbidden();
+
+        $roleId = (string) Str::uuid();
+        DB::table('base_roles')->insert([
+            'id' => $roleId,
+            'organization_id' => $user->organization_id,
+            'code' => 'organization_manager',
+            'name' => 'Organization manager',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('base_role_permissions')->insert([
+            'role_id' => $roleId,
+            'permission_code' => 'base.organization.manage',
+        ]);
+        DB::table('base_user_roles')->insert([
+            'user_id' => $user->id,
+            'role_id' => $roleId,
+            'created_at' => now(),
+        ]);
+        $this->app->make(Authorizer::class)->flush();
+        $user->forceFill(['mfa_enabled_at' => now()])->save();
+
+        $this->actingAs($user)->get(route('admin.organization'))->assertOk();
+        $this->patch(route('admin.organization.update'), [
+            'name' => 'Updated workspace',
+            'legal_name' => 'Updated workspace Ltd.',
+            'currency' => 'eur',
+            'locale' => 'en',
+            'timezone' => 'Europe/Paris',
+        ])->assertRedirect(route('admin.organization'));
+
+        $this->assertDatabaseHas('base_organizations', [
+            'id' => $user->organization_id,
+            'name' => 'Updated workspace',
+            'legal_name' => 'Updated workspace Ltd.',
+            'currency' => 'EUR',
+            'locale' => 'en',
+            'timezone' => 'Europe/Paris',
+        ]);
+        $this->assertDatabaseHas('base_organizations', [
+            'id' => $otherOrganizationId,
+            'name' => 'Organisation '.$otherOrganizationId,
+            'locale' => 'fr',
+        ]);
+        $this->assertDatabaseHas('base_audit_log', [
+            'organization_id' => $user->organization_id,
+            'actor_id' => $user->id,
+            'action' => 'base.organization.settings_updated',
+            'subject_id' => $user->organization_id,
+        ]);
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('<html lang="en">', escape: false);
+
+        $this->patch(route('admin.organization.update'), [
+            'name' => 'Invalid update',
+            'currency' => 'US',
+            'locale' => 'en',
+            'timezone' => 'Not/A_Timezone',
+        ])->assertSessionHasErrors(['currency', 'timezone']);
+        $this->assertDatabaseMissing('base_organizations', [
+            'id' => $user->organization_id,
+            'name' => 'Invalid update',
+        ]);
+    }
+
+    private function createUser(): User
+    {
+        return User::query()->create([
+            'organization_id' => $this->createOrganization(),
+            'name' => 'Test User',
+            'email' => 'test.'.Str::random(8).'@example.com',
+            'password' => 'a-strong-password',
+        ]);
+    }
+
+    private function createOrganization(): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('base_organizations')->insert([
+            'id' => $id,
+            'name' => 'Organisation '.$id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $id;
+    }
+}

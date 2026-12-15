@@ -45,13 +45,13 @@ final class MfaController
     {
         $user = $this->user($request);
         if ($user->mfa_enabled_at !== null) {
-            return redirect()->route('account.security')->with('status', 'La double authentification est déjà activée.');
+            return redirect()->route('account.security')->with('status', __('ui.validation.mfa_already_enabled'));
         }
 
         $secret = $mfa->generateSecret();
         $request->session()->put('mfa_setup_secret', Crypt::encryptString($secret));
 
-        return redirect()->route('account.security')->with('status', 'Ajoutez ce compte à votre application d’authentification, puis confirmez le code.');
+        return redirect()->route('account.security')->with('status', __('ui.validation.mfa_setup_started'));
     }
 
     public function enable(Request $request, MfaService $mfa, AuditTrail $audit): RedirectResponse
@@ -60,14 +60,14 @@ final class MfaController
         $user = $this->user($request);
         $encryptedSecret = $request->session()->get('mfa_setup_secret');
         if ($user->mfa_enabled_at !== null || ! is_string($encryptedSecret)) {
-            throw ValidationException::withMessages(['code' => 'Recommencez la configuration de la double authentification.']);
+            throw ValidationException::withMessages(['code' => __('ui.validation.mfa_setup_restart')]);
         }
 
         $secret = Crypt::decryptString($encryptedSecret);
         $codes = DB::transaction(function () use ($user, $secret, $validated, $mfa, $audit): array {
             $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
             if ($lockedUser->mfa_enabled_at !== null || ! $mfa->consumeTotp($lockedUser, $secret, $validated['code'])) {
-                throw ValidationException::withMessages(['code' => 'Le code est invalide ou a déjà été utilisé.']);
+                throw ValidationException::withMessages(['code' => __('ui.validation.mfa_code_invalid')]);
             }
 
             $lockedUser->forceFill([
@@ -88,7 +88,7 @@ final class MfaController
         $request->session()->put('auth_version', $user->auth_version);
 
         return redirect()->route('account.security')
-            ->with('status', 'Double authentification activée. Conservez vos codes de récupération dans un endroit sûr.')
+            ->with('status', __('ui.status.mfa_enabled'))
             ->with('recovery_codes', $codes);
     }
 
@@ -101,13 +101,13 @@ final class MfaController
         $user = $this->user($request);
 
         if ($user->mfa_enabled_at === null || ! Hash::check($validated['password'], $user->getAuthPassword())) {
-            throw ValidationException::withMessages(['password' => 'Le mot de passe ou le code de double authentification est incorrect.']);
+            throw ValidationException::withMessages(['password' => __('ui.validation.mfa_password_invalid')]);
         }
 
         DB::transaction(function () use ($user, $validated, $mfa, $audit): void {
             $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
             if ($lockedUser->mfa_enabled_at === null || ! is_string($lockedUser->mfa_secret)) {
-                throw ValidationException::withMessages(['code' => 'Le mot de passe ou le code de double authentification est incorrect.']);
+                throw ValidationException::withMessages(['code' => __('ui.validation.mfa_password_invalid')]);
             }
             $secret = Crypt::decryptString((string) $lockedUser->mfa_secret);
             $validCode = preg_match('/^\d{6}$/', $validated['code']) === 1
@@ -115,7 +115,7 @@ final class MfaController
                 : $mfa->consumeRecoveryCode($lockedUser, $validated['code']);
 
             if (! $validCode) {
-                throw ValidationException::withMessages(['code' => 'Le mot de passe ou le code de double authentification est incorrect.']);
+                throw ValidationException::withMessages(['code' => __('ui.validation.mfa_password_invalid')]);
             }
 
             $lockedUser->forceFill([
@@ -129,11 +129,13 @@ final class MfaController
             $audit->record('base.user.mfa_disabled', 'base_user', (string) $lockedUser->getKey());
         });
 
+        $locale = app()->getLocale();
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('locale', $locale);
 
-        return redirect()->route('login')->with('status', 'Double authentification désactivée. Reconnectez-vous.');
+        return redirect()->route('login')->with('status', __('ui.status.mfa_disabled'));
     }
 
     public function challenge(Request $request): View|RedirectResponse
@@ -143,7 +145,7 @@ final class MfaController
         if (! is_string($userId) || ! is_int($expiresAt) || $expiresAt < time()) {
             $request->session()->forget(['mfa_login_user_id', 'mfa_login_remember', 'mfa_login_expires_at']);
 
-            return redirect()->route('login')->with('status', 'Connectez-vous avant de saisir votre code de double authentification.');
+            return redirect()->route('login')->with('status', __('ui.validation.mfa_login_required'));
         }
 
         return view('auth.mfa-challenge');
@@ -160,7 +162,7 @@ final class MfaController
 
         if (! is_string($userId) || ! is_int($expiresAt) || $expiresAt < time()) {
             $request->session()->forget(['mfa_login_user_id', 'mfa_login_remember', 'mfa_login_expires_at']);
-            throw ValidationException::withMessages(['code' => 'Cette demande de connexion a expiré. Recommencez.']);
+            throw ValidationException::withMessages(['code' => __('ui.validation.mfa_login_expired')]);
         }
 
         $user = User::query()
@@ -171,12 +173,12 @@ final class MfaController
 
         if (! $user instanceof User) {
             $request->session()->forget(['mfa_login_user_id', 'mfa_login_remember', 'mfa_login_expires_at']);
-            throw ValidationException::withMessages(['code' => 'Le code est invalide. Recommencez la connexion.']);
+            throw ValidationException::withMessages(['code' => __('ui.validation.mfa_login_invalid')]);
         }
 
         $encryptedSecret = $user->mfa_secret;
         if (! is_string($encryptedSecret)) {
-            throw ValidationException::withMessages(['code' => 'Le code est invalide. Recommencez la connexion.']);
+            throw ValidationException::withMessages(['code' => __('ui.validation.mfa_login_invalid')]);
         }
         $secret = Crypt::decryptString($encryptedSecret);
         $validCode = preg_match('/^\d{6}$/', $validated['code']) === 1
@@ -184,7 +186,7 @@ final class MfaController
             : $mfa->consumeRecoveryCode($user, $validated['code']);
 
         if (! $validCode) {
-            throw ValidationException::withMessages(['code' => 'Le code est invalide ou a déjà été utilisé.']);
+            throw ValidationException::withMessages(['code' => __('ui.validation.mfa_code_invalid')]);
         }
 
         $remember = (bool) $request->session()->get('mfa_login_remember', false);

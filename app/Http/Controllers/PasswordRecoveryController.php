@@ -27,7 +27,7 @@ final class PasswordRecoveryController
         $validated = $request->validate(['email' => ['required', 'email', 'max:254']]);
         Password::sendResetLink(['email' => mb_strtolower(trim($validated['email']))]);
 
-        return back()->with('status', 'Si un compte correspond à cette adresse, un lien de récupération lui sera envoyé.');
+        return back()->with('status', __('ui.validation.recovery_sent'));
     }
 
     public function resetForm(string $token, Request $request): View
@@ -71,9 +71,9 @@ final class PasswordRecoveryController
 
         if ($status !== Password::PASSWORD_RESET) {
             return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'Le lien de récupération est invalide ou expiré. Demandez-en un nouveau.']);
+                ->withErrors(['email' => __('ui.validation.recovery_expired')]);
         }
 
-        return redirect()->route('login')->with('status', 'Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.');
+        return redirect()->route('login')->with('status', __('ui.validation.password_updated'));
     }
 }

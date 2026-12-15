@@ -29,14 +29,14 @@ final class AuthenticatedSessionController
             'email' => ['required', 'string', 'email', 'max:254'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'Saisissez votre adresse e-mail.',
-            'email.email' => 'Saisissez une adresse e-mail valide.',
-            'password.required' => 'Saisissez votre mot de passe.',
+            'email.required' => __('ui.validation.email_required'),
+            'email.email' => __('ui.validation.email_invalid'),
+            'password.required' => __('ui.validation.password_required'),
         ]);
 
         if (! Auth::validate([...$credentials, 'is_active' => true])) {
             throw ValidationException::withMessages([
-                'email' => 'Adresse e-mail ou mot de passe incorrect.',
+                'email' => __('ui.auth.invalid_credentials'),
             ]);
         }
 
@@ -47,7 +47,7 @@ final class AuthenticatedSessionController
 
         if (! $user instanceof User) {
             throw ValidationException::withMessages([
-                'email' => 'Adresse e-mail ou mot de passe incorrect.',
+                'email' => __('ui.auth.invalid_credentials'),
             ]);
         }
 
@@ -72,10 +72,12 @@ final class AuthenticatedSessionController
 
     public function destroy(Request $request): RedirectResponse
     {
+        $locale = app()->getLocale();
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('locale', $locale);
 
         return redirect()->route('login');
     }

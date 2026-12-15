@@ -1,33 +1,33 @@
 @extends('layouts.app')
 
-@section('title', 'Vue d’ensemble | Afree-ERP')
-@section('breadcrumb', 'Vue d’ensemble')
+@section('title', __('ui.dashboard.title').' | Afree-ERP')
+@section('breadcrumb', __('ui.dashboard.title'))
 
 @section('content')
     <section class="landing-hero" aria-labelledby="dashboard-title">
         <div class="landing-copy">
-            <p class="landing-kicker"><span class="status-dot" aria-hidden="true"></span>Socle actif</p>
-            <h1 class="landing-title" id="dashboard-title">Tout votre ERP sur <span class="landing-highlight">une plateforme.</span></h1>
-            <p class="landing-tagline">Simple, efficace et modulaire&nbsp;!</p>
-            <p class="landing-description">Le socle Afree-ERP réunit vos outils métier dans un espace unique. Retrouvez vos applications et l’état de la plateforme en un coup d’œil.</p>
+            <p class="landing-kicker"><span class="status-dot" aria-hidden="true"></span>{{ __('ui.dashboard.active') }}</p>
+            <h1 class="landing-title" id="dashboard-title">{{ __('ui.dashboard.hero') }} <span class="landing-highlight">{{ __('ui.dashboard.highlight') }}</span></h1>
+            <p class="landing-tagline">{{ __('ui.dashboard.tagline') }}</p>
+            <p class="landing-description">{{ __('ui.dashboard.description') }}</p>
             <div class="landing-actions">
-                <a class="landing-button landing-button-primary" href="#modules">Explorer les modules</a>
-                <a class="landing-button landing-button-secondary" href="#socle">Découvrir le socle</a>
+                <a class="landing-button landing-button-primary" href="#modules">{{ __('ui.dashboard.explore') }}</a>
+                <a class="landing-button landing-button-secondary" href="#socle">{{ __('ui.dashboard.discover') }}</a>
             </div>
         </div>
-        <aside class="landing-note" aria-label="{{ count($navigation) }} modules disponibles">
+        <aside class="landing-note" aria-label="{{ trans_choice(count($navigation) === 1 ? 'ui.dashboard.available_one' : 'ui.dashboard.available_many', count($navigation), ['count' => count($navigation)]) }}">
             <svg viewBox="0 0 70 65" fill="none" aria-hidden="true">
                 <path d="M4 3c19 4 32 19 39 39" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
                 <path d="m34 38 11 8 3-13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>{{ count($navigation) }} {{ count($navigation) === 1 ? 'module disponible' : 'modules disponibles' }}</span>
+            <span>{{ trans_choice(count($navigation) === 1 ? 'ui.dashboard.available_one' : 'ui.dashboard.available_many', count($navigation), ['count' => count($navigation)]) }}</span>
         </aside>
     </section>
 
     <section class="launcher-section" id="modules" aria-labelledby="modules-title">
         <header class="launcher-heading">
-            <h2 id="modules-title">Vos applications métier</h2>
-            <p>Tout ce dont votre activité a besoin, réuni au même endroit.</p>
+            <h2 id="modules-title">{{ __('ui.dashboard.applications') }}</h2>
+            <p>{{ __('ui.dashboard.applications_description') }}</p>
         </header>
         <div class="module-grid">
             @forelse ($navigation as $item)
@@ -40,7 +40,7 @@
                         </svg>
                     </span>
                     <span class="module-copy">
-                        <span class="module-name">{{ $item->label }}</span>
+                        <span class="module-name">{{ __('modules')[$item->id] ?? $item->label }}</span>
                         <small class="module-subtitle">{{ $item->module }}</small>
                     </span>
                     <span class="module-arrow" aria-hidden="true">→</span>
@@ -53,7 +53,7 @@
                             <path d="M4 15h7m-3.5-3.5v7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                         </svg>
                     </span>
-                    Aucun module actif n’expose encore d’écran. Activez le module de test pour vérifier la navigation et l’interface modulaire.
+                    {{ __('ui.dashboard.empty') }}
                 </div>
             @endforelse
         </div>
@@ -61,13 +61,13 @@
 
     <section class="status-section" id="socle" aria-labelledby="status-title">
         <div class="section-heading">
-            <span id="status-title">État de votre socle Afree-ERP</span>
-            <small>Vue d’ensemble de votre plateforme</small>
+            <span id="status-title">{{ __('ui.dashboard.platform') }}</span>
+            <small>{{ __('ui.dashboard.platform_description') }}</small>
         </div>
-        <div class="card-grid" aria-label="État de l’application">
+        <div class="card-grid" aria-label="{{ __('ui.dashboard.application_state') }}">
             <article class="stat-card">
                 <div class="stat-top">
-                    <span class="stat-label">Architecture</span>
+                    <span class="stat-label">{{ __('ui.dashboard.architecture') }}</span>
                     <span class="stat-icon" aria-hidden="true">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
                             <rect x="3.5" y="4" width="7" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
@@ -77,12 +77,12 @@
                         </svg>
                     </span>
                 </div>
-                <strong class="stat-value">Monolithe modulaire</strong>
-                <small class="stat-note">Modules isolés, socle partagé</small>
+                <strong class="stat-value">{{ __('ui.dashboard.modular_monolith') }}</strong>
+                <small class="stat-note">{{ __('ui.dashboard.architecture_description') }}</small>
             </article>
             <article class="stat-card">
                 <div class="stat-top">
-                    <span class="stat-label">Modules visibles</span>
+                    <span class="stat-label">{{ __('ui.dashboard.visible_modules') }}</span>
                     <span class="stat-icon" aria-hidden="true">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
                             <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
@@ -93,21 +93,21 @@
                     </span>
                 </div>
                 <strong class="stat-value">{{ count($navigation) }}</strong>
-                <small class="stat-note">Selon les modules actifs et vos permissions</small>
+                <small class="stat-note">{{ __('ui.dashboard.modules_description') }}</small>
             </article>
             <article class="stat-card">
                 <div class="stat-top">
-                    <span class="stat-label">Application</span>
+                    <span class="stat-label">{{ __('ui.dashboard.application') }}</span>
                     <span class="stat-icon" aria-hidden="true">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
                             <path d="M4 13h4l2.2-6 3.6 10 2.2-5H20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </span>
                 </div>
-                <strong class="stat-value">Opérationnelle</strong>
-                <small class="stat-note">Interface web du socle Afree-ERP</small>
+                <strong class="stat-value">{{ __('ui.dashboard.operational') }}</strong>
+                <small class="stat-note">{{ __('ui.dashboard.application_description') }}</small>
             </article>
         </div>
-        <p class="page-footer">Afree-ERP · Interface de démonstration du socle · {{ now()->format('d/m/Y H:i') }}</p>
+        <p class="page-footer">{{ __('ui.dashboard.demo_footer') }} · {{ now()->format('d/m/Y H:i') }}</p>
     </section>
 @endsection
