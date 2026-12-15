@@ -33,7 +33,7 @@ final class CatalogPublicContractsStabilityTest extends TestCase
         return [
             'ProductSummary' => [ProductSummary::class, ['id', 'sku', 'name', 'type', 'status', 'categoryId', 'unitId', 'taxRateId', 'salePrice', 'costPrice', 'currency']],
             'PriceResolutionRequest' => [PriceResolutionRequest::class, ['productId', 'quantity', 'customerId', 'currency', 'at']],
-            'ResolvedPrice' => [ResolvedPrice::class, ['productId', 'unitPrice', 'currency', 'taxRate', 'source', 'priceListId']],
+            'ResolvedPrice' => [ResolvedPrice::class, ['productId', 'unitPrice', 'currency', 'taxRate', 'source', 'priceListId', 'promotionId']],
             'TaxRateSummary' => [TaxRateSummary::class, ['id', 'code', 'name', 'rate', 'isDefault']],
             'UnitSummary' => [UnitSummary::class, ['id', 'code', 'name', 'symbol', 'decimals']],
             'FieldChange' => [FieldChange::class, ['fieldName', 'oldValue', 'newValue']],
