@@ -7,6 +7,7 @@
     <title>{{ __('ui.auth.mfa_title') }} | Afree-ERP</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('afree-mark.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/brand-mark.css') }}">
 </head>
 <body>
 <main class="login-shell">

@@ -58,9 +58,11 @@ final class BrandMarkTest extends TestCase
     private function assertTurningBrandMarkIsPresent(TestResponse $pageResponse): void
     {
         $pageResponse
-            ->assertSee('css/brand-mark.css', escape: false)
             ->assertSee('class="brand-mark-3d brand-mark-3d-large"', escape: false)
             ->assertSee('brand-mark-3d-face-front', escape: false);
+
+        $head = Str::between((string) $pageResponse->getContent(), '<head>', '</head>');
+        $this->assertStringContainsString('css/brand-mark.css', $head);
     }
 
     private function createUser(): User
