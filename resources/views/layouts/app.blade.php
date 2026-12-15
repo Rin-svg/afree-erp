@@ -13,6 +13,7 @@
     @yield('head')
     <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
     <link rel="stylesheet" href="{{ asset('css/shared.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/brand-mark.css') }}">
 </head>
 <body>
 <div class="app-shell">

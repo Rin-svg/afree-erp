@@ -1,7 +1,4 @@
 @props(['size' => 'large'])
-@once
-    <link rel="stylesheet" href="{{ asset('css/brand-mark.css') }}">
-@endonce
 <span {{ $attributes->class(['brand-mark-3d', 'brand-mark-3d-'.($size === 'small' ? 'small' : 'large')]) }} aria-hidden="true">
     <span class="brand-mark-3d-body">
         <span class="brand-mark-3d-layer"></span>
