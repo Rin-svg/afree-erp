@@ -11,7 +11,7 @@ final class RecordMovementRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // la permission est contrôlée par la route (can:)
+        return true;
     }
 
     /** @return array<string, mixed> */
@@ -20,7 +20,6 @@ final class RecordMovementRequest extends FormRequest
         return [
             'product_id' => ['required', 'uuid'],
             'warehouse_id' => ['required', 'uuid'],
-            // transfer et adjustment sont gérés par d'autres parties
             'type' => ['required', Rule::in(['in', 'out'])],
             'quantity' => ['required', 'regex:/^\d+(\.\d{1,3})?$/'],
             'source_type' => ['nullable', 'string', 'max:64'],
