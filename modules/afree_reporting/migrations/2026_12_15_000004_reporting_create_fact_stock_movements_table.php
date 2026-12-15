@@ -16,10 +16,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('organization_id')->index();
             $table->string('message_id', 64)->unique();
-            $table->uuid('movement_id');
-            $table->uuid('product_id');
+            $table->string('movement_id', 64);
+            $table->string('product_id', 64);
             $table->string('product_name', 255);
-            $table->uuid('warehouse_id')->nullable();
+            $table->string('warehouse_id', 64)->nullable();
             $table->string('movement_type', 16);
             $table->decimal('quantity', 14, 3);
             $table->decimal('unit_cost', 14, 2)->nullable();

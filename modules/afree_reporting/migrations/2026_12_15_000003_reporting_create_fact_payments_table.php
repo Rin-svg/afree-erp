@@ -15,9 +15,9 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('organization_id')->index();
             $table->string('message_id', 64)->unique();
-            $table->uuid('payment_id');
-            $table->uuid('invoice_id')->nullable();
-            $table->uuid('customer_id')->nullable();
+            $table->string('payment_id', 64);
+            $table->string('invoice_id', 64)->nullable();
+            $table->string('customer_id', 64)->nullable();
             $table->decimal('amount', 14, 2);
             $table->char('currency', 3);
             $table->date('received_on');

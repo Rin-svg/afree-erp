@@ -16,11 +16,11 @@ return new class extends Migration
             $table->uuid('organization_id')->index();
             $table->string('message_id', 64);
             $table->unsignedSmallInteger('line_no');
-            $table->uuid('order_id');
+            $table->string('order_id', 64);
             $table->string('order_number', 64);
-            $table->uuid('customer_id')->nullable();
+            $table->string('customer_id', 64)->nullable();
             $table->string('customer_name', 255);
-            $table->uuid('product_id')->nullable();
+            $table->string('product_id', 64)->nullable();
             $table->string('product_name', 255);
             $table->decimal('quantity', 14, 3);
             $table->decimal('amount_excl_tax', 14, 2);

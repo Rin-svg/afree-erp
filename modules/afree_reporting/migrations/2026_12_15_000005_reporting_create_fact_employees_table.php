@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('organization_id')->index();
             $table->string('message_id', 64)->unique();
-            $table->uuid('employee_id');
+            $table->string('employee_id', 64);
             $table->string('department', 120)->nullable();
             $table->date('hired_on');
             $table->timestampTz('recorded_at');
