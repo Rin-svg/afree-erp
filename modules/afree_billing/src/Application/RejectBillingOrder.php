@@ -14,6 +14,7 @@ use Afree\Billing\Infrastructure\BillingOrder;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
+/** Rejects a submitted order. The reason is mandatory. */
 final class RejectBillingOrder
 {
     public function __construct(

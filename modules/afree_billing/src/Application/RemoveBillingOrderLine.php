@@ -8,6 +8,7 @@ use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Billing\Domain\BillingConflict;
 use Illuminate\Database\ConnectionInterface;
 
+/** Removes a line from a draft billing order and recomputes its total. */
 final class RemoveBillingOrderLine
 {
     public function __construct(
