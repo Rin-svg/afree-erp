@@ -6,16 +6,15 @@ namespace Afree\Billing\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
-use Afree\Partners\Contracts\PartnerDirectory;
 use Afree\Billing\Application\AddBillingOrderLine;
 use Afree\Billing\Application\ApproveBillingOrder;
+use Afree\Billing\Application\BillingAmounts;
+use Afree\Billing\Application\BillingRecords;
 use Afree\Billing\Application\CancelBillingOrder;
 use Afree\Billing\Application\CloseBillingOrder;
 use Afree\Billing\Application\CreateBillingOrder;
 use Afree\Billing\Application\GetBillingOrder;
 use Afree\Billing\Application\ListBillingOrders;
-use Afree\Billing\Application\BillingAmounts;
-use Afree\Billing\Application\BillingRecords;
 use Afree\Billing\Application\ReceiveBillingOrder;
 use Afree\Billing\Application\RejectBillingOrder;
 use Afree\Billing\Application\RemoveBillingOrderLine;
@@ -28,10 +27,15 @@ use Afree\Billing\Domain\BillingNotFound;
 use Afree\Billing\Http\BillingRules;
 use Afree\Billing\Http\Web\Concerns\HandlesBillingWeb;
 use Afree\Billing\Infrastructure\BillingOrderLine;
+use Afree\Partners\Contracts\PartnerDirectory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Web screens for billing orders and their receipts. Thin controller:
+ * validation and view mapping only, the business rules live in the use cases.
+ */
 final class BillingOrderWebController
 {
     use HandlesBillingWeb;
@@ -43,6 +47,7 @@ final class BillingOrderWebController
         Authorizer $authorizer,
         PartnerDirectory $partners,
     ): View {
+        /** @var array<string, mixed> $input */
         $input = $request->validate([
             'q' => ['sometimes', 'nullable', 'string', 'max:255'],
             'status' => BillingRules::statusFilter(),
@@ -55,6 +60,7 @@ final class BillingOrderWebController
 
         $orders = $listOrders([...$filters, 'per_page' => 25])->withQueryString();
 
+        /** @var view-string $view */
         $view = 'billing::billing.orders.index';
 
         return view($view, [
@@ -72,6 +78,7 @@ final class BillingOrderWebController
         Authorizer $authorizer,
         BillingAmounts $amounts,
     ): View {
+        /** @var view-string $view */
         $view = 'billing::billing.orders.create';
 
         return view($view, [
@@ -87,6 +94,7 @@ final class BillingOrderWebController
         $rules = BillingRules::orderCreate();
         unset($rules['lines'], $rules['lines.*.product_id'], $rules['lines.*.quantity'], $rules['lines.*.unit_price']);
 
+        /** @var array<string, mixed> $input */
         $input = $request->validate($rules);
 
         try {
@@ -120,6 +128,7 @@ final class BillingOrderWebController
         $receipts = $abilities['receipts_read'] ? $records->receipts($found) : collect();
         $hasReceived = $lines->contains(static fn (BillingOrderLine $line): bool => bccomp((string) $line->received_quantity, '0', 3) > 0);
 
+        /** @var view-string $view */
         $view = 'billing::billing.orders.show';
 
         return view($view, [
@@ -153,6 +162,7 @@ final class BillingOrderWebController
                 ->withErrors(['billing' => __('billing::ui.messages.order_read_only')]);
         }
 
+        /** @var view-string $view */
         $view = 'billing::billing.orders.edit';
 
         return view($view, [
@@ -166,6 +176,7 @@ final class BillingOrderWebController
 
     public function update(Request $request, string $order, UpdateBillingOrder $updateOrder): RedirectResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::orderUpdate());
 
         try {
@@ -183,6 +194,7 @@ final class BillingOrderWebController
 
     public function storeLine(Request $request, string $order, AddBillingOrderLine $addLine): RedirectResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::lineCreate());
 
         try {
@@ -200,6 +212,7 @@ final class BillingOrderWebController
 
     public function updateLine(Request $request, string $order, string $line, UpdateBillingOrderLine $updateLine): RedirectResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::lineUpdate());
 
         try {
@@ -262,6 +275,7 @@ final class BillingOrderWebController
 
     public function reject(Request $request, string $order, RejectBillingOrder $rejectOrder): RedirectResponse
     {
+        /** @var array{reason: string} $input */
         $input = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
         try {
@@ -279,6 +293,7 @@ final class BillingOrderWebController
 
     public function cancel(Request $request, string $order, CancelBillingOrder $cancelOrder): RedirectResponse
     {
+        /** @var array{reason?: string|null} $input */
         $input = $request->validate(['reason' => ['sometimes', 'nullable', 'string', 'max:500']]);
 
         try {
@@ -311,6 +326,7 @@ final class BillingOrderWebController
 
     public function storeReceipt(Request $request, string $order, ReceiveBillingOrder $receiveOrder): RedirectResponse
     {
+        /** @var array<string, mixed> $input */
         $input = $request->validate(BillingRules::receipt());
 
         try {
