@@ -61,13 +61,18 @@ jobs:
       - name: Test encrypted PostgreSQL backup and restore
         if: matrix.php-version == '8.3'
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes age postgresql-client
           printf '%s:%s:*:%s:%s\n' "$DB_HOST" "$DB_PORT" "$DB_USERNAME" "$DB_PASSWORD" > "$RUNNER_TEMP/afree.pgpass"
           chmod 600 "$RUNNER_TEMP/afree.pgpass"
-          export PGPASSFILE="$RUNNER_TEMP/afree.pgpass"
-          export PGHOST="$DB_HOST" PGPORT="$DB_PORT" PGUSER="$DB_USERNAME" PGDATABASE="$DB_DATABASE"
-          bash ops/test-postgres-backup.sh
+          docker run --rm --user root --network host \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -v "$RUNNER_TEMP/afree.pgpass:/run/secrets/afree.pgpass:ro" \
+            -w /workspace \
+            -e PGHOST="$DB_HOST" \
+            -e PGPORT="$DB_PORT" \
+            -e PGUSER="$DB_USERNAME" \
+            -e PGPASSFILE=/run/secrets/afree.pgpass \
+            postgres:16-bookworm \
+            bash -euc 'apt-get update && apt-get install --yes --no-install-recommends age && bash ops/test-postgres-backup.sh'
       - run: php artisan afree:modules:validate
       - run: php artisan test
       - name: Migrations are reversible (up, down, up)
