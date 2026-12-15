@@ -1,9 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Route;
 use Afree\Inventory\Http\Controllers\MovementController;
 use Afree\Inventory\Http\Controllers\StockController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/health', static fn (): array => [
     'data' => [
