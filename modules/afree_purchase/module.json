@@ -1,0 +1,70 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_purchase",
+    "name": "Achats",
+    "version": "0.1.0",
+    "description": "Commandes fournisseurs, approbations et réceptions.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Purchase",
+    "provider": "Afree\\Purchase\\PurchaseServiceProvider",
+    "table_prefix": "afreepurchase_",
+    "services": {
+        "Afree\\Purchase\\Contracts\\PurchaseOrderDirectory": "Afree\\Purchase\\PurchaseOrderDirectoryLookup"
+    },
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0",
+            "afree_partners": "^0.1",
+            "afree_catalog": "^0.1"
+        },
+        "optional": {}
+    },
+    "permissions": [
+        { "code": "purchase.order.read", "label": "Consulter les commandes d'achat" },
+        { "code": "purchase.order.create", "label": "Créer une commande d'achat" },
+        { "code": "purchase.order.update", "label": "Modifier une commande d'achat" },
+        { "code": "purchase.order.submit", "label": "Soumettre une commande d'achat" },
+        { "code": "purchase.order.approve", "label": "Approuver ou refuser une commande d'achat" },
+        { "code": "purchase.order.cancel", "label": "Annuler ou clôturer une commande d'achat" },
+        { "code": "purchase.receipt.read", "label": "Consulter les bons de réception" },
+        { "code": "purchase.receipt.create", "label": "Enregistrer une réception" }
+    ],
+    "menus": [
+        {
+            "id": "purchase.section",
+            "label": "Achats",
+            "path": "/purchase",
+            "route": "purchase.index",
+            "permission": "purchase.order.read",
+            "icon": "shopping-cart",
+            "order": 400
+        }
+    ],
+    "events": {
+        "publishes": [
+            "purchase.order_created.v1",
+            "purchase.order_submitted.v1",
+            "purchase.order_approved.v1",
+            "purchase.order_rejected.v1",
+            "purchase.order_cancelled.v1",
+            "purchase.order_received.v1",
+            "purchase.order_closed.v1"
+        ],
+        "subscribes": {}
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "purchase"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}
