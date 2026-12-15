@@ -1,0 +1,1034 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Ressources humaines
+  version: 0.1.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: Dossiers des employés, types et demandes de congé, soldes et présences (sans paie). Toutes les erreurs suivent
+    la RFC 9457 (application/problem+json).
+servers:
+- url: /api/v1/hr
+security:
+- bearerToken: []
+tags:
+- name: Employés
+  description: Dossiers des employés.
+- name: Congés
+  description: Types de congé, demandes et soldes.
+- name: Présences
+  description: Présences et absences journalières.
+paths:
+  /health:
+    get:
+      operationId: hrHealth
+      tags:
+      - Employés
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+        '429': &id001
+          $ref: '#/components/responses/Problem'
+  /employees:
+    get:
+      operationId: listEmployees
+      tags:
+      - Employés
+      summary: Lister les employés
+      description: Nécessite hr.employee.read. Tri par nom puis prénom.
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 120
+        description: Recherche sur le nom, le prénom ou le matricule.
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - active
+          - terminated
+      - name: department
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 120
+      - &id002
+        name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: Une page d'employés.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Employee'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401': *id001
+        '403': *id001
+        '422': *id001
+    post:
+      operationId: createEmployee
+      tags:
+      - Employés
+      summary: Créer un employé
+      description: Nécessite hr.employee.create. Publie hr.employee_created.v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/EmployeeResponse'
+        '401': *id001
+        '403': *id001
+        '422': *id001
+  /employees/{employee}:
+    get:
+      operationId: showEmployee
+      tags:
+      - Employés
+      summary: Afficher un employé
+      description: Nécessite hr.employee.read.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      responses:
+        '200':
+          $ref: '#/components/responses/EmployeeResponse'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+    patch:
+      operationId: updateEmployee
+      tags:
+      - Employés
+      summary: Modifier un employé
+      description: Nécessite hr.employee.update. Refusé (409) si l'employé est sorti. Publie hr.employee_updated.v1 si un
+        champ change.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/EmployeeResponse'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+  /employees/{employee}/terminate:
+    post:
+      operationId: terminateEmployee
+      tags:
+      - Employés
+      summary: Enregistrer la sortie
+      description: Nécessite hr.employee.terminate. Le dossier passe en lecture seule et les congés en attente après la sortie
+        sont annulés. Publie hr.employee_terminated.v1.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - termination_date
+              properties:
+                termination_date:
+                  type: string
+                  format: date
+                reason:
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 255
+      responses:
+        '200':
+          $ref: '#/components/responses/EmployeeResponse'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+  /employees/{employee}/leave-balances:
+    get:
+      operationId: employeeLeaveBalances
+      tags:
+      - Congés
+      summary: Soldes de congés
+      description: Nécessite hr.leave.read. Droit annuel moins les jours validés et en attente.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 2000
+          maximum: 2100
+      responses:
+        '200':
+          description: Soldes par type de congé.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LeaveBalance'
+                  meta:
+                    type: object
+                    properties:
+                      year:
+                        type: integer
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '422': *id001
+  /employees/{employee}/attendance-summary:
+    get:
+      operationId: employeeAttendanceSummary
+      tags:
+      - Présences
+      summary: Récapitulatif mensuel
+      description: Nécessite hr.attendance.read. Par défaut le mois en cours.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+      responses:
+        '200':
+          description: Récapitulatif du mois.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AttendanceSummary'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '422': *id001
+  /leave-types:
+    get:
+      operationId: listLeaveTypes
+      tags:
+      - Congés
+      summary: Lister les types de congé
+      description: Nécessite hr.leave.read.
+      responses:
+        '200':
+          description: Types de congé.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LeaveType'
+        '401': *id001
+        '403': *id001
+    post:
+      operationId: createLeaveType
+      tags:
+      - Congés
+      summary: Créer un type de congé
+      description: Nécessite hr.leave_type.manage. Le code est unique dans l'organisation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveTypeInput'
+      responses:
+        '201':
+          description: Le type créé.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LeaveType'
+        '401': *id001
+        '403': *id001
+        '422': *id001
+  /leave-types/{leaveType}:
+    patch:
+      operationId: updateLeaveType
+      tags:
+      - Congés
+      summary: Modifier un type de congé
+      description: Nécessite hr.leave_type.manage.
+      parameters:
+      - $ref: '#/components/parameters/LeaveTypeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveTypeInput'
+      responses:
+        '200':
+          description: Le type modifié.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LeaveType'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '422': *id001
+  /leave-requests:
+    get:
+      operationId: listLeaveRequests
+      tags:
+      - Congés
+      summary: Lister les demandes de congé
+      description: Nécessite hr.leave.read.
+      parameters:
+      - name: employee_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - cancelled
+      - *id002
+      responses:
+        '200':
+          description: Une page de demandes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LeaveRequest'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401': *id001
+        '403': *id001
+        '422': *id001
+    post:
+      operationId: requestLeave
+      tags:
+      - Congés
+      summary: Demander un congé
+      description: Nécessite hr.leave.request. Les jours ouvrés (lundi à vendredi) sont calculés. Refusé si la période chevauche
+        une autre demande ou dépasse le solde (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - employee_id
+              - leave_type_id
+              - start_date
+              - end_date
+              properties:
+                employee_id:
+                  type: string
+                  format: uuid
+                leave_type_id:
+                  type: string
+                  format: uuid
+                start_date:
+                  type: string
+                  format: date
+                end_date:
+                  type: string
+                  format: date
+                reason:
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 500
+      responses:
+        '201':
+          $ref: '#/components/responses/LeaveRequestResponse'
+        '401': *id001
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /leave-requests/{leaveRequest}:
+    get:
+      operationId: showLeaveRequest
+      tags:
+      - Congés
+      summary: Afficher une demande
+      description: Nécessite hr.leave.read.
+      parameters:
+      - $ref: '#/components/parameters/LeaveRequestId'
+      responses:
+        '200':
+          $ref: '#/components/responses/LeaveRequestResponse'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+  /leave-requests/{leaveRequest}/approve:
+    post:
+      operationId: approveLeaveRequest
+      tags:
+      - Congés
+      summary: Valider une demande
+      description: Nécessite hr.leave.approve. On ne peut pas valider sa propre demande. Publie hr.leave_approved.v1.
+      parameters:
+      - $ref: '#/components/parameters/LeaveRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/LeaveRequestResponse'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+  /leave-requests/{leaveRequest}/reject:
+    post:
+      operationId: rejectLeaveRequest
+      tags:
+      - Congés
+      summary: Refuser une demande
+      description: Nécessite hr.leave.approve.
+      parameters:
+      - $ref: '#/components/parameters/LeaveRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/LeaveRequestResponse'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+  /leave-requests/{leaveRequest}/cancel:
+    post:
+      operationId: cancelLeaveRequest
+      tags:
+      - Congés
+      summary: Annuler une demande en attente
+      description: Nécessite hr.leave.request.
+      parameters:
+      - $ref: '#/components/parameters/LeaveRequestId'
+      responses:
+        '200':
+          $ref: '#/components/responses/LeaveRequestResponse'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+  /attendances:
+    get:
+      operationId: listAttendances
+      tags:
+      - Présences
+      summary: Lister les présences
+      description: Nécessite hr.attendance.read.
+      parameters:
+      - name: employee_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+      responses:
+        '200':
+          description: Une page de présences.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Attendance'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401': *id001
+        '403': *id001
+        '422': *id001
+    post:
+      operationId: recordAttendance
+      tags:
+      - Présences
+      summary: Saisir une présence
+      description: Nécessite hr.attendance.manage. Une ligne par employé et par jour ; une nouvelle saisie remplace la précédente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - employee_id
+              - work_date
+              - status
+              properties:
+                employee_id:
+                  type: string
+                  format: uuid
+                work_date:
+                  type: string
+                  format: date
+                status:
+                  type: string
+                  enum:
+                  - present
+                  - absent
+                check_in:
+                  type:
+                  - string
+                  - 'null'
+                  pattern: ^\d{2}:\d{2}$
+                check_out:
+                  type:
+                  - string
+                  - 'null'
+                  pattern: ^\d{2}:\d{2}$
+                note:
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 255
+      responses:
+        '201':
+          description: La présence enregistrée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Attendance'
+        '401': *id001
+        '403': *id001
+        '422': *id001
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  parameters:
+    EmployeeId:
+      name: employee
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LeaveTypeId:
+      name: leaveType
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LeaveRequestId:
+      name: leaveRequest
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    PageMeta:
+      type: object
+      required:
+      - current_page
+      - per_page
+      - total
+      - last_page
+      properties:
+        current_page:
+          type: integer
+          minimum: 1
+        per_page:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+        last_page:
+          type: integer
+          minimum: 1
+    Employee:
+      type: object
+      required:
+      - id
+      - matricule
+      - first_name
+      - last_name
+      - hire_date
+      - contract_type
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        matricule:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type:
+          - string
+          - 'null'
+        phone:
+          type:
+          - string
+          - 'null'
+        job_title:
+          type:
+          - string
+          - 'null'
+        department:
+          type:
+          - string
+          - 'null'
+        department_id:
+          type:
+          - string
+          - 'null'
+          description: Réservé au lien avec le module afree_org.
+        hire_date:
+          type: string
+          format: date
+        contract_type:
+          type: string
+          enum:
+          - cdi
+          - cdd
+          - stage
+          - interim
+          - freelance
+        status:
+          type: string
+          enum:
+          - active
+          - terminated
+        termination_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        termination_reason:
+          type:
+          - string
+          - 'null'
+        user_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    EmployeeInput:
+      type: object
+      properties:
+        matricule:
+          type: string
+          maxLength: 32
+        first_name:
+          type: string
+          maxLength: 120
+        last_name:
+          type: string
+          maxLength: 120
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+        phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        job_title:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        department:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        department_id:
+          type:
+          - string
+          - 'null'
+          maxLength: 64
+        hire_date:
+          type: string
+          format: date
+        contract_type:
+          type: string
+          enum:
+          - cdi
+          - cdd
+          - stage
+          - interim
+          - freelance
+        user_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    LeaveType:
+      type: object
+      required:
+      - id
+      - code
+      - name
+      - is_paid
+      - is_active
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        is_paid:
+          type: boolean
+        annual_allowance:
+          type:
+          - string
+          - 'null'
+          description: Jours par an. Null si le type n'a pas de plafond.
+        is_active:
+          type: boolean
+    LeaveTypeInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Za-z][A-Za-z0-9_]{1,31}$
+        name:
+          type: string
+          maxLength: 120
+        is_paid:
+          type: boolean
+        annual_allowance:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 366
+        is_active:
+          type: boolean
+    LeaveRequest:
+      type: object
+      required:
+      - id
+      - employee_id
+      - leave_type_id
+      - start_date
+      - end_date
+      - days
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+        leave_type_id:
+          type: string
+          format: uuid
+        leave_type:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        days:
+          type: string
+        reason:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - cancelled
+        decided_by:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        decided_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        decision_comment:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+    DecisionInput:
+      type: object
+      properties:
+        comment:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+    LeaveBalance:
+      type: object
+      required:
+      - leave_type
+      - name
+      - year
+      - approved
+      - pending
+      properties:
+        leave_type:
+          type: string
+        name:
+          type: string
+        year:
+          type: integer
+        allowance:
+          type:
+          - string
+          - 'null'
+        approved:
+          type: string
+        pending:
+          type: string
+        remaining:
+          type:
+          - string
+          - 'null'
+    Attendance:
+      type: object
+      required:
+      - id
+      - employee_id
+      - work_date
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+        work_date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - present
+          - absent
+        check_in:
+          type:
+          - string
+          - 'null'
+        check_out:
+          type:
+          - string
+          - 'null'
+        note:
+          type:
+          - string
+          - 'null'
+        worked_minutes:
+          type: integer
+          minimum: 0
+    AttendanceSummary:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        month:
+          type: string
+        working_days:
+          type: integer
+        present_days:
+          type: integer
+        absent_days:
+          type: integer
+        approved_leave_days:
+          type: integer
+        unrecorded_days:
+          type: integer
+        worked_hours:
+          type: string
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        correlation_id:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+  responses:
+    EmployeeResponse:
+      description: Un employé.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - data
+            properties:
+              data:
+                $ref: '#/components/schemas/Employee'
+    LeaveRequestResponse:
+      description: Une demande de congé.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - data
+            properties:
+              data:
+                $ref: '#/components/schemas/LeaveRequest'
+    Problem:
+      description: Erreur au format RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

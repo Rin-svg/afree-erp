@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "315b60f967731791479694c1c69aca52",
+    "content-hash": "cf8c31aa38cb71dee81f44d044bef21b",
     "packages": [
         {
             "name": "afree/base",
@@ -130,6 +130,37 @@
                 "MIT"
             ],
             "description": "Demonstration module used to verify the Afree-ERP module contract",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "afree/hr",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/afree_hr",
+                "reference": "6c41f9b861ef2d80e6846c57369f1ae221d84f23"
+            },
+            "require": {
+                "afree/base": "^1.0",
+                "illuminate/database": "^12.0",
+                "illuminate/http": "^12.0",
+                "illuminate/support": "^12.0",
+                "illuminate/validation": "^12.0",
+                "php": ">=8.3 <8.6"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Afree\\Hr\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Afree-ERP module afree_hr",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -8145,7 +8176,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T09:27:29+00:00"
+            "time": "2026-12-04T09:27:29+00:00",
+            "published-time": "2026-12-04T09:28:08+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
