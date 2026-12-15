@@ -11,6 +11,30 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
+/**
+ * Billing order of a supplier. Internal to afree_billing: other modules use
+ * the public BillingOrderDirectory contract instead.
+ *
+ * @property string $id
+ * @property string $organization_id
+ * @property string $number
+ * @property string $supplier_id
+ * @property string $status
+ * @property string $currency
+ * @property string $total numeric(14,2) as a decimal string
+ * @property Carbon|null $expected_date
+ * @property string|null $notes
+ * @property string|null $rejection_reason
+ * @property string|null $cancel_reason
+ * @property Carbon|null $submitted_at
+ * @property Carbon|null $approved_at
+ * @property Carbon|null $rejected_at
+ * @property Carbon|null $cancelled_at
+ * @property Carbon|null $received_at
+ * @property Carbon|null $closed_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
 final class BillingOrder extends Model
 {
     use BelongsToOrganization;
@@ -45,6 +69,7 @@ final class BillingOrder extends Model
         return BillingOrderStatus::from($this->status);
     }
 
+    /** @return array<string, mixed> */
     public function toApiArray(): array
     {
         return [
