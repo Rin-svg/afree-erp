@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Afree\Base\Contracts\Reporting\KpiProvider;
-use Afree\Base\Contracts\Reporting\KpiValue;
+use Afree\Reporting\Application\SourceAvailability;
 use Afree\Reporting\Domain\SourceModule;
-use DateTimeImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Tests\Fixtures\Reporting\FictitiousKpiProvider;
 use Tests\Fixtures\Reporting\FixedSourceAvailability;
 use Tests\Fixtures\Reporting\InteractsWithReporting;
 use Tests\TestCase;
@@ -66,7 +66,7 @@ final class ReportingKpiApiTest extends TestCase
 
     public function test_an_inactive_source_module_gives_unavailable_data_instead_of_an_error(): void
     {
-        $this->app->instance(\Afree\Reporting\Application\SourceAvailability::class, new FixedSourceAvailability([SourceModule::Sales]));
+        $this->app->instance(SourceAvailability::class, new FixedSourceAvailability([SourceModule::Sales]));
         $this->seedSampleData($this->acme);
         $token = $this->tokenFor($this->acme, ['reporting.dashboard.read']);
 
@@ -93,18 +93,7 @@ final class ReportingKpiApiTest extends TestCase
 
     public function test_a_module_can_add_its_own_indicator_through_the_kpi_provider_contract(): void
     {
-        $this->app->bind('test.kpi_provider', static fn (): KpiProvider => new class implements KpiProvider
-        {
-            public function moduleId(): string
-            {
-                return 'afree_fictif';
-            }
-
-            public function kpis(DateTimeImmutable $from, DateTimeImmutable $to): array
-            {
-                return [new KpiValue('fictitious_tickets', 'Tickets fictifs', '7', null)];
-            }
-        });
+        $this->app->bind('test.kpi_provider', FictitiousKpiProvider::class);
         $this->app->tag(['test.kpi_provider'], KpiProvider::TAG);
         $token = $this->tokenFor($this->acme, ['reporting.dashboard.read']);
 
@@ -130,7 +119,7 @@ final class ReportingKpiApiTest extends TestCase
             ->assertHeader('Content-Type', 'application/problem+json');
     }
 
-    /** @return array<string, string|null> */
+    /** @return array<array-key, mixed> */
     private function values(TestResponse $response): array
     {
         return collect($response->json('data'))->pluck('value', 'code')->all();

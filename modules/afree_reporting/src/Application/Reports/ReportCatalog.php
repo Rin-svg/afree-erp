@@ -14,6 +14,7 @@ use Afree\Reporting\Infrastructure\FactPayment;
 use Afree\Reporting\Infrastructure\FactSale;
 use Afree\Reporting\Infrastructure\FactStockMovement;
 use Afree\Reporting\Infrastructure\ReportDefinition;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -142,8 +143,8 @@ final class ReportCatalog
         return array_values($rows->all());
     }
 
-    /** @return \Illuminate\Support\Collection<int, array<string, string|bool>> */
-    private function unpaidInvoices(Period $period, string $currency): \Illuminate\Support\Collection
+    /** @return Collection<int, array<string, string|bool>> */
+    private function unpaidInvoices(Period $period, string $currency): Collection
     {
         $paid = FactPayment::query()
             ->toBase()
