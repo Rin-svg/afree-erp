@@ -32,10 +32,13 @@ return new class extends Migration
             $table->foreign('category_id')->references('id')->on('catalog_categories')->nullOnDelete();
             $table->foreign('unit_id')->references('id')->on('catalog_units')->restrictOnDelete();
             $table->foreign('tax_rate_id')->references('id')->on('catalog_tax_rates')->restrictOnDelete();
-            $table->foreign('parent_product_id')->references('id')->on('catalog_products')->nullOnDelete();
             $table->unique(['organization_id', 'sku']);
             $table->index(['organization_id', 'status', 'name']);
             $table->index(['organization_id', 'barcode']);
+        });
+
+        Schema::table('catalog_products', function (Blueprint $table): void {
+            $table->foreign('parent_product_id')->references('id')->on('catalog_products')->nullOnDelete();
         });
     }
 

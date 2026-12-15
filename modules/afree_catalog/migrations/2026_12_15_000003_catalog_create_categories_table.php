@@ -17,8 +17,11 @@ return new class extends Migration
             $table->string('name', 128);
             $table->timestampsTz();
 
-            $table->foreign('parent_id')->references('id')->on('catalog_categories')->nullOnDelete();
             $table->unique(['organization_id', 'parent_id', 'name']);
+        });
+
+        Schema::table('catalog_categories', function (Blueprint $table): void {
+            $table->foreign('parent_id')->references('id')->on('catalog_categories')->nullOnDelete();
         });
     }
 
