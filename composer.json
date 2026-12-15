@@ -10,11 +10,9 @@
         "afree/catalog": "0.1.0",
         "afree/crm": "0.1.0",
         "afree/demo": "0.1.0",
-        "afree/hr": "0.1.0",
         "afree/inventory": "0.1.0",
         "afree/partners": "0.1.0",
-        "afree/reporting": "0.1.0",
-        "afree/service": "0.1.0",
+        "afree/purchase": "0.1.0",
         "afree/ui-test": "0.1.0",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
@@ -80,14 +78,7 @@
                 "symlink": true
             }
         },
-        {
-            "type": "path",
-            "url": "modules/afree_service",
-            "options": {
-                "symlink": true
-            }
-        },
-        {
+       {
             "type": "path",
             "url": "modules/afree_inventory",
             "options": {
@@ -96,14 +87,7 @@
         },
         {
             "type": "path",
-            "url": "modules/afree_hr",
-            "options": {
-                "symlink": true
-            }
-        },
-        {
-            "type": "path",
-            "url": "modules/afree_reporting",
+            "url": "modules/afree_purchase",
             "options": {
                 "symlink": true
             }
@@ -123,6 +107,13 @@
             "@php artisan key:generate"
         ],
         "test": "@php artisan test",
+        "check": [
+            "@php artisan afree:modules:validate",
+            "@php artisan test",
+            "@php vendor/bin/pint --test",
+            "@php vendor/bin/phpstan analyse --no-progress --memory-limit=512M",
+            "@php vendor/bin/deptrac analyse"
+        ],
         "check": [
             "@php artisan afree:modules:validate",
             "@php artisan test",
