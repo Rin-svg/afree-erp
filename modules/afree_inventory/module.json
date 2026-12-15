@@ -1,0 +1,49 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_inventory",
+    "name": "Stocks et mouvements d'inventaire",
+    "version": "0.1.0",
+    "description": "Entrepôts, niveaux de stock, mouvements, réservations et inventaires physiques.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Inventory",
+    "provider": "Afree\\Inventory\\InventoryServiceProvider",
+    "table_prefix": "inventory_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0",
+            "afree_catalog": "^0.1"
+        },
+        "optional": {}
+    },
+    "permissions": [
+        { "code": "inventory.stock.read", "label": "Consulter les niveaux de stock" },
+        { "code": "inventory.movement.create", "label": "Enregistrer un mouvement de stock" },
+        { "code": "inventory.reservation.manage", "label": "Gérer les réservations de stock" },
+        { "code": "inventory.adjustment.create", "label": "Créer un ajustement d'inventaire" },
+        { "code": "inventory.adjustment.validate", "label": "Valider un ajustement d'inventaire" },
+        { "code": "inventory.warehouse.manage", "label": "Gérer les entrepôts" }
+    ],
+    "menus": [
+        {
+            "id": "inventory.section",
+            "label": "Stocks",
+            "path": "/modules/inventory",
+            "icon": "warehouse",
+            "order": 300
+        }
+    ],
+    "routes": {
+        "api": "routes/api.php",
+        "prefix": "inventory"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}

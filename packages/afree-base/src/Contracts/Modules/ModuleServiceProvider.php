@@ -16,6 +16,8 @@ use Illuminate\Support\ServiceProvider;
 
 abstract class ModuleServiceProvider extends ServiceProvider
 {
+    public const CONTRACT_VERSION = '1.0.0';
+
     abstract public static function declaredModuleId(): string;
 
     public function boot(): void
@@ -46,9 +48,12 @@ abstract class ModuleServiceProvider extends ServiceProvider
             $prefix = $type === 'api'
                 ? 'api/v1/'.$module->manifest->routePrefix()
                 : $module->manifest->routePrefix();
+            $middleware = $type === 'api'
+                ? ['throttle:api', 'afree.module:'.$moduleId, 'afree.organization']
+                : ['web', 'auth', 'afree.active', 'afree.module:'.$moduleId, 'afree.organization', 'afree.mfa'];
 
             Route::prefix($prefix)
-                ->middleware(['throttle:api', 'afree.module:'.$moduleId, 'afree.organization'])
+                ->middleware($middleware)
                 ->group($routePath);
         }
 

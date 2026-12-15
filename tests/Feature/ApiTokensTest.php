@@ -116,6 +116,109 @@ final class ApiTokensTest extends TestCase
         $this->assertTrue($token->expires_at?->between(now()->addDays(29), now()->addDays(31)));
     }
 
+    public function test_the_command_gives_tokens_a_bounded_default_expiration(): void
+    {
+        $this->artisan('afree:tokens:issue', [
+            'email' => 'api@example.com',
+            'name' => 'Default expiry',
+            '--ability' => ['demo.probe.read'],
+        ])->expectsOutputToContain('Copy this token now')->assertSuccessful();
+
+        $token = PersonalAccessToken::query()->sole();
+        $this->assertTrue($token->expires_at?->between(now()->addDays(89), now()->addDays(91)));
+    }
+
+    public function test_the_command_rejects_unbounded_or_excessive_expiration_values(): void
+    {
+        foreach (['0', '-1', '366', '1.5', '1e2'] as $days) {
+            $this->artisan('afree:tokens:issue', [
+                'email' => 'api@example.com',
+                'name' => 'Invalid expiry',
+                '--ability' => ['demo.probe.read'],
+                '--expires' => $days,
+            ])->assertExitCode(2);
+        }
+
+        $this->assertSame(0, PersonalAccessToken::query()->count());
+    }
+
+    public function test_the_cli_token_issuer_is_disabled_in_production(): void
+    {
+        $this->app->instance('env', 'production');
+
+        $this->artisan('afree:tokens:issue', [
+            'email' => 'api@example.com',
+            'name' => 'Production token',
+            '--ability' => ['demo.probe.read'],
+        ])->expectsOutputToContain('issue tokens from the authenticated account security page')
+            ->assertFailed();
+
+        $this->assertSame(0, PersonalAccessToken::query()->count());
+    }
+
+    public function test_a_user_can_create_and_revoke_only_their_own_scoped_tokens(): void
+    {
+        $this->grant('demo.probe.read');
+
+        $response = $this->actingAs($this->user)->post('/account/api-tokens', [
+            'name' => 'ERP integration',
+            'abilities' => ['demo.probe.read'],
+            'expires_in_days' => 30,
+        ]);
+
+        $response->assertOk()
+            ->assertViewIs('account.api-token-created')
+            ->assertSee('Copiez-le maintenant', false);
+
+        $plainTextToken = null;
+        $response->assertViewHas('plainTextToken', function (mixed $value) use (&$plainTextToken): bool {
+            $plainTextToken = $value;
+
+            return is_string($value);
+        });
+        $token = PersonalAccessToken::query()->sole();
+        $response->assertSee(e((string) $plainTextToken), false);
+        $this->assertSame($token->getKey(), PersonalAccessToken::findToken((string) $plainTextToken)?->getKey());
+
+        $this->assertSame(['demo.probe.read'], $token->abilities);
+        $this->assertTrue($token->expires_at?->between(now()->addDays(29), now()->addDays(31)));
+        $this->assertDatabaseHas('base_audit_log', [
+            'actor_id' => $this->user->id,
+            'action' => 'base.token.issued',
+            'subject_id' => (string) $token->getKey(),
+        ]);
+
+        $otherUser = User::query()->create([
+            'organization_id' => $this->organization,
+            'name' => 'Other user',
+            'email' => 'other@example.com',
+            'password' => 'a-long-passphrase',
+        ]);
+        $otherToken = $otherUser->createToken('not yours', ['demo.probe.read'])->accessToken;
+
+        $this->delete(route('account.api-tokens.destroy', $otherToken->getKey()))->assertNotFound();
+        $this->assertDatabaseHas('base_personal_access_tokens', ['id' => $otherToken->getKey()]);
+
+        $this->delete(route('account.api-tokens.destroy', $token->getKey()))
+            ->assertRedirect(route('account.api-tokens'));
+        $this->assertDatabaseMissing('base_personal_access_tokens', ['id' => $token->getKey()]);
+        $this->assertDatabaseHas('base_audit_log', [
+            'actor_id' => $this->user->id,
+            'action' => 'base.token.revoked',
+            'subject_id' => (string) $token->getKey(),
+        ]);
+    }
+
+    public function test_a_user_cannot_issue_a_token_with_permissions_they_do_not_have(): void
+    {
+        $this->actingAs($this->user)->from('/account/api-tokens')->post('/account/api-tokens', [
+            'name' => 'Overbroad token',
+            'abilities' => ['demo.probe.read'],
+        ])->assertRedirect('/account/api-tokens')->assertSessionHasErrors('abilities');
+
+        $this->assertSame(0, PersonalAccessToken::query()->count());
+    }
+
     public function test_the_command_refuses_unknown_permissions_and_users(): void
     {
         $this->artisan('afree:tokens:issue', ['email' => 'api@example.com', 'name' => 'x', '--ability' => ['demo.probe.fly']])

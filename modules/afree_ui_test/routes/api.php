@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/health', static fn (): array => [
+    'data' => [
+        'module' => 'afree_ui_test',
+        'status' => 'active',
+    ],
+]);

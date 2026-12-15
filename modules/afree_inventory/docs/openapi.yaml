@@ -1,0 +1,188 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Stocks
+  version: 0.1.0
+  description: >
+    Entrepôts, niveaux de stock, mouvements, réservations et inventaires
+    physiques. Cette version décrit la route de santé et les entrepôts ; les
+    autres routes du module y seront ajoutées au fur et à mesure. Les erreurs
+    suivent la RFC 9457 (application/problem+json).
+servers:
+  - url: /api/v1/inventory
+security:
+  - bearerToken: []
+paths:
+  /health:
+    get:
+      operationId: inventoryHealth
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+
+  /warehouses:
+    get:
+      operationId: listWarehouses
+      summary: Lister les entrepôts
+      description: Nécessite inventory.stock.read. L'entrepôt par défaut est listé en premier ; les entrepôts archivés ne sont pas listés.
+      responses:
+        '200':
+          description: Entrepôts actifs de l'organisation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Warehouse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createWarehouse
+      summary: Créer un entrepôt
+      description: >
+        Nécessite inventory.warehouse.manage. Le code est enregistré en
+        majuscules et doit être unique parmi les entrepôts actifs. Le premier
+        entrepôt devient l'entrepôt par défaut ; un nouvel entrepôt par défaut
+        remplace le précédent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WarehouseInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/WarehouseResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /warehouses/{warehouse}:
+    parameters:
+      - $ref: '#/components/parameters/WarehouseId'
+    get:
+      operationId: getWarehouse
+      summary: Consulter un entrepôt
+      description: Nécessite inventory.stock.read.
+      responses:
+        '200':
+          $ref: '#/components/responses/WarehouseResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateWarehouse
+      summary: Modifier un entrepôt
+      description: >
+        Nécessite inventory.warehouse.manage. Seuls les champs envoyés sont
+        modifiés. is_default à true fait de cet entrepôt l'entrepôt par défaut ;
+        is_default à false est ignoré, l'organisation gardant toujours un
+        entrepôt par défaut.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WarehouseInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/WarehouseResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: archiveWarehouse
+      summary: Archiver un entrepôt
+      description: >
+        Nécessite inventory.warehouse.manage. L'entrepôt est archivé, pas
+        effacé ; son code redevient libre. S'il était l'entrepôt par défaut,
+        le plus ancien entrepôt restant le devient.
+      responses:
+        '204':
+          description: Entrepôt archivé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  parameters:
+    WarehouseId:
+      name: warehouse
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Warehouse:
+      type: object
+      required: [id, code, name, is_default, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, examples: [DLA-01] }
+        name: { type: string }
+        address: { type: [string, 'null'] }
+        is_default: { type: boolean }
+        created_at: { type: string, format: date-time }
+    WarehouseInput:
+      type: object
+      properties:
+        code: { type: string, maxLength: 32, pattern: '^[A-Za-z0-9_-]+$' }
+        name: { type: string, maxLength: 200 }
+        address: { type: [string, 'null'], maxLength: 500 }
+        is_default: { type: boolean }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlation_id: { type: string }
+  responses:
+    WarehouseResponse:
+      description: Un entrepôt.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Warehouse'
+    Problem:
+      description: Erreur au format RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
