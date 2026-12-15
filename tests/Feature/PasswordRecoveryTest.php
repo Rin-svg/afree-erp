@@ -111,7 +111,7 @@ final class PasswordRecoveryTest extends TestCase
         ]);
         if ($withMfa) {
             $user->forceFill([
-                'mfa_secret' => Crypt::encryptString('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'),
+                'mfa_secret' => Crypt::encryptString('test-mfa-secret'),
                 'mfa_enabled_at' => now(),
                 'mfa_last_counter' => 1,
             ])->save();

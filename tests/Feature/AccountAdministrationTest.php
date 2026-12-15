@@ -43,7 +43,7 @@ final class AccountAdministrationTest extends TestCase
         );
         $roles->assign($this->administrator, $administratorRoleId);
         $this->administrator->forceFill([
-            'mfa_secret' => Crypt::encryptString('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'),
+            'mfa_secret' => Crypt::encryptString('test-mfa-secret'),
             'mfa_enabled_at' => now(),
         ])->save();
         $this->administrator->refresh();
@@ -194,7 +194,7 @@ final class AccountAdministrationTest extends TestCase
             'password' => 'a-long-enough-password',
         ]);
         $member->forceFill([
-            'mfa_secret' => Crypt::encryptString('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'),
+            'mfa_secret' => Crypt::encryptString('test-mfa-secret'),
             'mfa_enabled_at' => now(),
         ])->save();
         $this->app->make(MfaService::class)->replaceRecoveryCodes($member);

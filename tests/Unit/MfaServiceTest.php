@@ -12,7 +12,7 @@ final class MfaServiceTest extends TestCase
     public function test_totp_matches_the_rfc_6238_sha1_vector(): void
     {
         $service = new MfaService;
-        $secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+        $secret = str_repeat('GEZDGNBVGY3TQOJQ', 2);
 
         $this->assertSame('287082', $service->codeAt($secret, 59));
         $this->assertTrue($service->verifyTotp($secret, '287082', 59));

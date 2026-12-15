@@ -32,7 +32,7 @@ final class MfaBreakGlassCommandTest extends TestCase
             'password' => 'a-strong-password',
         ]);
         $user->forceFill([
-            'mfa_secret' => Crypt::encryptString('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'),
+            'mfa_secret' => Crypt::encryptString('test-mfa-secret'),
             'mfa_enabled_at' => now(),
         ])->save();
         $this->app->make(MfaService::class)->replaceRecoveryCodes($user);
@@ -81,7 +81,7 @@ final class MfaBreakGlassCommandTest extends TestCase
             'password' => 'a-strong-password',
         ]);
         $user->forceFill([
-            'mfa_secret' => Crypt::encryptString('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'),
+            'mfa_secret' => Crypt::encryptString('test-mfa-secret'),
             'mfa_enabled_at' => now(),
         ])->save();
 
