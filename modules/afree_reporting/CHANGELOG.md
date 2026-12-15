@@ -5,6 +5,7 @@ Toutes les évolutions notables du module `afree_reporting` sont consignées ici
 ## [Non publié]
 
 ### Ajouté
+- Vérification de la route web /reporting et du contrôleur ReportingWebController
 - Squelette du module et enregistrement comme paquet Composer local.
 - Manifeste : permissions `reporting.*`, section de menu, événements publiés et écoutés.
 - Contrat `KpiProvider` et `KpiValue` dans le socle pour que chaque module puisse fournir ses indicateurs.
