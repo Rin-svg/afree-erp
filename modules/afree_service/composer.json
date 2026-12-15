@@ -1,0 +1,20 @@
+{
+    "name": "afree/service",
+    "description": "Afree-ERP module afree_service",
+    "type": "library",
+    "version": "0.1.0",
+    "require": {
+        "php": ">=8.3 <8.6",
+        "afree/base": "^1.0",
+        "afree/partners": "^0.1.0",
+        "illuminate/database": "^12.0",
+        "illuminate/http": "^12.0",
+        "illuminate/validation": "^12.0",
+        "illuminate/support": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Afree\\Service\\": "src/"
+        }
+    }
+}

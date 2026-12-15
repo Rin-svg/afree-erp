@@ -1,0 +1,89 @@
+# afree_hr
+
+Module 9 d'Afree-ERP : **ressources humaines**. Il gère les dossiers des employés, les congés (types, demandes, validation, soldes) et les présences. La paie n'est pas couverte.
+
+## Ce que le module contient
+
+| Élément | Où le trouver |
+|---|---|
+| Manifeste : permissions, menu, événements publiés | `module.json` |
+| Tables `hr_employees`, `hr_leave_types`, `hr_leave_requests`, `hr_attendances` | `migrations/` |
+| Règles de gestion | `src/Application/`, `src/Domain/` |
+| Événements publics | `src/Contracts/Events/` |
+| API et écrans de consultation | `routes/`, `src/Http/`, `resources/` |
+| Contrat d'API | `docs/openapi.yaml` |
+
+## Dépendances
+
+- Obligatoire : `afree_base`.
+- `afree_org` (module 1) n'existe pas encore. En attendant, le département d'un employé est saisi **en texte libre** (`department`). Le champ `department_id` est déjà prévu pour le relier plus tard aux départements de `afree_org`. **Pour la personne qui assemble :** quand `afree_org` sera livré, il faudra l'ajouter dans les dépendances du manifeste et contrôler `department_id`.
+
+## Règles de gestion
+
+**Employés**
+- Le matricule est unique dans l'organisation (il est enregistré en majuscules).
+- Un employé sorti garde son dossier (historique) mais ne peut plus être modifié (409).
+- À la sortie, ses demandes de congé encore en attente qui commencent après la date de sortie sont annulées.
+- Un compte utilisateur peut être lié à l'employé (`user_id`), seulement dans la même organisation.
+
+**Congés**
+- Les jours sont comptés en **jours ouvrés** (lundi au vendredi). Les jours fériés ne sont pas encore gérés.
+- Une demande ne peut pas couvrir deux années, ni commencer avant l'embauche.
+- Pas de chevauchement avec une autre demande en attente ou validée de l'employé (409).
+- Pour un type plafonné (`annual_allowance`), le solde de l'année = droit − jours validés − jours en attente ; une demande qui le dépasse est refusée (409).
+- Un responsable ne peut pas valider ou refuser sa propre demande (409).
+- Seule une demande en attente peut être validée, refusée ou annulée.
+
+**Présences**
+- Une ligne par employé et par jour ; une nouvelle saisie remplace la précédente.
+- Pas de saisie dans le futur, ni en dehors de la période d'emploi.
+- Une absence n'a pas d'heures ; l'heure de départ doit être après l'heure d'arrivée.
+- Le récapitulatif mensuel donne les jours ouvrés, présences, absences, jours de congé validés, jours non saisis et heures travaillées.
+
+## Événements publiés
+
+| Événement | Contenu |
+|---|---|
+| `hr.employee_created.v1` | `employee_id`, `matricule`, `full_name`, `job_title`, `department`, `hired_on`, `contract_type` |
+| `hr.employee_updated.v1` | `employee_id`, `changed_fields` |
+| `hr.employee_terminated.v1` | `employee_id`, `terminated_on`, `reason` |
+| `hr.leave_approved.v1` | `leave_request_id`, `employee_id`, `leave_type`, `start_date`, `end_date`, `days` |
+
+`hr.employee_created.v1` contient les champs attendus par le module 10 (reporting) pour l'effectif : `employee_id`, `department`, `hired_on`.
+
+## API
+
+Toutes les routes sont sous `/api/v1/hr` et demandent un jeton Sanctum, sauf `/health`.
+
+| Méthode et chemin | Permission |
+|---|---|
+| `GET /employees`, `GET /employees/{employee}` | `hr.employee.read` |
+| `POST /employees` | `hr.employee.create` |
+| `PATCH /employees/{employee}` | `hr.employee.update` |
+| `POST /employees/{employee}/terminate` | `hr.employee.terminate` |
+| `GET /employees/{employee}/leave-balances?year=` | `hr.leave.read` |
+| `GET /employees/{employee}/attendance-summary?month=AAAA-MM` | `hr.attendance.read` |
+| `GET /leave-types` | `hr.leave.read` |
+| `POST /leave-types`, `PATCH /leave-types/{leaveType}` | `hr.leave_type.manage` |
+| `GET /leave-requests`, `GET /leave-requests/{leaveRequest}` | `hr.leave.read` |
+| `POST /leave-requests`, `POST /leave-requests/{leaveRequest}/cancel` | `hr.leave.request` |
+| `POST /leave-requests/{leaveRequest}/approve`, `…/reject` | `hr.leave.approve` |
+| `GET /attendances` | `hr.attendance.read` |
+| `POST /attendances` | `hr.attendance.manage` |
+
+Chaque écriture est enregistrée dans le journal d'audit.
+
+## Écrans web
+
+- `/hr` : liste des employés avec recherche et filtre de statut (`hr.employee.read`).
+- `/hr/employees/{employee}` : fiche de l'employé, soldes et dernières demandes de congé (`hr.leave.read`), présences du mois (`hr.attendance.read`).
+
+La saisie se fait par l'API pour l'instant. Textes dans `resources/lang/fr` et `resources/lang/en` (clés `hr::ui.*`).
+
+## Tests
+
+Les tests utilisent des employés et des congés **fictifs** créés dans la base de test.
+
+```bash
+php artisan test --filter=Hr
+```

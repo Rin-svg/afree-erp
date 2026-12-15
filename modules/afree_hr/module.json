@@ -1,0 +1,64 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_hr",
+    "name": "Ressources humaines",
+    "version": "0.1.0",
+    "description": "Dossiers des employés, congés et présences (sans paie).",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Hr",
+    "provider": "Afree\\Hr\\HrServiceProvider",
+    "table_prefix": "hr_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0"
+        },
+        "optional": {}
+    },
+    "permissions": [
+        { "code": "hr.employee.read", "label": "Consulter les employés" },
+        { "code": "hr.employee.create", "label": "Créer un employé" },
+        { "code": "hr.employee.update", "label": "Modifier un employé" },
+        { "code": "hr.employee.terminate", "label": "Enregistrer la sortie d'un employé" },
+        { "code": "hr.leave.read", "label": "Consulter les congés" },
+        { "code": "hr.leave.request", "label": "Demander un congé" },
+        { "code": "hr.leave.approve", "label": "Valider ou refuser les congés" },
+        { "code": "hr.leave_type.manage", "label": "Gérer les types de congé" },
+        { "code": "hr.attendance.read", "label": "Consulter les présences" },
+        { "code": "hr.attendance.manage", "label": "Saisir les présences" }
+    ],
+    "menus": [
+        {
+            "id": "hr.section",
+            "label": "Ressources humaines",
+            "path": "/hr",
+            "route": "hr.index",
+            "permission": "hr.employee.read",
+            "icon": "id-card",
+            "order": 800
+        }
+    ],
+    "events": {
+        "publishes": [
+            "hr.employee_created.v1",
+            "hr.employee_updated.v1",
+            "hr.employee_terminated.v1",
+            "hr.leave_approved.v1"
+        ],
+        "subscribes": {}
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "hr"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}
