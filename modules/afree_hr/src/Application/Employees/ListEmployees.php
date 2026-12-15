@@ -27,11 +27,13 @@ final class ListEmployees
         }
 
         if (($filters['q'] ?? null) !== null && $filters['q'] !== '') {
-            $escaped = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($filters['q'])).'%';
+            // « ! » comme caractère d'échappement : avec « \ », le pilote PDO de PostgreSQL
+            // prend le reste de la requête pour du texte et perd les paramètres suivants.
+            $escaped = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['q'])).'%';
             $query->where(static function ($search) use ($escaped): void {
-                $search->whereRaw("LOWER(last_name) LIKE ? ESCAPE '\'", [$escaped])
-                    ->orWhereRaw("LOWER(first_name) LIKE ? ESCAPE '\'", [$escaped])
-                    ->orWhereRaw("LOWER(matricule) LIKE ? ESCAPE '\'", [$escaped]);
+                $search->whereRaw("LOWER(last_name) LIKE ? ESCAPE '!'", [$escaped])
+                    ->orWhereRaw("LOWER(first_name) LIKE ? ESCAPE '!'", [$escaped])
+                    ->orWhereRaw("LOWER(matricule) LIKE ? ESCAPE '!'", [$escaped]);
             });
         }
 
