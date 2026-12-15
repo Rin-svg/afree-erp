@@ -1,0 +1,895 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module CRM
+  version: 0.1.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: >
+    Prospects, opportunités, activités commerciales et pipeline de l'organisation
+    courante. Les clients viennent du module Partenaires et ne sont vérifiés que
+    par son contrat public. Les montants sont des chaînes décimales à deux
+    décimales, jamais des flottants. Toutes les erreurs suivent la RFC 9457
+    (application/problem+json).
+servers:
+  - url: /api/v1/crm
+security:
+  - bearerToken: []
+tags:
+  - name: Prospects
+    description: Contacts commerciaux qui ne sont pas encore clients.
+  - name: Opportunités
+    description: Affaires suivies dans le pipeline.
+  - name: Activités
+    description: Appels, e-mails, rendez-vous, tâches et notes.
+paths:
+  /health:
+    get:
+      operationId: crmHealth
+      tags: [Opportunités]
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+        '429':
+          $ref: '#/components/responses/Problem'
+
+  /leads:
+    get:
+      operationId: listLeads
+      tags: [Prospects]
+      summary: Lister les prospects
+      description: >
+        Nécessite crm.lead.read. Tri stable : les plus récents d'abord, puis par
+        identifiant.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/LeadStatus'
+        - name: source
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/LeadSource'
+        - name: q
+          in: query
+          required: false
+          description: Recherche partielle sur le nom, la société et l'e-mail.
+          schema:
+            type: string
+            maxLength: 255
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Page de prospects.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Lead'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createLead
+      tags: [Prospects]
+      summary: Enregistrer un prospect
+      description: Nécessite crm.lead.create. Publie crm.lead_created.v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadCreateInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/LeadResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /leads/{lead}:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    get:
+      operationId: getLead
+      tags: [Prospects]
+      summary: Consulter un prospect
+      description: Nécessite crm.lead.read.
+      responses:
+        '200':
+          $ref: '#/components/responses/LeadResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateLead
+      tags: [Prospects]
+      summary: Modifier un prospect
+      description: >
+        Nécessite crm.lead.update. Seul un prospect ouvert (new, contacted,
+        qualified) est modifiable ; un prospect converti ou disqualifié répond 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadUpdateInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/LeadResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /leads/{lead}/convert:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    post:
+      operationId: convertLead
+      tags: [Prospects]
+      summary: Convertir un prospect en client
+      description: >
+        Nécessite crm.lead.convert. Le client doit exister dans le module
+        Partenaires, être actif et client ; il est vérifié par le contrat
+        PartnerDirectory. Les opportunités ouvertes du prospect sans client lui
+        sont rattachées. Une opportunité peut être ouverte dans la même
+        transaction. Publie crm.lead_converted.v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadConvertInput'
+      responses:
+        '200':
+          description: Le prospect converti et l'opportunité éventuellement ouverte.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [lead, opportunity]
+                    properties:
+                      lead:
+                        $ref: '#/components/schemas/Lead'
+                      opportunity:
+                        oneOf:
+                          - $ref: '#/components/schemas/Opportunity'
+                          - type: 'null'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /leads/{lead}/disqualify:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    post:
+      operationId: disqualifyLead
+      tags: [Prospects]
+      summary: Disqualifier un prospect
+      description: >
+        Nécessite crm.lead.convert. La raison est obligatoire ; les opportunités
+        ouvertes du prospect sont perdues avec la même raison. Publie
+        crm.lead_disqualified.v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/LeadResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /leads/{lead}/activities:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    get:
+      operationId: listLeadActivities
+      tags: [Activités]
+      summary: Lister les activités d'un prospect
+      description: Nécessite crm.activity.read. Activités à faire d'abord (échéance la plus proche), puis l'historique.
+      responses:
+        '200':
+          $ref: '#/components/responses/ActivityList'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addLeadActivity
+      tags: [Activités]
+      summary: Ajouter une activité à un prospect
+      description: Nécessite crm.activity.manage. Une note est enregistrée comme déjà réalisée.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/ActivityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /pipeline:
+    get:
+      operationId: getPipeline
+      tags: [Opportunités]
+      summary: Résumé du pipeline
+      description: >
+        Nécessite crm.opportunity.read. Pour chaque étape : nombre
+        d'opportunités, montant total et montant pondéré par la probabilité.
+        Les totaux sont séparés par devise.
+      responses:
+        '200':
+          description: Résumé par étape.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Pipeline'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+
+  /opportunities:
+    get:
+      operationId: listOpportunities
+      tags: [Opportunités]
+      summary: Lister les opportunités
+      description: >
+        Nécessite crm.opportunity.read. Tri stable : les plus récentes d'abord,
+        puis par identifiant.
+      parameters:
+        - name: stage
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/OpportunityStage'
+        - name: open
+          in: query
+          required: false
+          description: true pour les seules opportunités ouvertes, false pour les closes.
+          schema:
+            type: boolean
+        - name: partner_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: lead_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: q
+          in: query
+          required: false
+          description: Recherche partielle sur le titre.
+          schema:
+            type: string
+            maxLength: 255
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Page d'opportunités.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Opportunity'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createOpportunity
+      tags: [Opportunités]
+      summary: Ouvrir une opportunité
+      description: >
+        Nécessite crm.opportunity.create. L'opportunité suit un prospect, un
+        client actif, ou les deux ; un prospect converti prête son client et un
+        prospect disqualifié est refusé. Sans probabilité, celle de l'étape
+        s'applique. Publie crm.opportunity_created.v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpportunityCreateInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/OpportunityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /opportunities/{opportunity}:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+    get:
+      operationId: getOpportunity
+      tags: [Opportunités]
+      summary: Consulter une opportunité
+      description: Nécessite crm.opportunity.read.
+      responses:
+        '200':
+          $ref: '#/components/responses/OpportunityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateOpportunity
+      tags: [Opportunités]
+      summary: Modifier une opportunité
+      description: >
+        Nécessite crm.opportunity.update. L'étape change par /stage, /win et
+        /lose. Une opportunité gagnée ou perdue répond 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpportunityUpdateInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/OpportunityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /opportunities/{opportunity}/stage:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+    post:
+      operationId: moveOpportunityStage
+      tags: [Opportunités]
+      summary: Changer l'étape d'une opportunité ouverte
+      description: >
+        Nécessite crm.opportunity.update. Seules les étapes ouvertes sont
+        acceptées ; sans probabilité, celle de l'étape s'applique. Publie
+        crm.opportunity_stage_changed.v1 lorsque l'étape change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stage]
+              properties:
+                stage:
+                  type: string
+                  enum: [prospecting, qualification, proposal, negotiation]
+                probability: { type: [integer, 'null'], minimum: 0, maximum: 100 }
+      responses:
+        '200':
+          $ref: '#/components/responses/OpportunityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /opportunities/{opportunity}/win:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+    post:
+      operationId: winOpportunity
+      tags: [Opportunités]
+      summary: Gagner une opportunité
+      description: >
+        Nécessite crm.opportunity.close. L'opportunité doit être rattachée à un
+        client actif (celui envoyé ici ou celui déjà rattaché). Publie
+        crm.opportunity_won.v1.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                partner_id: { type: [string, 'null'], format: uuid }
+      responses:
+        '200':
+          $ref: '#/components/responses/OpportunityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /opportunities/{opportunity}/lose:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+    post:
+      operationId: loseOpportunity
+      tags: [Opportunités]
+      summary: Perdre une opportunité
+      description: Nécessite crm.opportunity.close. La raison est obligatoire. Publie crm.opportunity_lost.v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/OpportunityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /opportunities/{opportunity}/activities:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+    get:
+      operationId: listOpportunityActivities
+      tags: [Activités]
+      summary: Lister les activités d'une opportunité
+      description: Nécessite crm.activity.read.
+      responses:
+        '200':
+          $ref: '#/components/responses/ActivityList'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addOpportunityActivity
+      tags: [Activités]
+      summary: Ajouter une activité à une opportunité
+      description: Nécessite crm.activity.manage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/ActivityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /activities/{activity}/complete:
+    parameters:
+      - $ref: '#/components/parameters/ActivityId'
+    post:
+      operationId: completeActivity
+      tags: [Activités]
+      summary: Marquer une activité comme faite
+      description: Nécessite crm.activity.manage. Idempotent.
+      responses:
+        '200':
+          $ref: '#/components/responses/ActivityResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /activities/{activity}:
+    parameters:
+      - $ref: '#/components/parameters/ActivityId'
+    delete:
+      operationId: removeActivity
+      tags: [Activités]
+      summary: Supprimer une activité
+      description: Nécessite crm.activity.manage. Le journal d'audit en garde la trace.
+      responses:
+        '204':
+          description: Activité supprimée.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  parameters:
+    LeadId:
+      name: lead
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    OpportunityId:
+      name: opportunity
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ActivityId:
+      name: activity
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PerPage:
+      name: per_page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+  schemas:
+    PageMeta:
+      type: object
+      required: [current_page, per_page, total, last_page]
+      properties:
+        current_page: { type: integer, minimum: 1 }
+        per_page: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        last_page: { type: integer, minimum: 1 }
+    Decimal:
+      type: string
+      pattern: '^-?\d{1,12}\.\d{2}$'
+      description: Montant décimal à deux décimales, transmis en chaîne.
+      examples: ['1500000.00']
+    Currency:
+      type: string
+      pattern: '^[A-Z]{3}$'
+      examples: [XAF]
+    LeadStatus:
+      type: string
+      enum: [new, contacted, qualified, converted, disqualified]
+    LeadSource:
+      type: string
+      enum: [website, referral, event, cold_call, social_media, other]
+    OpportunityStage:
+      type: string
+      enum: [prospecting, qualification, proposal, negotiation, won, lost]
+    ActivityType:
+      type: string
+      enum: [call, email, meeting, task, note]
+    Lead:
+      type: object
+      required: [id, name, source, status, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        company_name: { type: [string, 'null'] }
+        email: { type: [string, 'null'], format: email }
+        phone: { type: [string, 'null'] }
+        source:
+          $ref: '#/components/schemas/LeadSource'
+        status:
+          $ref: '#/components/schemas/LeadStatus'
+        notes: { type: [string, 'null'] }
+        partner_id: { type: [string, 'null'], format: uuid, description: 'Client du module Partenaires après conversion.' }
+        converted_at: { type: [string, 'null'], format: date-time }
+        disqualified_reason: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    LeadCreateInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 255 }
+        company_name: { type: [string, 'null'], maxLength: 255 }
+        email: { type: [string, 'null'], format: email }
+        phone: { type: [string, 'null'], maxLength: 50 }
+        source:
+          $ref: '#/components/schemas/LeadSource'
+        status: { type: string, enum: [new, contacted, qualified], default: new }
+        notes: { type: [string, 'null'], maxLength: 5000 }
+    LeadUpdateInput:
+      type: object
+      description: Seuls les champs envoyés sont pris en compte.
+      properties:
+        name: { type: string, maxLength: 255 }
+        company_name: { type: [string, 'null'], maxLength: 255 }
+        email: { type: [string, 'null'], format: email }
+        phone: { type: [string, 'null'], maxLength: 50 }
+        source:
+          $ref: '#/components/schemas/LeadSource'
+        status: { type: string, enum: [new, contacted, qualified] }
+        notes: { type: [string, 'null'], maxLength: 5000 }
+    LeadConvertInput:
+      type: object
+      required: [partner_id]
+      properties:
+        partner_id: { type: string, format: uuid }
+        opportunity:
+          type: [object, 'null']
+          description: Opportunité à ouvrir pour le client, facultative.
+          required: [title]
+          properties:
+            title: { type: string, maxLength: 255 }
+            amount: { type: [string, number, 'null'], description: 'Deux décimales au plus.' }
+            currency: { type: [string, 'null'], pattern: '^[A-Za-z]{3}$' }
+            stage: { type: string, enum: [prospecting, qualification, proposal, negotiation] }
+            expected_close_date: { type: [string, 'null'], format: date }
+    ReasonInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, maxLength: 500 }
+    Opportunity:
+      type: object
+      required: [id, title, stage, amount, currency, probability, weighted_amount, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        lead_id: { type: [string, 'null'], format: uuid }
+        partner_id: { type: [string, 'null'], format: uuid }
+        stage:
+          $ref: '#/components/schemas/OpportunityStage'
+        amount:
+          $ref: '#/components/schemas/Decimal'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        probability: { type: integer, minimum: 0, maximum: 100 }
+        weighted_amount:
+          $ref: '#/components/schemas/Decimal'
+        expected_close_date: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'] }
+        closed_at: { type: [string, 'null'], format: date-time }
+        lost_reason: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    OpportunityCreateInput:
+      type: object
+      required: [title]
+      description: lead_id ou partner_id est obligatoire.
+      properties:
+        title: { type: string, maxLength: 255 }
+        lead_id: { type: [string, 'null'], format: uuid }
+        partner_id: { type: [string, 'null'], format: uuid }
+        stage: { type: string, enum: [prospecting, qualification, proposal, negotiation], default: prospecting }
+        amount: { type: [string, number, 'null'], description: 'Deux décimales au plus, jamais négatif.' }
+        currency: { type: [string, 'null'], pattern: '^[A-Za-z]{3}$', description: 'Devise par défaut du CRM si absente (XAF).' }
+        probability: { type: [integer, 'null'], minimum: 0, maximum: 100 }
+        expected_close_date: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'], maxLength: 5000 }
+    OpportunityUpdateInput:
+      type: object
+      description: Seuls les champs envoyés sont pris en compte.
+      properties:
+        title: { type: string, maxLength: 255 }
+        partner_id: { type: [string, 'null'], format: uuid }
+        amount: { type: [string, number, 'null'] }
+        currency: { type: [string, 'null'], pattern: '^[A-Za-z]{3}$' }
+        probability: { type: [integer, 'null'], minimum: 0, maximum: 100 }
+        expected_close_date: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'], maxLength: 5000 }
+    PipelineTotal:
+      type: object
+      required: [currency, amount, weighted_amount]
+      properties:
+        currency:
+          $ref: '#/components/schemas/Currency'
+        amount:
+          $ref: '#/components/schemas/Decimal'
+        weighted_amount:
+          $ref: '#/components/schemas/Decimal'
+    Pipeline:
+      type: object
+      required: [stages, open_count]
+      properties:
+        open_count: { type: integer, minimum: 0 }
+        stages:
+          type: array
+          items:
+            type: object
+            required: [stage, count, totals]
+            properties:
+              stage:
+                $ref: '#/components/schemas/OpportunityStage'
+              count: { type: integer, minimum: 0 }
+              totals:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PipelineTotal'
+    Activity:
+      type: object
+      required: [id, type, subject, is_overdue, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        lead_id: { type: [string, 'null'], format: uuid }
+        opportunity_id: { type: [string, 'null'], format: uuid }
+        type:
+          $ref: '#/components/schemas/ActivityType'
+        subject: { type: string }
+        description: { type: [string, 'null'] }
+        due_at: { type: [string, 'null'], format: date-time }
+        completed_at: { type: [string, 'null'], format: date-time }
+        is_overdue: { type: boolean }
+        created_at: { type: string, format: date-time }
+    ActivityInput:
+      type: object
+      required: [type, subject]
+      properties:
+        type:
+          $ref: '#/components/schemas/ActivityType'
+        subject: { type: string, maxLength: 255 }
+        description: { type: [string, 'null'], maxLength: 5000 }
+        due_at: { type: [string, 'null'], format: date-time }
+        completed: { type: boolean, default: false }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        correlation_id: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+  responses:
+    LeadResponse:
+      description: Un prospect.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Lead'
+    OpportunityResponse:
+      description: Une opportunité.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Opportunity'
+    ActivityResponse:
+      description: Une activité.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/Activity'
+    ActivityList:
+      description: Activités, celles à faire d'abord.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+    Problem:
+      description: Erreur au format RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
