@@ -20,11 +20,11 @@
     "dependencies": {
         "required": {
             "afree_base": "^1.0",
-            "afree_partners": "0.1.0",
-            "afree_catalog": "0.1.0"
+            "afree_partners": "^0.1",
+            "afree_catalog": "^0.1"
         },
         "optional": {
-            "afree_inventory": "0.1.0"
+            "afree_inventory": "^0.1"
         }
     },
     "permissions": [
