@@ -132,5 +132,4 @@ final class LeaveRequestWebController
 
         return $input['comment'] ?? null;
     }
-
 }
