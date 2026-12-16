@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 final class DepartmentController
 {
@@ -47,8 +48,8 @@ final class DepartmentController
                 Rule::unique('org_departments', 'code')->where('organization_id', $orgContext->require()),
             ],
             'name' => ['required', 'string', 'max:120'],
-            'site_id' => ['nullable', 'uuid'],
-            'parent_id' => ['nullable', 'uuid'],
+            'site_id' => ['nullable', 'uuid', Rule::exists('org_sites', 'id')->where('organization_id', $orgContext->require())],
+            'parent_id' => ['nullable', 'uuid', Rule::exists('org_departments', 'id')->where('organization_id', $orgContext->require())],
         ]);
 
         $input = InputSanitizer::cleanArray($input, ['name']);
@@ -63,17 +64,23 @@ final class DepartmentController
         return new JsonResponse(['data' => $department->toApiArray()], 201);
     }
 
-    public function update(Request $request, string $departmentId, AuditTrail $audit): JsonResponse
+    public function update(Request $request, string $departmentId, AuditTrail $audit, OrganizationContext $orgContext): JsonResponse
     {
         $department = Department::query()->findOrFail($departmentId);
 
         /** @var array<string, mixed> $input */
         $input = $request->validate([
             'name' => ['sometimes', 'string', 'max:120'],
-            'site_id' => ['nullable', 'uuid'],
-            'parent_id' => ['nullable', 'uuid'],
+            'site_id' => ['nullable', 'uuid', Rule::exists('org_sites', 'id')->where('organization_id', $orgContext->require())],
+            'parent_id' => ['nullable', 'uuid', Rule::exists('org_departments', 'id')->where('organization_id', $orgContext->require())],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        if (($input['parent_id'] ?? null) === $department->id) {
+            throw ValidationException::withMessages([
+                'parent_id' => __('org::ui.departments.self_parent'),
+            ]);
+        }
 
         $input = InputSanitizer::cleanArray($input, ['name']);
 
