@@ -113,6 +113,26 @@ final class InventoryStockWiringTest extends TestCase
         $this->assertSame('4.000', $this->onHand());
     }
 
+    public function test_a_movement_rejects_sql_injection_in_quantity(): void
+    {
+        $token = $this->tokenFor('stock@acme.test');
+        $this->move($token, 'in', '10');
+        $this->forgetAuthentication();
+
+        $this->withToken($token)->postJson(self::URL.'/movements', [
+            'product_id' => $this->rice,
+            'warehouse_id' => $this->warehouse,
+            'type' => 'in',
+            'quantity' => '1; DROP TABLE inventory_stock_levels;--',
+        ])->assertUnprocessable();
+
+        $this->assertSame('10.000', $this->onHand());
+        $this->assertDatabaseHas('inventory_stock_levels', [
+            'product_id' => $this->rice,
+            'warehouse_id' => $this->warehouse,
+        ]);
+    }
+
     public function test_a_movement_under_the_minimum_sends_one_alert(): void
     {
         $token = $this->tokenFor('stock@acme.test');

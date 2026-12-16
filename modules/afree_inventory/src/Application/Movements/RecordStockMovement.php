@@ -44,13 +44,13 @@ final class RecordStockMovement
             if ($outgoing) {
                 $updated = $query
                     ->whereRaw('quantity_on_hand - quantity_reserved >= CAST( ? AS DECIMAL(14,3))', [$quantity])
-                    ->update(['quantity_on_hand' => DB::raw('quantity_on_hand - '.$quantity)]);
+                    ->decrement('quantity_on_hand', $quantity);
                 if ($updated === 0) {
                     // À remplacer par Contracts\Exceptions\InsufficientStock (Megane).
                     throw new \DomainException('inventory.insufficient_stock');
                 }
             } else {
-                $query->update(['quantity_on_hand' => DB::raw('quantity_on_hand + '.$quantity)]);
+                $query->increment('quantity_on_hand', $quantity);
             }
 
             $movement = StockMovement::query()->create([
