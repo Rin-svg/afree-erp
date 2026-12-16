@@ -133,10 +133,4 @@ final class LeaveRequestWebController
         return $input['comment'] ?? null;
     }
 
-    private function userId(Request $request): ?string
-    {
-        $id = $request->user()?->getAuthIdentifier();
-
-        return $id === null ? null : (string) $id;
-    }
 }
