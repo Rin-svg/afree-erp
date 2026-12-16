@@ -61,6 +61,8 @@
             "id": "org.section",
             "label": "Organisation",
             "path": "/org",
+            "route": "org.web.index",
+            "permission": "org.site.read",
             "icon": "building",
             "order": 100
         },
