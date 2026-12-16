@@ -26,6 +26,12 @@ return static function (DeptracConfig $config): void {
     $partnersInternal = Layer::withName('PartnersInternal')->collectors(
         ClassLikeConfig::create('^Afree\\\\Partners\\\\(?!Contracts\\\\)'),
     );
+    $serviceContracts = Layer::withName('ServiceContracts')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Service\\\\Contracts\\\\'),
+    );
+    $serviceInternal = Layer::withName('ServiceInternal')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Service\\\\(?!Contracts\\\\)'),
+    );
     $crmContracts = Layer::withName('CrmContracts')->collectors(
         ClassLikeConfig::create('^Afree\\\\Crm\\\\Contracts\\\\'),
     );
@@ -44,11 +50,27 @@ return static function (DeptracConfig $config): void {
     $billingInternal = Layer::withName('BillingInternal')->collectors(
         ClassLikeConfig::create('^Afree\\\\Billing\\\\(?!Contracts\\\\)'),
     );
+    $orgContracts = Layer::withName('OrgContracts')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Org\\\\Contracts\\\\'),
+    );
+    $orgInternal = Layer::withName('OrgInternal')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Org\\\\(?!Contracts\\\\)'),
+    );
 
     $config
-        ->paths('./app', './packages/afree-base/src', './modules/afree_demo/src', './modules/afree_partners/src', './modules/afree_crm/src', './modules/afree_catalog/src', './modules/afree_billing/src')
+        ->paths(
+            './app',
+            './packages/afree-base/src',
+            './modules/afree_demo/src',
+            './modules/afree_org/src',
+            './modules/afree_partners/src',
+            './modules/afree_service/src',
+            './modules/afree_crm/src',
+            './modules/afree_catalog/src',
+            './modules/afree_billing/src',
+        )
         ->cacheFile('./storage/framework/cache/deptrac.cache')
-        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $crmContracts, $crmInternal, $catalogContracts, $catalogInternal, $billingContracts, $billingInternal)
+        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $serviceContracts, $serviceInternal, $crmContracts, $crmInternal, $orgContracts, $orgInternal, $catalogContracts, $catalogInternal, $billingContracts, $billingInternal)
         ->rulesets(
             Ruleset::forLayer($baseContracts)->accesses($baseContracts),
             Ruleset::forLayer($baseInternal)->accesses($baseInternal, $baseContracts),
@@ -56,8 +78,13 @@ return static function (DeptracConfig $config): void {
             Ruleset::forLayer($demoInternal)->accesses($demoInternal, $demoContracts, $baseContracts),
             Ruleset::forLayer($partnersContracts)->accesses($partnersContracts, $baseContracts),
             Ruleset::forLayer($partnersInternal)->accesses($partnersInternal, $partnersContracts, $baseContracts),
+            Ruleset::forLayer($serviceContracts)->accesses($serviceContracts, $baseContracts),
+            Ruleset::forLayer($serviceInternal)->accesses($serviceInternal, $serviceContracts, $partnersContracts, $baseContracts),
+            // The CRM reaches afree_partners only through its public contract.
             Ruleset::forLayer($crmContracts)->accesses($crmContracts, $baseContracts),
             Ruleset::forLayer($crmInternal)->accesses($crmInternal, $crmContracts, $partnersContracts, $baseContracts),
+            Ruleset::forLayer($orgContracts)->accesses($orgContracts, $baseContracts),
+            Ruleset::forLayer($orgInternal)->accesses($orgInternal, $orgContracts, $baseContracts),
             Ruleset::forLayer($catalogContracts)->accesses($catalogContracts, $baseContracts),
             Ruleset::forLayer($catalogInternal)->accesses($catalogInternal, $catalogContracts, $baseContracts),
             Ruleset::forLayer($billingContracts)->accesses($billingContracts, $baseContracts),
