@@ -206,4 +206,60 @@ final class HrWebManagementTest extends TestCase
             ->assertSessionHas('status', __('hr::ui.messages.leave_cancelled'));
         $this->assertDatabaseHas('hr_leave_requests', ['id' => $second->id, 'status' => 'cancelled']);
     }
+
+    public function test_attendance_can_be_recorded_from_the_web_interface(): void
+    {
+        $token = $this->tokenFor($this->acme, self::ALL_PERMISSIONS);
+        $employee = $this->createEmployee($token, ['first_name' => 'Awa', 'last_name' => 'Bella']);
+        $this->forgetAuthentication();
+
+        $this->actingAs($this->admin)->get(route('hr.attendances.index'))
+            ->assertOk()
+            ->assertSee(__('hr::ui.attendances.record_title'));
+
+        $this->actingAs($this->admin)->post(route('hr.attendances.store'), [
+            'employee_id' => $employee,
+            'work_date' => '2026-11-02',
+            'status' => 'present',
+            'check_in' => '08:00',
+            'check_out' => '17:00',
+            'note' => 'Journée complète',
+        ])->assertRedirect(route('hr.attendances.index'))
+            ->assertSessionHas('status', __('hr::ui.messages.attendance_recorded'));
+
+        $this->assertSame(1, DB::table('hr_attendances')->count());
+
+        $this->actingAs($this->admin)->get(route('hr.attendances.index'))
+            ->assertOk()
+            ->assertSee('2026-11-02')
+            ->assertSee('Awa Bella')
+            ->assertSee(__('hr::ui.attendance_status.present'));
+
+        // Une absence ne peut pas porter d'heures.
+        $this->actingAs($this->admin)
+            ->from(route('hr.attendances.index'))
+            ->post(route('hr.attendances.store'), [
+                'employee_id' => $employee,
+                'work_date' => '2026-11-03',
+                'status' => 'absent',
+                'check_in' => '08:00',
+            ])
+            ->assertRedirect(route('hr.attendances.index'))
+            ->assertSessionHasErrors('hr');
+
+        $this->assertSame(1, DB::table('hr_attendances')->count());
+    }
+
+    public function test_attendance_web_screens_check_permissions(): void
+    {
+        $employee = $this->createEmployee($this->tokenFor($this->acme, self::ALL_PERMISSIONS));
+        $reader = $this->userIn($this->acme, ['hr.attendance.read']);
+
+        $this->actingAs($reader)->get(route('hr.attendances.index'))->assertOk();
+        $this->actingAs($reader)->post(route('hr.attendances.store'), [
+            'employee_id' => $employee,
+            'work_date' => '2026-11-02',
+            'status' => 'present',
+        ])->assertForbidden();
+    }
 }
