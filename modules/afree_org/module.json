@@ -88,6 +88,7 @@
     },
     "routes": {
         "api": "routes/api.php",
+        "web": "routes/web.php",
         "prefix": "org"
     },
     "migrations": "migrations",
