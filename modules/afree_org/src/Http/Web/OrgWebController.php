@@ -15,7 +15,10 @@ final class OrgWebController
 {
     public function index(): View
     {
-        return view('afree_org::index', [
+        /** @var view-string $view */
+        $view = 'afree_org::index';
+
+        return view($view, [
             'profile' => CompanyProfile::query()->first(),
             'sites' => Site::query()->orderBy('code')->limit(50)->get(),
             'departments' => Department::query()->orderBy('code')->limit(50)->get(),
