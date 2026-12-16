@@ -4,6 +4,10 @@ Toutes les évolutions notables du module `afree_hr` sont consignées ici.
 
 ## [Non publié]
 
+### Modifié
+- Réécriture des parties 3 (congés) et 4 (présences) : nouveaux cas d'usage `ManageLeaveTypes`, `SubmitLeaveRequest`, `DecideLeaveRequest`, `CancelLeaveRequest`, `LeaveBalance`, `SearchLeaveRequests`, `AttendanceRegister`, `AttendanceSummary` et `SearchAttendances`.
+- L'API, les règles de gestion et les événements publics restent inchangés.
+
 ### Ajouté
 - Squelette du module et enregistrement comme paquet Composer local.
 - Manifeste : permissions `hr.*`, section de menu et événements publiés.

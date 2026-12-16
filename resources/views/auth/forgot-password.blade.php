@@ -7,11 +7,12 @@
     <title>{{ __('ui.auth.forgot_title') }} | Afree-ERP</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('afree-mark.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/brand-mark.css') }}">
 </head>
 <body>
 <main class="login-shell">
     <section class="welcome-panel">
-        <a class="brand" href="{{ route('login') }}"><span class="brand-mark" aria-hidden="true"><img src="{{ asset('afree-mark.svg') }}" width="24" height="24" alt=""></span><span>Afree-ERP<small>{{ __('ui.brand.tagline') }}</small></span></a>
+        <a class="brand" href="{{ route('login') }}"><x-brand-mark /><span>Afree-ERP<small>{{ __('ui.brand.tagline') }}</small></span></a>
         <div class="welcome-copy">
             <p class="eyebrow">{{ __('ui.auth.recovery_eyebrow') }}</p>
             <h1>{{ __('ui.auth.recovery_title') }} <span>{{ __('ui.auth.recovery_highlight') }}</span></h1>

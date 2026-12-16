@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Afree\Hr\Http;
 
+use Afree\Hr\Application\Attendance\AttendanceRegister;
 use Afree\Hr\Application\Attendance\AttendanceSummary;
-use Afree\Hr\Application\Attendance\ListAttendances;
-use Afree\Hr\Application\Attendance\RecordAttendance;
+use Afree\Hr\Application\Attendance\SearchAttendances;
 use Afree\Hr\Application\Employees\EmployeeLookup;
 use Afree\Hr\Domain\AttendanceStatus;
 use Afree\Hr\Infrastructure\Attendance;
@@ -20,7 +20,7 @@ final class AttendanceController
 {
     use MapsHrErrors;
 
-    public function index(Request $request, ListAttendances $listAttendances): JsonResponse
+    public function index(Request $request, SearchAttendances $search): JsonResponse
     {
         /** @var array<string, mixed> $input */
         $input = $request->validate([
@@ -30,7 +30,7 @@ final class AttendanceController
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
         ]);
 
-        $page = $listAttendances([
+        $page = $search([
             'employee_id' => is_string($input['employee_id'] ?? null) ? $input['employee_id'] : null,
             'from' => is_string($input['from'] ?? null) ? $input['from'] : null,
             'to' => is_string($input['to'] ?? null) ? $input['to'] : null,
@@ -40,7 +40,7 @@ final class AttendanceController
         return $this->paginated($page, static fn (Attendance $attendance): array => $attendance->toApiArray());
     }
 
-    public function store(Request $request, RecordAttendance $recordAttendance): JsonResponse
+    public function store(Request $request, AttendanceRegister $register): JsonResponse
     {
         /** @var array{employee_id: string, work_date: string, status: string, check_in?: string|null, check_out?: string|null, note?: string|null} $input */
         $input = $request->validate([
@@ -51,7 +51,7 @@ final class AttendanceController
             'check_out' => ['sometimes', 'nullable', 'date_format:H:i'],
             'note' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
-        $attendance = $this->mapErrors(static fn (): Attendance => $recordAttendance($input), fromBody: true);
+        $attendance = $this->mapErrors(static fn (): Attendance => $register($input), fromBody: true);
 
         return new JsonResponse(['data' => $attendance->toApiArray()], 201);
     }
