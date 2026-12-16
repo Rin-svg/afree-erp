@@ -12,6 +12,5 @@ final readonly class PurchaseOrderApproved
         public string $orderId,
         public string $approvedBy,
         public DateTimeImmutable $occurredAt,
-    ) {
-    }
+    ) {}
 }

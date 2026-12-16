@@ -15,6 +15,5 @@ final readonly class PurchaseOrderCreated
         public string $totalAmount,
         public string $currency,
         public DateTimeImmutable $occurredAt,
-    ) {
-    }
+    ) {}
 }

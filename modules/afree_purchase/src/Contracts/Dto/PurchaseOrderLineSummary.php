@@ -14,6 +14,5 @@ final readonly class PurchaseOrderLineSummary
         public string $quantityReceived,
         public string $unitPrice,
         public string $lineTotal,
-    ) {
-    }
+    ) {}
 }

@@ -7,7 +7,7 @@ namespace Afree\Purchase\Contracts\Dto;
 final readonly class PurchaseOrderSummary
 {
     /**
-     * @param list<PurchaseOrderLineSummary> $lines
+     * @param  list<PurchaseOrderLineSummary>  $lines
      */
     public function __construct(
         public string $id,
@@ -19,6 +19,5 @@ final readonly class PurchaseOrderSummary
         public string $currency,
         public ?string $expectedDeliveryDate,
         public array $lines,
-    ) {
-    }
+    ) {}
 }

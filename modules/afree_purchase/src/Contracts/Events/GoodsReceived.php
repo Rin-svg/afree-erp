@@ -14,8 +14,5 @@ final readonly class GoodsReceived
         public string $warehouseId,
         public bool $isComplete,
         public DateTimeImmutable $occurredAt,
-    ) {
-    }
+    ) {}
 }
-
-

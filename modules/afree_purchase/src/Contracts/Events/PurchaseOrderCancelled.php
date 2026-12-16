@@ -12,6 +12,5 @@ final readonly class PurchaseOrderCancelled
         public string $orderId,
         public ?string $reason,
         public DateTimeImmutable $occurredAt,
-    ) {
-    }
+    ) {}
 }
