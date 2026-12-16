@@ -18,15 +18,7 @@ final class SiteController
     public function index(Request $request): JsonResponse
     {
         $query = Site::query();
-        $search = InputSanitizer::cleanText($request->string('q')->toString());
-
-        if ($search !== null && $search !== '') {
-            $pattern = InputSanitizer::likePattern($search);
-            $query->where(static function ($builder) use ($pattern): void {
-                $builder->whereRaw("LOWER(code) LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern]);
-            });
-        }
+        InputSanitizer::applyLikeSearch($query, $request->string('q')->toString(), ['code', 'name']);
 
         $sites = $query->orderBy('code')->limit(100)->get();
 

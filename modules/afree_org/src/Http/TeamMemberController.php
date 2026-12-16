@@ -6,6 +6,7 @@ namespace Afree\Org\Http;
 
 use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Identity\AccountAdministration;
+use Afree\Base\Contracts\Organizations\OrganizationContext;
 use Afree\Org\Infrastructure\Team;
 use Afree\Org\Infrastructure\TeamMember;
 use Illuminate\Http\JsonResponse;
@@ -19,9 +20,11 @@ final class TeamMemberController
     public function index(string $teamId): JsonResponse
     {
         Team::query()->findOrFail($teamId);
+
         $members = TeamMember::query()
             ->where('team_id', $teamId)
             ->orderBy('created_at')
+            ->limit(200)
             ->get();
 
         return new JsonResponse([
@@ -34,17 +37,21 @@ final class TeamMemberController
         string $teamId,
         AuditTrail $audit,
         AccountAdministration $accounts,
+        OrganizationContext $orgContext,
     ): JsonResponse {
         $team = Team::query()->findOrFail($teamId);
+        $organizationId = $orgContext->require();
 
         /** @var array<string, mixed> $input */
         $input = $request->validate([
             'user_id' => [
                 'required',
                 'uuid',
-                Rule::unique('org_team_members', 'user_id')->where('team_id', $team->id),
+                Rule::unique('org_team_members', 'user_id')
+                    ->where('organization_id', $organizationId)
+                    ->where('team_id', $team->id),
             ],
-            'role' => ['sometimes', 'nullable', 'string', 'max:48'],
+            'role' => ['sometimes', 'string', Rule::in(['lead', 'member', 'viewer'])],
         ]);
 
         $userId = (string) $input['user_id'];
@@ -58,7 +65,7 @@ final class TeamMemberController
             $member = TeamMember::query()->create([
                 'team_id' => $team->id,
                 'user_id' => $userId,
-                'role' => is_string($input['role'] ?? null) && $input['role'] !== '' ? $input['role'] : 'member',
+                'role' => $input['role'] ?? 'member',
             ]);
             $audit->record('org.team.member_added', 'org_team_member', $member->id, [
                 'team_id' => $team->id,

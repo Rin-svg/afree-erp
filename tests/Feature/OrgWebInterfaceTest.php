@@ -71,7 +71,11 @@ final class OrgWebInterfaceTest extends TestCase
         $this->actingAs($admin)->get(route('org.index'))
             ->assertOk()
             ->assertSee(__('org::ui.home.heading'))
-            ->assertSee(__('org::ui.home.sites_title'));
+            ->assertSee(__('org::ui.home.sites_title'))
+            ->assertHeader(
+                'Content-Security-Policy',
+                "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; object-src 'none'",
+            );
 
         $this->get(route('org.profile.edit'))->assertOk()->assertSee(__('org::ui.profile.heading'));
         $this->put(route('org.profile.update'), [
