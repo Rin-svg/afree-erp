@@ -61,6 +61,7 @@
         "web": "routes/web.php",
         "prefix": "purchase"
     },
+    "openapi": "docs/openapi.yaml",
     "migrations": "migrations"
 
 }
