@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a69dade9e7aa8ab3f4a86c4eaee6e334",
+    "content-hash": "e0d05ffb54f8f832a7cb1981324235cf",
     "packages": [
         {
             "name": "afree/base",
@@ -190,6 +190,37 @@
                 "MIT"
             ],
             "description": "Afree-ERP module afree_partners",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "afree/purchase",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/afree_purchase",
+                "reference": "aff14a7f2409b17353e34492835d0c3544f0b386"
+            },
+            "require": {
+                "afree/base": "^1.0",
+                "afree/catalog": "0.1.0",
+                "afree/partners": "0.1.0",
+                "illuminate/database": "^12.0",
+                "illuminate/support": "^12.0",
+                "php": ">=8.3 <8.6"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Afree\\Purchase\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Afree-ERP Purchase module",
             "transport-options": {
                 "symlink": true,
                 "relative": true

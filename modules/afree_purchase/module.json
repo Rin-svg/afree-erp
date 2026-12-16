@@ -1,3 +1,4 @@
+
 {
     "$schema": "../../packages/afree-base/schemas/module.schema.json",
     "id": "afree_purchase",
@@ -53,16 +54,13 @@
             "purchase.goods_received.v1",
             "purchase.order_cancelled.v1"
         ],
-        "subscribes": {
-            "inventory.stock_level_low.v1": "Afree\\Purchase\\Application\\Listeners\\HandleLowStock",
-            "partners.partner_archived.v1": "Afree\\Purchase\\Application\\Listeners\\HandleArchivedPartner"
-        }
+        "subscribes": {}
     },
     "routes": {
         "api": "routes/api.php",
         "web": "routes/web.php",
         "prefix": "purchase"
     },
-    "migrations": "migrations",
-    "openapi": "docs/openapi.yaml"
+    "migrations": "migrations"
+
 }
