@@ -31,7 +31,7 @@ paths:
           schema:
             type: string
             format: uuid
-                - name: warehouse_id
+        - name: warehouse_id
           in: query
           required: false
           schema:
