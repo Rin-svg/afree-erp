@@ -12,8 +12,9 @@
         "afree/demo": "0.1.0",
         "afree/hr": "0.1.0",
         "afree/inventory": "0.1.0",
-        "afree/purchase": "0.1.0",
+        "afree/org": "0.1.0",
         "afree/partners": "0.1.0",
+        "afree/purchase": "0.1.0",
         "afree/reporting": "0.1.0",
         "afree/service": "0.1.0",
         "afree/ui-test": "0.1.0",
@@ -112,6 +113,13 @@
         {
             "type": "path",
             "url": "modules/afree_ui_test",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "modules/afree_org",
             "options": {
                 "symlink": true
             }

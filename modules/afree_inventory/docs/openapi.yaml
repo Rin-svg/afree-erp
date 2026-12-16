@@ -324,6 +324,59 @@ paths:
         '409':
           $ref: '#/components/responses/Problem'
 
+  /stock:
+    get:
+      operationId: inventoryStockList
+      summary: Lister les niveaux de stock
+      description: Nécessite inventory.stock.read.
+      parameters:
+        - name: product
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: warehouse_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Liste paginée des niveaux de stock.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+
+  /movements:
+    post:
+      operationId: inventoryMovementCreate
+      summary: Enregistrer un mouvement de stock
+      description: Nécessite inventory.movement.create.
+      responses:
+        '201':
+          description: Mouvement créé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
 components:
   securitySchemes:
     bearerToken:
