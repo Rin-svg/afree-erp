@@ -18,15 +18,7 @@ final class TeamController
     public function index(Request $request): JsonResponse
     {
         $query = Team::query();
-        $search = InputSanitizer::cleanText($request->string('q')->toString());
-
-        if ($search !== null && $search !== '') {
-            $pattern = InputSanitizer::likePattern($search);
-            $query->where(static function ($builder) use ($pattern): void {
-                $builder->whereRaw("LOWER(code) LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern]);
-            });
-        }
+        InputSanitizer::applyLikeSearch($query, $request->string('q')->toString(), ['code', 'name']);
 
         $teams = $query->orderBy('code')->limit(100)->get();
 
@@ -37,6 +29,8 @@ final class TeamController
 
     public function store(Request $request, AuditTrail $audit, OrganizationContext $orgContext): JsonResponse
     {
+        $orgId = $orgContext->require();
+
         /** @var array<string, mixed> $input */
         $input = $request->validate([
             'code' => [
@@ -44,10 +38,14 @@ final class TeamController
                 'string',
                 'max:32',
                 'regex:/^[A-Za-z0-9_-]+$/',
-                Rule::unique('org_teams', 'code')->where('organization_id', $orgContext->require()),
+                Rule::unique('org_teams', 'code')->where('organization_id', $orgId),
             ],
             'name' => ['required', 'string', 'max:120'],
-            'department_id' => ['nullable', 'uuid'],
+            'department_id' => [
+                'nullable',
+                'uuid',
+                Rule::exists('org_departments', 'id')->where('organization_id', $orgId),
+            ],
             'lead_user_id' => ['nullable', 'uuid'],
         ]);
 

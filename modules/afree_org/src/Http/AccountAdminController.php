@@ -11,18 +11,14 @@ use Afree\Org\Support\InputSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 final class AccountAdminController
 {
     public function index(Request $request): JsonResponse
     {
         $query = AccountAssignment::query();
-        $search = InputSanitizer::cleanText($request->string('q')->toString());
-
-        if ($search !== null && $search !== '') {
-            $pattern = InputSanitizer::likePattern($search);
-            $query->whereRaw("LOWER(COALESCE(job_title, '')) LIKE ? ESCAPE '!'", [$pattern]);
-        }
+        InputSanitizer::applyLikeSearch($query, $request->string('q')->toString(), ['job_title']);
 
         $accounts = $query->orderBy('created_at')->limit(100)->get();
 
@@ -33,17 +29,26 @@ final class AccountAdminController
 
     public function upsert(Request $request, AuditTrail $audit, OrganizationContext $orgContext): JsonResponse
     {
+        $orgId = $orgContext->require();
+
         /** @var array<string, mixed> $input */
         $input = $request->validate([
             'user_id' => ['required', 'uuid'],
-            'site_id' => ['nullable', 'uuid'],
-            'department_id' => ['nullable', 'uuid'],
+            'site_id' => [
+                'nullable',
+                'uuid',
+                Rule::exists('org_sites', 'id')->where('organization_id', $orgId),
+            ],
+            'department_id' => [
+                'nullable',
+                'uuid',
+                Rule::exists('org_departments', 'id')->where('organization_id', $orgId),
+            ],
             'job_title' => ['nullable', 'string', 'max:120'],
             'status' => ['sometimes', 'string', 'in:active,suspended'],
         ]);
 
         $input = InputSanitizer::cleanArray($input, ['job_title']);
-        $orgId = $orgContext->require();
 
         $assignment = DB::transaction(static function () use ($orgId, $input, $audit): AccountAssignment {
             $assignment = AccountAssignment::query()->updateOrCreate(
