@@ -58,9 +58,9 @@ final class CreatePurchaseOrder
         $orderTotal = 0.0;
 
         foreach ($lines as $line) {
-            $description = trim((string) ($line['description'] ?? ''));
-            $qty = (float) ($line['quantity_ordered'] ?? 0);
-            $unitPrice = (float) ($line['unit_price'] ?? 0);
+            $description = trim($line['description']);
+            $qty = (float) $line['quantity_ordered'];
+            $unitPrice = (float) $line['unit_price'];
 
             if ($description === '') {
                 throw new InvalidArgumentException('Order line description cannot be empty.');
@@ -131,7 +131,7 @@ final class CreatePurchaseOrder
             supplierId: (string) $order->supplier_id,
             totalAmount: (string) $order->total_amount,
             currency: (string) $order->currency,
-            occurredAt: new DateTimeImmutable(),
+            occurredAt: new DateTimeImmutable,
         ));
 
         return $order;

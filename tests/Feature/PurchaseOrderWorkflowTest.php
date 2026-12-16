@@ -21,6 +21,13 @@ final class PurchaseOrderWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->artisan('afree:modules:activate', ['module' => 'afree_purchase'])->assertSuccessful();
+    }
+
     public function test_full_purchase_order_approval_and_receipt_workflow(): void
     {
         Event::fake([
@@ -96,7 +103,7 @@ final class PurchaseOrderWorkflowTest extends TestCase
             receivedBy: $approverId,
         );
 
-        $this->assertNotNull($partialReceipt->id);
+        $this->assertNotSame('', $partialReceipt->id);
         $this->assertSame(
             PurchaseOrderStatus::PartiallyReceived,
             $approvedOrder->fresh()->status

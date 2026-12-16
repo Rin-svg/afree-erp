@@ -52,7 +52,7 @@ final class ApprovePurchaseOrder
         $this->events->dispatch(new PurchaseOrderApproved(
             orderId: (string) $order->id,
             approvedBy: $approvedBy,
-            occurredAt: new DateTimeImmutable(),
+            occurredAt: new DateTimeImmutable,
         ));
 
         return $order;

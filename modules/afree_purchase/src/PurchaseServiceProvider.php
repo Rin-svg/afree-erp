@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Afree\Purchase;
 
-use Illuminate\Support\ServiceProvider;
+use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 
-final class PurchaseServiceProvider extends ServiceProvider
+final class PurchaseServiceProvider extends ModuleServiceProvider
 {
-    public function register(): void
+    public static function declaredModuleId(): string
     {
-        //
+        return 'afree_purchase';
     }
 
     public function boot(): void
     {
-        $this->loadMigrationsFrom(__DIR__.'/../migrations');
-        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
-        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+        parent::boot();
     }
 }

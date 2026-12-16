@@ -90,8 +90,8 @@ final class RecordGoodsReceipt
             ]);
 
             foreach ($receivedLines as $item) {
-                $lineId = (string) ($item['order_line_id'] ?? '');
-                $qtyToReceive = (float) ($item['quantity_received'] ?? 0);
+                $lineId = $item['order_line_id'];
+                $qtyToReceive = (float) $item['quantity_received'];
 
                 if ($qtyToReceive <= 0.0) {
                     throw new InvalidArgumentException('Received quantity must be greater than zero.');
@@ -157,7 +157,7 @@ final class RecordGoodsReceipt
             receiptId: (string) $receipt->id,
             warehouseId: $warehouseId,
             isComplete: $result['isComplete'],
-            occurredAt: new DateTimeImmutable(),
+            occurredAt: new DateTimeImmutable,
         ));
 
         return $receipt;

@@ -7,7 +7,17 @@ namespace Afree\Purchase\Infrastructure;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $id
+ * @property string $organization_id
+ * @property string $receipt_id
+ * @property string $order_line_id
+ * @property string $quantity_received
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 final class PurchaseReceiptLine extends Model
 {
     use HasUuids;
