@@ -18,12 +18,22 @@ final class ApprovePurchaseOrder
         private readonly Dispatcher $events,
     ) {}
 
-    public function handle(string $orderId, string $approvedBy): PurchaseOrder
-    {
+    public function handle(
+        string $organizationId,
+        string $orderId,
+        string $approvedBy,
+    ): PurchaseOrder {
         /** @var PurchaseOrder $order */
-        $order = DB::transaction(function () use ($orderId, $approvedBy): PurchaseOrder {
+        $order = DB::transaction(function () use (
+            $organizationId,
+            $orderId,
+            $approvedBy,
+        ): PurchaseOrder {
             /** @var PurchaseOrder $order */
-            $order = PurchaseOrder::query()->lockForUpdate()->findOrFail($orderId);
+            $order = PurchaseOrder::query()
+                ->where('organization_id', $organizationId)
+                ->lockForUpdate()
+                ->findOrFail($orderId);
 
             if ($order->created_by !== null && $order->created_by === $approvedBy) {
                 throw new DomainException('The creator of a purchase order cannot approve it.');
@@ -33,7 +43,11 @@ final class ApprovePurchaseOrder
                 ? $order->status
                 : PurchaseOrderStatus::from((string) $order->status);
 
-            $allowedFrom = [PurchaseOrderStatus::Draft, PurchaseOrderStatus::PendingApproval];
+            $allowedFrom = [
+                PurchaseOrderStatus::Draft,
+                PurchaseOrderStatus::PendingApproval,
+            ];
+
             if (! in_array($currentStatus, $allowedFrom, true)) {
                 throw new DomainException(
                     sprintf('Cannot approve purchase order from status "%s".', $currentStatus->value)
@@ -52,7 +66,7 @@ final class ApprovePurchaseOrder
         $this->events->dispatch(new PurchaseOrderApproved(
             orderId: (string) $order->id,
             approvedBy: $approvedBy,
-            occurredAt: new DateTimeImmutable(),
+            occurredAt: new DateTimeImmutable,
         ));
 
         return $order;

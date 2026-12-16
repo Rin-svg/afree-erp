@@ -72,30 +72,47 @@ final class PurchaseOrderController
         return response()->json(['data' => $order], 201);
     }
 
-    public function approve(Request $request, string $order, ApprovePurchaseOrder $useCase): JsonResponse
-    {
+    public function approve(
+        Request $request,
+        string $order,
+        ApprovePurchaseOrder $useCase
+    ): JsonResponse {
         $updated = $this->mapErrors(
-            fn () => $useCase->handle($order, (string) $request->user()->id)
+            fn () => $useCase->handle(
+                organizationId: (string) $request->user()->organization_id,
+                orderId: $order,
+                approvedBy: (string) $request->user()->id,
+            )
         );
 
         return response()->json(['data' => $updated]);
     }
 
-    public function cancel(Request $request, string $order, CancelPurchaseOrder $useCase): JsonResponse
-    {
+    public function cancel(
+        Request $request,
+        string $order,
+        CancelPurchaseOrder $useCase
+    ): JsonResponse {
         $validated = $request->validate([
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
         $updated = $this->mapErrors(
-            fn () => $useCase->handle($order, $validated['reason'] ?? null)
+            fn () => $useCase->handle(
+                organizationId: (string) $request->user()->organization_id,
+                orderId: $order,
+                reason: $validated['reason'] ?? null,
+            )
         );
 
         return response()->json(['data' => $updated]);
     }
 
-    public function receive(Request $request, string $order, RecordGoodsReceipt $useCase): JsonResponse
-    {
+    public function receive(
+        Request $request,
+        string $order,
+        RecordGoodsReceipt $useCase
+    ): JsonResponse {
         $validated = $request->validate([
             'reference' => ['required', 'string', 'max:32'],
             'received_on' => ['required', 'date'],
@@ -107,6 +124,7 @@ final class PurchaseOrderController
         ]);
 
         $receipt = $this->mapErrors(fn () => $useCase->handle(
+            organizationId: (string) $request->user()->organization_id,
             orderId: $order,
             reference: $validated['reference'],
             receivedOn: $validated['received_on'],

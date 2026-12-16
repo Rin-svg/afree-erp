@@ -20,6 +20,14 @@ use Tests\TestCase;
 final class PurchaseOrderWorkflowTest extends TestCase
 {
     use RefreshDatabase;
+    use PurchaseTestHelpers;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->activatePurchase();
+    }
 
     public function test_full_purchase_order_approval_and_receipt_workflow(): void
     {
@@ -66,13 +74,23 @@ final class PurchaseOrderWorkflowTest extends TestCase
         $approveOrder = $this->app->make(ApprovePurchaseOrder::class);
 
         try {
-            $approveOrder->handle((string) $order->id, $creatorId);
+            $approveOrder->handle(
+                $orgId,
+                (string) $order->id,
+                $creatorId,
+            );
+
             $this->fail('Expected DomainException when creator approves own order.');
         } catch (DomainException) {
             // Expected self-approval guard
         }
 
-        $approvedOrder = $approveOrder->handle((string) $order->id, $approverId);
+        $approvedOrder = $approveOrder->handle(
+            $orgId,
+            (string) $order->id,
+            $approverId,
+        );
+
         $this->assertSame(PurchaseOrderStatus::Approved, $approvedOrder->status);
         $this->assertSame($approverId, $approvedOrder->approved_by);
         Event::assertDispatched(PurchaseOrderApproved::class);
@@ -83,6 +101,7 @@ final class PurchaseOrderWorkflowTest extends TestCase
         $recordReceipt = $this->app->make(RecordGoodsReceipt::class);
 
         $partialReceipt = $recordReceipt->handle(
+            organizationId: $orgId,
             orderId: (string) $order->id,
             reference: 'GR-2026-001',
             receivedOn: '2026-12-16',
@@ -97,14 +116,20 @@ final class PurchaseOrderWorkflowTest extends TestCase
         );
 
         $this->assertNotNull($partialReceipt->id);
+
         $this->assertSame(
             PurchaseOrderStatus::PartiallyReceived,
             $approvedOrder->fresh()->status
         );
-        $this->assertSame('4.000', (string) $approvedOrder->fresh()->lines->first()->quantity_received);
+
+        $this->assertSame(
+            '4.000',
+            (string) $approvedOrder->fresh()->lines->first()->quantity_received
+        );
 
         try {
             $recordReceipt->handle(
+                organizationId: $orgId,
                 orderId: (string) $order->id,
                 reference: 'GR-2026-EXCESS',
                 receivedOn: '2026-12-17',
@@ -116,12 +141,14 @@ final class PurchaseOrderWorkflowTest extends TestCase
                 ],
                 warehouseId: $warehouseId,
             );
+
             $this->fail('Expected DomainException when receipt exceeds ordered quantity.');
         } catch (DomainException) {
             // Expected over-receipt guard
         }
 
         $recordReceipt->handle(
+            organizationId: $orgId,
             orderId: (string) $order->id,
             reference: 'GR-2026-002',
             receivedOn: '2026-12-18',
@@ -135,8 +162,14 @@ final class PurchaseOrderWorkflowTest extends TestCase
         );
 
         $finalOrder = $approvedOrder->fresh(['lines']);
+
         $this->assertSame(PurchaseOrderStatus::Received, $finalOrder->status);
-        $this->assertSame('10.000', (string) $finalOrder->lines->first()->quantity_received);
+
+        $this->assertSame(
+            '10.000',
+            (string) $finalOrder->lines->first()->quantity_received
+        );
+
         Event::assertDispatched(GoodsReceived::class);
     }
 
@@ -150,6 +183,7 @@ final class PurchaseOrderWorkflowTest extends TestCase
 
         /** @var CreatePurchaseOrder $createOrder */
         $createOrder = $this->app->make(CreatePurchaseOrder::class);
+
         /** @var RecordGoodsReceipt $recordReceipt */
         $recordReceipt = $this->app->make(RecordGoodsReceipt::class);
 
@@ -173,7 +207,9 @@ final class PurchaseOrderWorkflowTest extends TestCase
         $lineId = (string) $order->lines->first()->id;
 
         $this->expectException(DomainException::class);
+
         $recordReceipt->handle(
+            organizationId: $orgId,
             orderId: (string) $order->id,
             reference: 'GR-DRAFT-FAIL',
             receivedOn: '2026-12-16',
@@ -193,8 +229,10 @@ final class PurchaseOrderWorkflowTest extends TestCase
         $createOrder = $this->app->make(CreatePurchaseOrder::class);
         $approveOrder = $this->app->make(ApprovePurchaseOrder::class);
 
+        $orgId = (string) Str::uuid();
+
         $order = $createOrder->handle(
-            organizationId: (string) Str::uuid(),
+            organizationId: $orgId,
             reference: 'PO-2026-DUP',
             supplierId: (string) Str::uuid(),
             supplierName: 'Acme Supplies',
@@ -210,9 +248,18 @@ final class PurchaseOrderWorkflowTest extends TestCase
             createdBy: (string) Str::uuid(),
         );
 
-        $approveOrder->handle((string) $order->id, (string) Str::uuid());
+        $approveOrder->handle(
+            $orgId,
+            (string) $order->id,
+            (string) Str::uuid(),
+        );
 
         $this->expectException(DomainException::class);
-        $approveOrder->handle((string) $order->id, (string) Str::uuid());
+
+        $approveOrder->handle(
+            $orgId,
+            (string) $order->id,
+            (string) Str::uuid(),
+        );
     }
 }

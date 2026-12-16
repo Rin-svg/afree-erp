@@ -18,12 +18,22 @@ final class CancelPurchaseOrder
         private readonly Dispatcher $events,
     ) {}
 
-    public function handle(string $orderId, ?string $reason = null): PurchaseOrder
-    {
+    public function handle(
+        string $organizationId,
+        string $orderId,
+        ?string $reason = null,
+    ): PurchaseOrder {
         /** @var PurchaseOrder $order */
-        $order = DB::transaction(function () use ($orderId, $reason): PurchaseOrder {
+        $order = DB::transaction(function () use (
+            $organizationId,
+            $orderId,
+            $reason,
+        ): PurchaseOrder {
             /** @var PurchaseOrder $order */
-            $order = PurchaseOrder::query()->lockForUpdate()->findOrFail($orderId);
+            $order = PurchaseOrder::query()
+                ->where('organization_id', $organizationId)
+                ->lockForUpdate()
+                ->findOrFail($orderId);
 
             $currentStatus = $order->status instanceof PurchaseOrderStatus
                 ? $order->status
@@ -36,7 +46,9 @@ final class CancelPurchaseOrder
             }
 
             if ($currentStatus === PurchaseOrderStatus::PartiallyReceived) {
-                throw new DomainException('Cannot cancel a purchase order that has already been partially received.');
+                throw new DomainException(
+                    'Cannot cancel a purchase order that has already been partially received.'
+                );
             }
 
             $order->update([
@@ -51,7 +63,7 @@ final class CancelPurchaseOrder
         $this->events->dispatch(new PurchaseOrderCancelled(
             orderId: (string) $order->id,
             reason: $reason,
-            occurredAt: new DateTimeImmutable(),
+            occurredAt: new DateTimeImmutable,
         ));
 
         return $order;

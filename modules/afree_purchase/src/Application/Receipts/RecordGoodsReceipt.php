@@ -30,6 +30,7 @@ final class RecordGoodsReceipt
      * }> $receivedLines
      */
     public function handle(
+        string $organizationId,
         string $orderId,
         string $reference,
         string $receivedOn,
@@ -48,6 +49,7 @@ final class RecordGoodsReceipt
 
         /** @var array{receipt: PurchaseReceipt, isComplete: bool} $result */
         $result = DB::transaction(function () use (
+            $organizationId,
             $orderId,
             $reference,
             $receivedOn,
@@ -57,6 +59,7 @@ final class RecordGoodsReceipt
         ): array {
             /** @var PurchaseOrder $order */
             $order = PurchaseOrder::query()
+                ->where('organization_id', $organizationId)
                 ->with('lines')
                 ->lockForUpdate()
                 ->findOrFail($orderId);
@@ -72,7 +75,10 @@ final class RecordGoodsReceipt
 
             if (! $canReceive) {
                 throw new DomainException(
-                    sprintf('Cannot record goods receipt when order status is "%s".', $currentStatus->value)
+                    sprintf(
+                        'Cannot record goods receipt when order status is "%s".',
+                        $currentStatus->value
+                    )
                 );
             }
 
@@ -94,11 +100,15 @@ final class RecordGoodsReceipt
                 $qtyToReceive = (float) ($item['quantity_received'] ?? 0);
 
                 if ($qtyToReceive <= 0.0) {
-                    throw new InvalidArgumentException('Received quantity must be greater than zero.');
+                    throw new InvalidArgumentException(
+                        'Received quantity must be greater than zero.'
+                    );
                 }
 
                 if (! isset($linesById[$lineId])) {
-                    throw new InvalidArgumentException("Order line {$lineId} does not belong to order {$order->id}.");
+                    throw new InvalidArgumentException(
+                        "Order line {$lineId} does not belong to order {$order->id}."
+                    );
                 }
 
                 $orderLine = $linesById[$lineId];
@@ -108,7 +118,13 @@ final class RecordGoodsReceipt
 
                 if ($newReceived > round($ordered + 0.0001, 3)) {
                     throw new DomainException(
-                        sprintf('Cannot receive %.3f for line %s; ordered is %.3f and received is %.3f.', $qtyToReceive, $lineId, $ordered, $alreadyReceived)
+                        sprintf(
+                            'Cannot receive %.3f for line %s; ordered is %.3f and received is %.3f.',
+                            $qtyToReceive,
+                            $lineId,
+                            $ordered,
+                            $alreadyReceived
+                        )
                     );
                 }
 
@@ -119,14 +135,20 @@ final class RecordGoodsReceipt
                 ]);
 
                 $orderLine->update([
-                    'quantity_received' => number_format(min($ordered, $newReceived), 3, '.', ''),
+                    'quantity_received' => number_format(
+                        min($ordered, $newReceived),
+                        3,
+                        '.',
+                        ''
+                    ),
                 ]);
             }
 
             $order->refresh()->load('lines');
 
             $allLinesComplete = $order->lines->every(
-                static fn (PurchaseOrderLine $l): bool => (float) $l->quantity_received >= (float) $l->quantity_ordered
+                static fn (PurchaseOrderLine $line): bool =>
+                    (float) $line->quantity_received >= (float) $line->quantity_ordered
             );
 
             $order->update([
@@ -136,8 +158,10 @@ final class RecordGoodsReceipt
             ]);
 
             $stockReceiverClass = 'Afree\\Inventory\\Contracts\\Services\\StockReceiver';
+
             if ($this->container->bound($stockReceiverClass)) {
                 $stockReceiver = $this->container->make($stockReceiverClass);
+
                 if (method_exists($stockReceiver, 'receiveFromPurchase')) {
                     $stockReceiver->receiveFromPurchase($order, $receipt);
                 }
@@ -157,7 +181,7 @@ final class RecordGoodsReceipt
             receiptId: (string) $receipt->id,
             warehouseId: $warehouseId,
             isComplete: $result['isComplete'],
-            occurredAt: new DateTimeImmutable(),
+            occurredAt: new DateTimeImmutable,
         ));
 
         return $receipt;

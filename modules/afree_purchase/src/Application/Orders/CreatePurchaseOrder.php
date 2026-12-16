@@ -131,7 +131,7 @@ final class CreatePurchaseOrder
             supplierId: (string) $order->supplier_id,
             totalAmount: (string) $order->total_amount,
             currency: (string) $order->currency,
-            occurredAt: new DateTimeImmutable(),
+            occurredAt: new DateTimeImmutable,
         ));
 
         return $order;
