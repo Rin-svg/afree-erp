@@ -12,7 +12,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 final class PurchaseOrderApiTest extends TestCase
@@ -55,7 +54,7 @@ final class PurchaseOrderApiTest extends TestCase
         $approver = clone $creator;
         $approver->id = $approverId;
 
-        Sanctum::actingAs($creator);
+        $this->actingAs($creator, 'sanctum');
 
         $createResponse = $this->postJson('/v1/purchase/orders', [
             'reference' => 'PO-API-001',
@@ -86,7 +85,7 @@ final class PurchaseOrderApiTest extends TestCase
         $this->postJson("/v1/purchase/orders/{$orderId}/approve")
             ->assertStatus(409);
 
-        Sanctum::actingAs($approver);
+        $this->actingAs($approver, 'sanctum');
 
         $this->postJson("/v1/purchase/orders/{$orderId}/approve")
             ->assertOk()
