@@ -47,7 +47,8 @@ final class BillingRecords
         return $receipt ?? throw BillingNotFound::receipt($receiptId);
     }
 
-    public function lines(BillingOrder $order): \Illuminate\Database\Eloquent\Collection
+    /** @return Collection<int, BillingOrderLine> */
+    public function lines(BillingOrder $order): Collection
     {
         return BillingOrderLine::query()
             ->where('order_id', $order->id)
@@ -56,7 +57,8 @@ final class BillingRecords
             ->get();
     }
 
-    public function receipts(BillingOrder $order): \Illuminate\Database\Eloquent\Collection
+    /** @return Collection<int, BillingReceipt> */
+    public function receipts(BillingOrder $order): Collection
     {
         return BillingReceipt::query()
             ->where('order_id', $order->id)
