@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Afree\Inventory\Http\AdjustmentController;
+use Afree\Inventory\Http\Controllers\MovementController;
+use Afree\Inventory\Http\Controllers\StockController;
 use Afree\Inventory\Http\ReservationController;
 use Afree\Inventory\Http\WarehouseController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +39,14 @@ Route::middleware(['auth:sanctum', 'afree.active', 'afree.mfa'])
             ->whereUuid('reservation')
             ->middleware('can:inventory.reservation.manage')
             ->name('inventory.reservations.release');
+
+        // Stocks et mouvements (Maeva)
+        Route::get('/stock', [StockController::class, 'index'])
+            ->middleware('can:inventory.stock.read')
+            ->name('inventory.stock.index');
+        Route::post('/movements', [MovementController::class, 'store'])
+            ->middleware('can:inventory.movement.create')
+            ->name('inventory.movements.store');
 
         // Adjustments and physical inventory (leandrafouda72)
         Route::get('/adjustments', [AdjustmentController::class, 'index'])->middleware('can:inventory.stock.read');
