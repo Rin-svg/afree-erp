@@ -202,6 +202,8 @@ return [
         'self_admin_change' => 'You cannot remove your own administrator access or disable your account.',
         'last_admin' => 'Keep at least one active administrator account in this organization.',
         'mfa_reset_missing' => 'There is no active MFA factor to reset.',
+        'mfa_reset_self' => 'You cannot reset your own MFA factor.',
+        'user_missing' => 'This account does not exist in your organization.',
     ],
     'users' => [
         'title' => 'Organization users',
