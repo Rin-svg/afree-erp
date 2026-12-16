@@ -18,14 +18,18 @@ final class CatalogDomainRulesTest extends TestCase
     {
         $this->assertSame(['storable', 'consumable', 'service'], ProductType::values());
         $this->assertSame(ProductType::Storable, ProductType::from('storable'));
-        $this->assertNull(ProductType::tryFrom('unknown'));
+        /** @var string $unknownType */
+        $unknownType = 'unknown';
+        $this->assertNull(ProductType::tryFrom($unknownType));
     }
 
     public function test_product_status_values(): void
     {
         $this->assertSame(['active', 'archived'], ProductStatus::values());
         $this->assertSame(ProductStatus::Archived, ProductStatus::from('archived'));
-        $this->assertNull(ProductStatus::tryFrom('deleted'));
+        /** @var string $deletedStatus */
+        $deletedStatus = 'deleted';
+        $this->assertNull(ProductStatus::tryFrom($deletedStatus));
     }
 
     #[DataProvider('invalidCases')]

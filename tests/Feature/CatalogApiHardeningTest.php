@@ -8,6 +8,7 @@ use Afree\Base\Authorization\RoleManager;
 use Afree\Base\Identity\User;
 use Afree\Catalog\CatalogServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -307,7 +308,10 @@ final class CatalogApiHardeningTest extends TestCase
             ->json('data.id');
     }
 
-    /** @param array<string, mixed> $data */
+    /**
+     * @param  array<string, mixed>  $data
+     * @return TestResponse<JsonResponse>
+     */
     private function api(string $token, string $method, string $url, array $data = []): TestResponse
     {
         $this->forgetAuthentication();
