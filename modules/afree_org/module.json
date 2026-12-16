@@ -62,6 +62,7 @@
             "label": "Organisation",
             "path": "/org",
             "route": "org.index",
+            "permission": "org.site.read",
             "icon": "building",
             "order": 100
         },

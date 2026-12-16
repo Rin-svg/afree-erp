@@ -16,7 +16,11 @@ final class OrgServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
-        $this->loadViewsFrom(__DIR__.'/../resources/views', 'org');
-        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'org');
+        $views = __DIR__.'/../resources/views';
+        $translations = __DIR__.'/../resources/lang';
+        $this->loadViewsFrom($views, 'org');
+        $this->loadViewsFrom($views, 'afree_org');
+        $this->loadTranslationsFrom($translations, 'org');
+        $this->loadTranslationsFrom($translations, 'afree_org');
     }
 }

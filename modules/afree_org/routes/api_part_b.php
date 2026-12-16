@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Afree\Org\Http\AccountAdminController;
 use Afree\Org\Http\CompanyProfileController;
 use Afree\Org\Http\TeamController;
 use Afree\Org\Http\TeamMemberController;
@@ -17,3 +18,6 @@ Route::name('org.api.teams.members.destroy')->delete('/teams/{teamId}/members/{m
 
 Route::name('org.api.profile.show')->get('/profile', [CompanyProfileController::class, 'show'])->middleware('can:org.profile.manage');
 Route::name('org.api.profile.upsert')->put('/profile', [CompanyProfileController::class, 'upsert'])->middleware('can:org.profile.manage');
+
+Route::name('org.api.accounts.index')->get('/accounts', [AccountAdminController::class, 'index'])->middleware('can:org.account.manage');
+Route::name('org.api.accounts.upsert')->put('/accounts', [AccountAdminController::class, 'upsert'])->middleware('can:org.account.manage');

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Afree\Base\Http\Middleware\SecurityHeaders;
 use Afree\Org\Http\DepartmentController;
-use Afree\Org\Http\Middleware\SecurityHeaders;
 use Afree\Org\Http\SiteController;
 use Illuminate\Support\Facades\Route;
 
