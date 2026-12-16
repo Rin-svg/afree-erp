@@ -7,6 +7,7 @@ parameters:
         - app
         - packages/afree-base/src
         - modules/afree_demo/src
+        - modules/afree_org/src
         - modules/afree_partners/src
         - modules/afree_service/src
         - modules/afree_crm/src
