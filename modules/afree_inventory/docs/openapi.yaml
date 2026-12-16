@@ -25,7 +25,7 @@ paths:
       operationId: inventoryStockList
       summary: Lister les niveaux de stock
       parameters:
-                - name: product
+        - name: product
           in: query
           required: false
           schema:
