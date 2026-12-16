@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a0aeea7f2fe461ed7b4f7c3610fcb8d5",
+    "content-hash": "ac48a612e4e53eebd7a63f633239b7f0",
     "packages": [
         {
             "name": "afree/base",
