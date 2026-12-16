@@ -56,7 +56,7 @@ final class PurchaseOrderApiTest extends TestCase
 
         $this->actingAs($creator, 'sanctum');
 
-        $createResponse = $this->postJson('/v1/purchase/orders', [
+        $createResponse = $this->postJson('/api/v1/purchase/orders', [
             'reference' => 'PO-API-001',
             'supplier_id' => $supplierId,
             'supplier_name' => 'Fournisseur Test',
@@ -78,20 +78,20 @@ final class PurchaseOrderApiTest extends TestCase
         $orderId = (string) $createResponse->json('data.id');
         $createdLineId = (string) $createResponse->json('data.lines.0.id');
 
-        $this->getJson('/v1/purchase/orders')
+        $this->getJson('/api/v1/purchase/orders')
             ->assertOk()
             ->assertJsonFragment(['reference' => 'PO-API-001']);
 
-        $this->postJson("/v1/purchase/orders/{$orderId}/approve")
+        $this->postJson("/api/v1/purchase/orders/{$orderId}/approve")
             ->assertStatus(409);
 
         $this->actingAs($approver, 'sanctum');
 
-        $this->postJson("/v1/purchase/orders/{$orderId}/approve")
+        $this->postJson("/api/v1/purchase/orders/{$orderId}/approve")
             ->assertOk()
             ->assertJsonPath('data.status', 'approved');
 
-        $this->postJson("/v1/purchase/orders/{$orderId}/receipts", [
+        $this->postJson("/api/v1/purchase/orders/{$orderId}/receipts", [
             'reference' => 'GR-API-001',
             'received_on' => '2026-12-16',
             'lines' => [
@@ -102,7 +102,7 @@ final class PurchaseOrderApiTest extends TestCase
             ],
         ])->assertStatus(201);
 
-        $this->postJson("/v1/purchase/orders/{$orderId}/cancel", [
+        $this->postJson("/api/v1/purchase/orders/{$orderId}/cancel", [
             'reason' => 'Déjà reçue',
         ])->assertStatus(409);
     }
