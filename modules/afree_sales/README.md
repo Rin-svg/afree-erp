@@ -103,6 +103,21 @@ Publiés : `sales.quote_created.v1`, `sales.quote_accepted.v1`,
 Écoutés : `inventory.stock_reserved.v1`,
 `inventory.stock_reservation_refused.v1`.
 
+## Interface web
+
+Les écrans vivent sous `/sales` et réutilisent le layout partagé, les mêmes cas
+que l’API et la feuille de style du module (`public/css/sales.css`) :
+
+| Écran | Route | Permission |
+|---|---|---|
+| Vue d’ensemble | `GET /sales` | `sales.quote.read` |
+| Devis : liste, création, fiche, lignes | `/sales/quotes…` | `sales.quote.read`, `sales.quote.create`, `sales.quote.update` |
+| Devis : envoyer, accepter, refuser, annuler | `POST /sales/quotes/{id}/…` | `sales.quote.manage` |
+| Devis : convertir en commande | `POST /sales/quotes/{id}/convert` | `sales.order.create` |
+| Commandes : liste, création, fiche, lignes | `/sales/orders…` | `sales.order.read`, `sales.order.create`, `sales.order.update` |
+| Commandes : valider, annuler, livrer | `POST /sales/orders/{id}/…` | `sales.order.confirm`, `sales.order.cancel`, `sales.delivery.create` |
+| Livraisons : fiche | `GET /sales/deliveries/{id}` | `sales.delivery.read` |
+
 ## Contrat public
 
 `Afree\Sales\Contracts\SalesOrderDirectory` (`exists`, `lookup`) donne aux

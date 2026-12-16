@@ -2,16 +2,16 @@ openapi: 3.0.3
 info:
   title: Afree-ERP — Ventes (afree_sales)
   version: 0.1.0
-  description: |
-    Devis, commandes clients, réservations de stock et livraisons.
-    Toutes les routes demandent un jeton Sanctum, sauf `/health`.
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
+  description: |
+    Devis, commandes clients, réservations de stock et livraisons.
+    Toutes les routes demandent un jeton Sanctum, sauf `/health`.
 servers:
   - url: /api/v1/sales
 security:
-  - bearerAuth: []
+  - bearerToken: []
 tags:
   - name: health
     description: État opérationnel du module Ventes.
@@ -481,7 +481,7 @@ paths:
           description: Bon de livraison introuvable
 components:
   securitySchemes:
-    bearerAuth:
+    bearerToken:
       type: http
       scheme: bearer
       bearerFormat: Sanctum token

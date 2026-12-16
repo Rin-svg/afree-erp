@@ -15,4 +15,5 @@ Première version du module `afree_sales`.
   lignes et de la commande.
 - Livraisons partielles et totales ; numérotation `BL-AAAA-00001`.
 - Contrat public `SalesOrderDirectory` et événements versionnés.
-- API REST documentée dans `docs/openapi.yaml`, aperçu web `/sales`, tests.
+- API REST documentée dans `docs/openapi.yaml`, tests.
+- Écrans web sous `/sales` : vue d’ensemble, devis (liste, création, fiche, lignes, envoi, acceptation, refus, annulation, conversion), commandes (liste, création, fiche, lignes, validation, annulation), livraisons ; traductions françaises et anglaises.
