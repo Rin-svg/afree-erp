@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Afree\Hr\Http\Web\AttendanceWebController;
 use Afree\Hr\Http\Web\EmployeeWebController;
 use Afree\Hr\Http\Web\HrWebController;
 use Afree\Hr\Http\Web\LeaveRequestWebController;
@@ -80,3 +81,11 @@ Route::post('/leave-requests/{leaveRequest}/cancel', [LeaveRequestWebController:
     ->where('leaveRequest', $uuid)
     ->middleware('can:hr.leave.request')
     ->name('hr.leave-requests.cancel');
+
+// Présences
+Route::get('/attendances', [AttendanceWebController::class, 'index'])
+    ->middleware('can:hr.attendance.read')
+    ->name('hr.attendances.index');
+Route::post('/attendances', [AttendanceWebController::class, 'store'])
+    ->middleware('can:hr.attendance.manage')
+    ->name('hr.attendances.store');

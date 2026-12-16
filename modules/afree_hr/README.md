@@ -89,8 +89,9 @@ Chaque écriture est enregistrée dans le journal d'audit.
 - `/hr/leave-types` : types de congé ; création et modification (`hr.leave_type.manage`).
 - `/hr/leave-requests` : demandes de congé avec filtres, validation, refus et annulation (`hr.leave.read`, `hr.leave.approve`, `hr.leave.request`).
 - `/hr/leave-requests/create` : nouvelle demande de congé (`hr.leave.request`).
+- `/hr/attendances` : présences avec filtres par employé et période, saisie journalière (`hr.attendance.read`, `hr.attendance.manage`).
 
-La sortie d'un employé se fait depuis sa fiche (`hr.employee.terminate`). La saisie des présences se fait encore par l'API. Textes dans `resources/lang/fr` et `resources/lang/en` (clés `hr::ui.*`).
+La sortie d'un employé se fait depuis sa fiche (`hr.employee.terminate`). Textes dans `resources/lang/fr` et `resources/lang/en` (clés `hr::ui.*`).
 
 ## Tests
 

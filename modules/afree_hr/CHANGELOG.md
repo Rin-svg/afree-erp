@@ -23,6 +23,7 @@ Toutes les évolutions notables du module `afree_hr` sont consignées ici.
 - Écrans web de gestion des employés : création, modification et enregistrement de la sortie.
 - Écrans web des types de congé : liste, création et modification.
 - Écrans web des demandes de congé : liste filtrée, création, validation, refus et annulation.
+- Écrans web des présences : liste filtrée et saisie journalière.
 - Navigation entre les écrans RH et messages de confirmation.
 - Journal d'audit sur chaque écriture.
 - Tests.
