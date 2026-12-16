@@ -97,6 +97,8 @@ final class PurchaseOrderController
     public function receive(Request $request, string $order, RecordGoodsReceipt $useCase): JsonResponse
     {
         $validated = $request->validate([
+            'reference' => ['required', 'string', 'max:32'],
+            'received_on' => ['required', 'date'],
             'warehouse_id' => ['nullable', 'uuid'],
             'notes' => ['nullable', 'string'],
             'lines' => ['required', 'array', 'min:1'],
@@ -106,9 +108,11 @@ final class PurchaseOrderController
 
         $receipt = $this->mapErrors(fn () => $useCase->handle(
             orderId: $order,
-            lines: $validated['lines'],
+            reference: $validated['reference'],
+            receivedOn: $validated['received_on'],
+            receivedLines: $validated['lines'],
+            warehouseId: $validated['warehouse_id'] ?? '',
             receivedBy: (string) $request->user()->id,
-            warehouseId: $validated['warehouse_id'] ?? null,
             notes: $validated['notes'] ?? null,
         ));
 
