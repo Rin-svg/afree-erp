@@ -147,8 +147,7 @@ final class RecordGoodsReceipt
             $order->refresh()->load('lines');
 
             $allLinesComplete = $order->lines->every(
-                static fn (PurchaseOrderLine $line): bool =>
-                    (float) $line->quantity_received >= (float) $line->quantity_ordered
+                static fn (PurchaseOrderLine $line): bool => (float) $line->quantity_received >= (float) $line->quantity_ordered
             );
 
             $order->update([
