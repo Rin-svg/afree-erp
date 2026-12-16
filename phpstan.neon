@@ -11,5 +11,6 @@ parameters:
         - modules/afree_partners/src
         - modules/afree_crm/src
         - modules/afree_billing/src
+        - modules/afree_sales/src
         - tests
     tmpDir: storage/framework/cache/phpstan

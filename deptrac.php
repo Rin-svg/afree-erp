@@ -56,6 +56,12 @@ return static function (DeptracConfig $config): void {
     $orgInternal = Layer::withName('OrgInternal')->collectors(
         ClassLikeConfig::create('^Afree\\\\Org\\\\(?!Contracts\\\\)'),
     );
+    $salesContracts = Layer::withName('SalesContracts')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Sales\\\\Contracts\\\\'),
+    );
+    $salesInternal = Layer::withName('SalesInternal')->collectors(
+        ClassLikeConfig::create('^Afree\\\\Sales\\\\(?!Contracts\\\\)'),
+    );
 
     $config
         ->paths(
@@ -68,9 +74,10 @@ return static function (DeptracConfig $config): void {
             './modules/afree_crm/src',
             './modules/afree_catalog/src',
             './modules/afree_billing/src',
+            './modules/afree_sales/src',
         )
         ->cacheFile('./storage/framework/cache/deptrac.cache')
-        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $serviceContracts, $serviceInternal, $crmContracts, $crmInternal, $orgContracts, $orgInternal, $catalogContracts, $catalogInternal, $billingContracts, $billingInternal)
+        ->layers($baseContracts, $baseInternal, $demoContracts, $demoInternal, $partnersContracts, $partnersInternal, $serviceContracts, $serviceInternal, $crmContracts, $crmInternal, $orgContracts, $orgInternal, $catalogContracts, $catalogInternal, $billingContracts, $billingInternal, $salesContracts, $salesInternal)
         ->rulesets(
             Ruleset::forLayer($baseContracts)->accesses($baseContracts),
             Ruleset::forLayer($baseInternal)->accesses($baseInternal, $baseContracts),
@@ -89,5 +96,8 @@ return static function (DeptracConfig $config): void {
             Ruleset::forLayer($catalogInternal)->accesses($catalogInternal, $catalogContracts, $baseContracts),
             Ruleset::forLayer($billingContracts)->accesses($billingContracts, $baseContracts),
             Ruleset::forLayer($billingInternal)->accesses($billingInternal, $billingContracts, $partnersContracts, $catalogContracts, $baseContracts),
+            // Sales reaches partners and catalog only through their public contracts.
+            Ruleset::forLayer($salesContracts)->accesses($salesContracts, $baseContracts),
+            Ruleset::forLayer($salesInternal)->accesses($salesInternal, $salesContracts, $partnersContracts, $catalogContracts, $baseContracts),
         );
 };
