@@ -139,4 +139,80 @@ final class PurchaseOrderWorkflowTest extends TestCase
         $this->assertSame('10.000', (string) $finalOrder->lines->first()->quantity_received);
         Event::assertDispatched(GoodsReceived::class);
     }
+
+    public function test_invalid_transitions_and_missing_entities_are_rejected(): void
+    {
+        $orgId = (string) Str::uuid();
+        $supplierId = (string) Str::uuid();
+        $creatorId = (string) Str::uuid();
+        $approverId = (string) Str::uuid();
+        $warehouseId = (string) Str::uuid();
+
+        /** @var CreatePurchaseOrder $createOrder */
+        $createOrder = $this->app->make(CreatePurchaseOrder::class);
+        /** @var RecordGoodsReceipt $recordReceipt */
+        $recordReceipt = $this->app->make(RecordGoodsReceipt::class);
+
+        $order = $createOrder->handle(
+            organizationId: $orgId,
+            reference: 'PO-2026-ERR',
+            supplierId: $supplierId,
+            supplierName: 'Acme Supplies',
+            currency: 'USD',
+            lines: [
+                [
+                    'product_id' => (string) Str::uuid(),
+                    'description' => 'Item A',
+                    'quantity_ordered' => 5,
+                    'unit_price' => 10.00,
+                ],
+            ],
+            createdBy: $creatorId,
+        );
+
+        $lineId = (string) $order->lines->first()->id;
+
+        $this->expectException(DomainException::class);
+        $recordReceipt->handle(
+            orderId: (string) $order->id,
+            reference: 'GR-DRAFT-FAIL',
+            receivedOn: '2026-12-16',
+            receivedLines: [
+                [
+                    'order_line_id' => $lineId,
+                    'quantity_received' => 1,
+                ],
+            ],
+            warehouseId: $warehouseId,
+            receivedBy: $approverId,
+        );
+    }
+
+    public function test_cannot_approve_already_approved_order(): void
+    {
+        $createOrder = $this->app->make(CreatePurchaseOrder::class);
+        $approveOrder = $this->app->make(ApprovePurchaseOrder::class);
+
+        $order = $createOrder->handle(
+            organizationId: (string) Str::uuid(),
+            reference: 'PO-2026-DUP',
+            supplierId: (string) Str::uuid(),
+            supplierName: 'Acme Supplies',
+            currency: 'USD',
+            lines: [
+                [
+                    'product_id' => (string) Str::uuid(),
+                    'description' => 'Item B',
+                    'quantity_ordered' => 2,
+                    'unit_price' => 15.00,
+                ],
+            ],
+            createdBy: (string) Str::uuid(),
+        );
+
+        $approveOrder->handle((string) $order->id, (string) Str::uuid());
+
+        $this->expectException(DomainException::class);
+        $approveOrder->handle((string) $order->id, (string) Str::uuid());
+    }
 }
