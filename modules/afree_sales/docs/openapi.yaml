@@ -1,0 +1,461 @@
+openapi: 3.0.3
+info:
+  title: Afree-ERP — Ventes (afree_sales)
+  version: 0.1.0
+  description: |
+    Devis, commandes clients, réservations de stock et livraisons.
+    Toutes les routes demandent un jeton Sanctum, sauf `/health`.
+servers:
+  - url: /api/v1/sales
+tags:
+  - name: health
+  - name: quotes
+  - name: orders
+  - name: deliveries
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: salesHealth
+      summary: État du module
+      responses:
+        '200':
+          description: Module actif
+  /quotes:
+    get:
+      tags: [quotes]
+      operationId: listQuotes
+      summary: Lister les devis
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [draft, sent, accepted, rejected, cancelled] } }
+        - { name: customer_id, in: query, schema: { type: string, format: uuid } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Liste paginée des devis
+    post:
+      tags: [quotes]
+      operationId: createQuote
+      summary: Créer un devis en brouillon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_id]
+              properties:
+                customer_id: { type: string, format: uuid }
+                currency: { type: string, example: XAF }
+                valid_until: { type: string, format: date }
+                notes: { type: string }
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, quantity]
+                    properties:
+                      product_id: { type: string, format: uuid }
+                      quantity: { type: string, example: '2.000' }
+                      unit_price: { type: string, example: '30.00' }
+      responses:
+        '201':
+          description: Devis créé
+        '422':
+          description: Données invalides ou règle métier non respectée
+  /quotes/{quote}:
+    get:
+      tags: [quotes]
+      operationId: showQuote
+      summary: Consulter un devis et ses lignes
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Devis avec ses lignes
+        '404':
+          description: Devis introuvable
+    patch:
+      tags: [quotes]
+      operationId: updateQuote
+      summary: Modifier l'en-tête d'un devis brouillon
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer_id: { type: string, format: uuid }
+                valid_until: { type: string, format: date, nullable: true }
+                notes: { type: string, nullable: true }
+      responses:
+        '200':
+          description: Devis modifié
+        '409':
+          description: Devis non modifiable
+  /quotes/{quote}/lines:
+    post:
+      tags: [quotes]
+      operationId: addQuoteLine
+      summary: Ajouter une ligne à un devis brouillon
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id, quantity]
+              properties:
+                product_id: { type: string, format: uuid }
+                quantity: { type: string, example: '2.000' }
+                unit_price: { type: string, example: '30.00' }
+      responses:
+        '201':
+          description: Ligne ajoutée
+        '409':
+          description: Devis non modifiable
+  /quotes/{quote}/lines/{line}:
+    patch:
+      tags: [quotes]
+      operationId: updateQuoteLine
+      summary: Modifier une ligne d'un devis brouillon
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: line, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id: { type: string, format: uuid }
+                quantity: { type: string, example: '3.000' }
+                unit_price: { type: string, example: '30.00' }
+      responses:
+        '200':
+          description: Ligne modifiée
+        '409':
+          description: Devis non modifiable
+    delete:
+      tags: [quotes]
+      operationId: removeQuoteLine
+      summary: Supprimer une ligne d'un devis brouillon
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: line, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Ligne supprimée
+        '409':
+          description: Devis non modifiable
+  /quotes/{quote}/send:
+    post:
+      tags: [quotes]
+      operationId: sendQuote
+      summary: Envoyer un devis brouillon au client
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Devis envoyé
+        '409':
+          description: Statut incompatible
+  /quotes/{quote}/accept:
+    post:
+      tags: [quotes]
+      operationId: acceptQuote
+      summary: Accepter un devis envoyé
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Devis accepté
+        '409':
+          description: Statut incompatible
+  /quotes/{quote}/reject:
+    post:
+      tags: [quotes]
+      operationId: rejectQuote
+      summary: Refuser un devis envoyé
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Devis refusé
+        '409':
+          description: Statut incompatible
+  /quotes/{quote}/cancel:
+    post:
+      tags: [quotes]
+      operationId: cancelQuote
+      summary: Annuler un devis brouillon ou envoyé
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Devis annulé
+        '409':
+          description: Statut incompatible
+  /quotes/{quote}/convert:
+    post:
+      tags: [quotes]
+      operationId: convertQuoteToOrder
+      summary: Convertir un devis accepté en commande brouillon
+      parameters:
+        - { name: quote, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expected_delivery_date: { type: string, format: date, nullable: true }
+                notes: { type: string, nullable: true }
+                warehouse_id: { type: string, format: uuid, nullable: true }
+      responses:
+        '201':
+          description: Commande créée avec ses lignes
+        '409':
+          description: Devis non accepté ou déjà converti
+  /orders:
+    get:
+      tags: [orders]
+      operationId: listSalesOrders
+      summary: Lister les commandes clients
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [draft, validated, partially_delivered, delivered, cancelled] } }
+        - { name: customer_id, in: query, schema: { type: string, format: uuid } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Liste paginée des commandes
+    post:
+      tags: [orders]
+      operationId: createSalesOrder
+      summary: Créer une commande client brouillon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_id]
+              properties:
+                customer_id: { type: string, format: uuid }
+                currency: { type: string, example: XAF }
+                expected_delivery_date: { type: string, format: date }
+                notes: { type: string }
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, quantity]
+                    properties:
+                      product_id: { type: string, format: uuid }
+                      quantity: { type: string, example: '2.000' }
+                      unit_price: { type: string, example: '30.00' }
+                      warehouse_id: { type: string, format: uuid, nullable: true }
+      responses:
+        '201':
+          description: Commande créée
+        '422':
+          description: Données invalides ou règle métier non respectée
+  /orders/{order}:
+    get:
+      tags: [orders]
+      operationId: showSalesOrder
+      summary: Consulter une commande, ses lignes et ses livraisons
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Commande avec ses lignes et livraisons
+        '404':
+          description: Commande introuvable
+    patch:
+      tags: [orders]
+      operationId: updateSalesOrder
+      summary: Modifier l'en-tête d'une commande brouillon
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer_id: { type: string, format: uuid }
+                expected_delivery_date: { type: string, format: date, nullable: true }
+                notes: { type: string, nullable: true }
+      responses:
+        '200':
+          description: Commande modifiée
+        '409':
+          description: Commande non modifiable
+  /orders/{order}/lines:
+    post:
+      tags: [orders]
+      operationId: addSalesOrderLine
+      summary: Ajouter une ligne à une commande brouillon
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id, quantity]
+              properties:
+                product_id: { type: string, format: uuid }
+                quantity: { type: string, example: '2.000' }
+                unit_price: { type: string, example: '30.00' }
+                warehouse_id: { type: string, format: uuid, nullable: true }
+      responses:
+        '201':
+          description: Ligne ajoutée
+        '409':
+          description: Commande non modifiable
+  /orders/{order}/lines/{line}:
+    patch:
+      tags: [orders]
+      operationId: updateSalesOrderLine
+      summary: Modifier une ligne d'une commande brouillon
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: line, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id: { type: string, format: uuid }
+                quantity: { type: string, example: '3.000' }
+                unit_price: { type: string, example: '30.00' }
+                warehouse_id: { type: string, format: uuid, nullable: true }
+      responses:
+        '200':
+          description: Ligne modifiée
+        '409':
+          description: Commande non modifiable
+    delete:
+      tags: [orders]
+      operationId: removeSalesOrderLine
+      summary: Supprimer une ligne d'une commande brouillon
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: line, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Ligne supprimée
+        '409':
+          description: Commande non modifiable
+  /orders/{order}/validate:
+    post:
+      tags: [orders]
+      operationId: validateSalesOrder
+      summary: Valider une commande et demander la réservation du stock
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Commande validée
+        '409':
+          description: Statut incompatible
+        '422':
+          description: Commande sans ligne ou entrepôt manquant
+  /orders/{order}/cancel:
+    post:
+      tags: [orders]
+      operationId: cancelSalesOrder
+      summary: Annuler une commande sans livraison
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Commande annulée
+        '409':
+          description: Statut incompatible ou livraison déjà présente
+  /orders/{order}/deliveries:
+    post:
+      tags: [deliveries]
+      operationId: recordDelivery
+      summary: Enregistrer une livraison partielle ou totale
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lines]
+              properties:
+                delivered_at: { type: string, format: date }
+                note: { type: string, maxLength: 5000 }
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [order_line_id, quantity]
+                    properties:
+                      order_line_id: { type: string, format: uuid }
+                      quantity: { type: string, example: '1.000' }
+      responses:
+        '201':
+          description: Bon de livraison créé
+        '409':
+          description: Commande non livrable
+        '422':
+          description: Quantité livrée supérieure au reste à livrer
+    get:
+      tags: [deliveries]
+      operationId: listOrderDeliveries
+      summary: Lister les livraisons d'une commande
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Liste des bons de livraison
+        '404':
+          description: Commande introuvable
+  /deliveries/{delivery}:
+    get:
+      tags: [deliveries]
+      operationId: showDelivery
+      summary: Consulter un bon de livraison et ses lignes
+      parameters:
+        - { name: delivery, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Bon de livraison avec ses lignes
+        '404':
+          description: Bon de livraison introuvable
