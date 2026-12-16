@@ -18,13 +18,6 @@ use Illuminate\Support\Str;
  */
 trait CrmTestHelpers
 {
-    /** Every permission of the CRM module. */
-    private const array CRM_ALL = [
-        'crm.lead.read', 'crm.lead.create', 'crm.lead.update', 'crm.lead.convert',
-        'crm.opportunity.read', 'crm.opportunity.create', 'crm.opportunity.update', 'crm.opportunity.close',
-        'crm.activity.read', 'crm.activity.manage',
-    ];
-
     private function activateCrm(): void
     {
         $this->artisan('afree:modules:activate', ['module' => 'afree_partners'])->assertSuccessful();

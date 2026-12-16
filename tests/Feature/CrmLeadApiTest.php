@@ -16,6 +16,7 @@ use Tests\TestCase;
 final class CrmLeadApiTest extends TestCase
 {
     use CrmTestHelpers;
+    use CrmTestPermissions;
     use RefreshDatabase;
 
     private string $acme;
