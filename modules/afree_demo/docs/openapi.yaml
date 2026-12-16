@@ -6,8 +6,8 @@ info:
     Module de référence du contrat de module Afree-ERP. Les erreurs suivent la
     RFC 9457 (application/problem+json) et portent un identifiant de corrélation.
   license:
-    name: À définir
-    identifier: NOASSERTION
+    name: MIT
+    identifier: MIT
 servers:
   - url: /api/v1/demo
 security:

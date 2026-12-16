@@ -2,7 +2,7 @@
     "$schema": "../../packages/afree-base/schemas/module.schema.json",
     "id": "afree_catalog",
     "name": "Catalogue produits et services",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Référentiel des articles vendus et achetés, avec prix, taxes et historique des produits.",
     "authors": [
         {
@@ -14,18 +14,68 @@
     "table_prefix": "catalog_",
     "compatibility": {
         "afree_erp": ">=0.1.0 <1.0.0",
-        "php": ">=8.3"
+        "php": ">=8.3 <8.6"
     },
     "dependencies": {
         "required": {
-            "afree_base": "^0.1"
+            "afree_base": "^1.0"
         },
         "optional": {}
     },
     "permissions": [
-        { "code": "catalog.history.read", "label": "Consulter l'historique des produits" }
+        {
+            "code": "catalog.product.read",
+            "label": "Consulter le catalogue"
+        },
+        {
+            "code": "catalog.product.create",
+            "label": "Créer un produit"
+        },
+        {
+            "code": "catalog.product.update",
+            "label": "Modifier un produit"
+        },
+        {
+            "code": "catalog.product.archive",
+            "label": "Archiver un produit"
+        },
+        {
+            "code": "catalog.product.import",
+            "label": "Importer des produits"
+        },
+        {
+            "code": "catalog.category.manage",
+            "label": "Gérer les catégories"
+        },
+        {
+            "code": "catalog.price.update",
+            "label": "Gérer les listes de prix et les promotions"
+        },
+        {
+            "code": "catalog.taxrate.manage",
+            "label": "Gérer les unités et les taux de TVA"
+        },
+        {
+            "code": "catalog.history.read",
+            "label": "Consulter l'historique des produits"
+        }
+    ],
+    "menus": [
+        {
+            "id": "catalog.section",
+            "label": "Catalogue",
+            "path": "/catalog",
+            "route": "catalog.products.index",
+            "permission": "catalog.product.read",
+            "icon": "box",
+            "order": 100
+        }
     ],
     "services": {
+        "Afree\\Catalog\\Contracts\\Services\\ProductQuery": "Afree\\Catalog\\Infrastructure\\EloquentProductQuery",
+        "Afree\\Catalog\\Contracts\\Services\\PriceResolver": "Afree\\Catalog\\Infrastructure\\EloquentPriceResolver",
+        "Afree\\Catalog\\Contracts\\Services\\TaxRateQuery": "Afree\\Catalog\\Infrastructure\\EloquentTaxRateQuery",
+        "Afree\\Catalog\\Contracts\\Services\\UnitQuery": "Afree\\Catalog\\Infrastructure\\EloquentUnitQuery",
         "Afree\\Catalog\\Contracts\\Services\\ProductHistoryQuery": "Afree\\Catalog\\Infrastructure\\EloquentProductHistoryQuery",
         "Afree\\Catalog\\Contracts\\Services\\ProductPriceHistoryQuery": "Afree\\Catalog\\Infrastructure\\EloquentProductPriceHistoryQuery"
     },
@@ -37,11 +87,25 @@
             "catalog.product_archived.v1"
         ],
         "subscribes": {
-            "catalog.product_created.v1": ["Afree\\Catalog\\Listeners\\RecordProductHistory"],
-            "catalog.product_updated.v1": ["Afree\\Catalog\\Listeners\\RecordProductHistory"],
-            "catalog.product_price_changed.v1": ["Afree\\Catalog\\Listeners\\RecordProductHistory"],
-            "catalog.product_archived.v1": ["Afree\\Catalog\\Listeners\\RecordProductHistory"]
+            "catalog.product_created.v1": [
+                "Afree\\Catalog\\Listeners\\RecordProductHistory"
+            ],
+            "catalog.product_updated.v1": [
+                "Afree\\Catalog\\Listeners\\RecordProductHistory"
+            ],
+            "catalog.product_price_changed.v1": [
+                "Afree\\Catalog\\Listeners\\RecordProductHistory"
+            ],
+            "catalog.product_archived.v1": [
+                "Afree\\Catalog\\Listeners\\RecordProductHistory"
+            ]
         }
     },
-    "migrations": "migrations"
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "catalog"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
 }

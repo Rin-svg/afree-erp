@@ -28,11 +28,45 @@ Après activation : `GET /api/v1/inventory/health`.
 | `inventory.adjustment.validate` | Valider un ajustement |
 | `inventory.warehouse.manage` | Gérer les entrepôts |
 
+## Entrepôts
+
+| Méthode et route | Permission | Effet |
+|---|---|---|
+| `GET /api/v1/inventory/warehouses` | `inventory.stock.read` | Liste les entrepôts actifs, celui par défaut en premier |
+| `GET /api/v1/inventory/warehouses/{id}` | `inventory.stock.read` | Détail d'un entrepôt |
+| `POST /api/v1/inventory/warehouses` | `inventory.warehouse.manage` | Crée un entrepôt |
+| `PATCH /api/v1/inventory/warehouses/{id}` | `inventory.warehouse.manage` | Modifie les champs envoyés |
+| `DELETE /api/v1/inventory/warehouses/{id}` | `inventory.warehouse.manage` | Archive l'entrepôt |
+
+Règles : le code est enregistré en majuscules et unique parmi les entrepôts actifs de
+l'organisation (sinon 409). Le premier entrepôt devient l'entrepôt par défaut ; il y en a
+toujours exactement un. Archiver l'entrepôt par défaut transfère ce rôle au plus ancien
+entrepôt restant.
+
+## Inventaire physique et ajustements
+
+1. `POST /api/v1/inventory/adjustments` (`inventory.adjustment.create`) : enregistre les
+   quantités comptées dans un entrepôt. C'est un brouillon : le stock ne change pas.
+2. `POST /api/v1/inventory/adjustments/{id}/validate` (`inventory.adjustment.validate`) :
+   pour chaque produit, écart = compté − stock théorique. Chaque écart non nul devient un
+   mouvement d'ajustement. Tout se fait dans une seule transaction.
+3. `POST /api/v1/inventory/adjustments/{id}/cancel` : annule un brouillon.
+
+Un inventaire validé ou annulé ne peut plus changer (409). La permission de valider est
+distincte de celle de compter : la personne qui compte n'est pas forcément celle qui valide.
+
+Le calcul passe par deux interfaces (`Application/Adjustments/StockLevels` et
+`StockMovements`), branchées sur les niveaux de stock et le service de mouvement dans
+`module.json` (section `services`).
+
 ## Réservations
 
 Conformément à l'ADR 0005, la réservation de stock ne s'exécute pas dans la transaction
 de sales : sales publie une demande, ce module réserve dans sa propre transaction puis
 publie une confirmation ou un refus. Les noms d'événements sont à définir avec le groupe sales.
+L'interface actuellement disponible pour les réservations est `GET /inventory`. L'aperçu
+générique « Stocks » n'est pas proposé dans le tableau de bord tant que l'écran métier complet
+n'est pas développé.
 
 ## Tables
 
@@ -40,5 +74,5 @@ publie une confirmation ou un refus. Les noms d'événements sont à définir av
 |---|---|
 | `inventory_warehouses` | livrée |
 | `inventory_stock_levels`, `inventory_movements` | à venir |
-| `inventory_reservations` | à venir |
+| `inventory_reservations` | livrée |
 | `inventory_adjustments`, `inventory_adjustment_lines` | à venir |

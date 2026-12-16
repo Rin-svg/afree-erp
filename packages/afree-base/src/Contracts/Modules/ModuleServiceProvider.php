@@ -16,6 +16,8 @@ use Illuminate\Support\ServiceProvider;
 
 abstract class ModuleServiceProvider extends ServiceProvider
 {
+    public const CONTRACT_VERSION = '1.0.0';
+
     abstract public static function declaredModuleId(): string;
 
     public function boot(): void
@@ -48,12 +50,17 @@ abstract class ModuleServiceProvider extends ServiceProvider
                 : $module->manifest->routePrefix();
             $middleware = $type === 'api'
                 ? ['throttle:api', 'afree.module:'.$moduleId, 'afree.organization']
-                : ['web', 'auth', 'afree.module:'.$moduleId, 'afree.organization'];
+                : ['web', 'auth', 'afree.active', 'afree.module:'.$moduleId, 'afree.organization', 'afree.mfa'];
 
             Route::prefix($prefix)
                 ->middleware($middleware)
                 ->group($routePath);
         }
+
+        // Route names are set after the routes are added to the collection:
+        // refresh the lookup table so route('module.name') and Route::has()
+        // see the routes of a module registered after the host routes.
+        Route::getRoutes()->refreshNameLookups();
 
         if ($this->app->runningInConsole()) {
             $this->registerSchedules($moduleId, $module->manifest->schedules());

@@ -15,6 +15,8 @@ final readonly class ResolvedPrice
 
     public const SOURCE_PRODUCT = 'product';
 
+    public const SOURCE_PROMOTION = 'promotion';
+
     public function __construct(
         public string $productId,
         public string $unitPrice,
@@ -22,7 +24,13 @@ final readonly class ResolvedPrice
         public string $taxRate,
         public string $source,
         public ?string $priceListId = null,
+        public ?string $promotionId = null,
     ) {}
+
+    public function hasPromotion(): bool
+    {
+        return $this->promotionId !== null;
+    }
 
     public function comesFromPriceList(): bool
     {
