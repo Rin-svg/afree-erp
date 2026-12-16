@@ -32,6 +32,23 @@ trait PurchaseTestHelpers
         $this->app->register(PurchaseServiceProvider::class);
     }
 
+    /**
+     * @return array{
+     *     reference: string,
+     *     supplier_id: string,
+     *     supplier_name: string,
+     *     currency: string,
+     *     expected_delivery_on: string,
+     *     notes: string,
+     *     lines: list<array{
+     *         id: string,
+     *         product_id: string,
+     *         description: string,
+     *         quantity_ordered: int,
+     *         unit_price: int
+     *     }>
+     * }
+     */
     private function purchaseOrderPayload(): array
     {
         return [

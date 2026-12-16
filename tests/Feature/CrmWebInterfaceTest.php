@@ -17,6 +17,7 @@ use Tests\TestCase;
 final class CrmWebInterfaceTest extends TestCase
 {
     use CrmTestHelpers;
+    use CrmTestPermissions;
     use RefreshDatabase;
 
     protected function setUp(): void

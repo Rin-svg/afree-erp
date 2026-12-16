@@ -115,7 +115,7 @@ final class PurchaseOrderWorkflowTest extends TestCase
             receivedBy: $approverId,
         );
 
-        $this->assertNotNull($partialReceipt->id);
+        $this->assertNotSame('', $partialReceipt->id);
         $this->assertSame(
             PurchaseOrderStatus::PartiallyReceived,
             $approvedOrder->fresh()->status
