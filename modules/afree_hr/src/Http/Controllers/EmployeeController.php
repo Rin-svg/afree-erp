@@ -22,9 +22,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class EmployeeController
 {
-    public function __construct(private readonly CurrentEmployee $current, private readonly HrAudit $audit)
-    {
-    }
+    public function __construct(private readonly CurrentEmployee $current, private readonly HrAudit $audit) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {

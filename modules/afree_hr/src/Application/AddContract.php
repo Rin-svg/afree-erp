@@ -16,9 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 final class AddContract
 {
-    public function __construct(private readonly HrAuthorizer $auth, private readonly HrAudit $audit)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly HrAudit $audit) {}
 
     /** @param array<string, mixed> $data */
     public function handle(string $employeeId, array $data): Contract

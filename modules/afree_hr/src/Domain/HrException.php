@@ -86,7 +86,7 @@ final class HrException extends \DomainException
     public function render(): JsonResponse
     {
         return response()->json([
-            'type' => 'https://afree-erp.dev/errors/' . str_replace(['.', '_'], '-', $this->errorCode),
+            'type' => 'https://afree-erp.dev/errors/'.str_replace(['.', '_'], '-', $this->errorCode),
             'title' => $this->getMessage(),
             'status' => $this->httpStatus,
             'detail' => $this->getMessage(),

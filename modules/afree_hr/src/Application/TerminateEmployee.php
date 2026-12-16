@@ -18,9 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 final class TerminateEmployee
 {
-    public function __construct(private readonly HrAuthorizer $auth, private readonly HrAudit $audit)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly HrAudit $audit) {}
 
     public function handle(string $employeeId, ?string $terminatedOn = null): Employee
     {

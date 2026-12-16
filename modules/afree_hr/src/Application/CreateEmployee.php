@@ -21,9 +21,7 @@ final class CreateEmployee
         'department_id', 'manager_id', 'job_position_id', 'user_id',
     ];
 
-    public function __construct(private readonly HrAuthorizer $auth, private readonly HrAudit $audit)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly HrAudit $audit) {}
 
     /** @param array<string, mixed> $data */
     public function handle(array $data): Employee

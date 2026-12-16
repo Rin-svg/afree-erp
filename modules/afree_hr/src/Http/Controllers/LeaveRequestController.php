@@ -20,9 +20,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class LeaveRequestController
 {
-    public function __construct(private readonly CurrentEmployee $current)
-    {
-    }
+    public function __construct(private readonly CurrentEmployee $current) {}
 
     /** RH : tout ; manager : son équipe + lui ; employé : ses propres demandes. */
     public function index(Request $request): AnonymousResourceCollection

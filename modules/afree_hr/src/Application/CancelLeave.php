@@ -16,9 +16,7 @@ use Illuminate\Support\Facades\DB;
 /** Annulation par l'employé de sa propre demande (en attente ou approuvée) ; le solde est restitué. */
 final class CancelLeave
 {
-    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current) {}
 
     public function handle(string $leaveRequestId): LeaveRequest
     {
@@ -28,7 +26,7 @@ final class CancelLeave
         return DB::transaction(function () use ($leaveRequestId, $employee): LeaveRequest {
             $request = LeaveRequest::query()->with('leaveType')->lockForUpdate()->findOrFail($leaveRequestId);
             if ($request->employee_id !== $employee->id) {
-                throw new AuthorizationException();
+                throw new AuthorizationException;
             }
             if (! $request->status->canTransitionTo(LeaveStatus::Cancelled)) {
                 throw HrException::invalidLeaveTransition();

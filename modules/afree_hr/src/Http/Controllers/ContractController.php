@@ -17,9 +17,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class ContractController
 {
-    public function __construct(private readonly HrAuthorizer $auth, private readonly HrAudit $audit)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly HrAudit $audit) {}
 
     public function index(string $employee): AnonymousResourceCollection
     {

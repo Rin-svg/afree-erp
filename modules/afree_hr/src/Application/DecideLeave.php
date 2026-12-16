@@ -22,8 +22,7 @@ final class DecideLeave
         private readonly HrAuthorizer $auth,
         private readonly CurrentEmployee $current,
         private readonly HrAudit $audit,
-    ) {
-    }
+    ) {}
 
     public function handle(string $leaveRequestId, bool $approve, ?string $note = null): LeaveRequest
     {

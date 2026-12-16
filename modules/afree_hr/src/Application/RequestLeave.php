@@ -20,9 +20,7 @@ use Illuminate\Support\Facades\DB;
 
 final class RequestLeave
 {
-    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current) {}
 
     /** @param array{leave_type_id: string, starts_on: string, ends_on: string, reason?: ?string} $data */
     public function handle(array $data): LeaveRequest

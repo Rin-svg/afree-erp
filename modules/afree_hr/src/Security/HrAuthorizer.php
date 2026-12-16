@@ -19,7 +19,7 @@ final class HrAuthorizer
     public function authorize(string $permission): void
     {
         if (! $this->allows($permission)) {
-            throw new AuthorizationException();
+            throw new AuthorizationException;
         }
     }
 }

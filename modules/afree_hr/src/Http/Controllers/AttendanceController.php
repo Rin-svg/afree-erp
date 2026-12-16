@@ -15,9 +15,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class AttendanceController
 {
-    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {

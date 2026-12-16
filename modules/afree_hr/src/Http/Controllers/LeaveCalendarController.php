@@ -11,9 +11,7 @@ use Illuminate\Http\Request;
 
 final class LeaveCalendarController
 {
-    public function __construct(private readonly HrAuthorizer $auth)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth) {}
 
     public function __invoke(Request $request, LeaveCalendarQuery $calendar): JsonResponse
     {

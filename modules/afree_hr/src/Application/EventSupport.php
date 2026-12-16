@@ -28,7 +28,7 @@ final class EventSupport
 
     public static function now(): \DateTimeImmutable
     {
-        return new \DateTimeImmutable();
+        return new \DateTimeImmutable;
     }
 
     /** Publie l'événement seulement si la transaction en cours est validée. */

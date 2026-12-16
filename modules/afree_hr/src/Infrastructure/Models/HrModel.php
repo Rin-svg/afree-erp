@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Modèle de base du module : UUID + portée « organisation » fournie par afree_base. Interne au module. */
 abstract class HrModel extends Model
 {
-    use HasUuids;
     use BelongsToOrganization;
+    use HasUuids;
 
     public $incrementing = false;
 

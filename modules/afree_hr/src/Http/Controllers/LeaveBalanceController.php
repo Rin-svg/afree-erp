@@ -16,9 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 final class LeaveBalanceController
 {
-    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {

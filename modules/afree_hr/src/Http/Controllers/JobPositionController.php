@@ -13,9 +13,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class JobPositionController
 {
-    public function __construct(private readonly HrAuthorizer $auth)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth) {}
 
     public function index(): AnonymousResourceCollection
     {

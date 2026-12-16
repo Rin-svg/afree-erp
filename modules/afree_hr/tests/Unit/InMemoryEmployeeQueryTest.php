@@ -12,7 +12,7 @@ final class InMemoryEmployeeQueryTest extends TestCase
 {
     public function test_fake_finds_employee_by_id_and_user(): void
     {
-        $fake = new InMemoryEmployeeQuery();
+        $fake = new InMemoryEmployeeQuery;
         $fake->add(new EmployeeSummary('e1', 'EMP-2026-0001', 'Awa Ndiaye', 'awa@demo.test', null, null, 'u1', 'active'));
 
         $this->assertTrue($fake->exists('e1'));

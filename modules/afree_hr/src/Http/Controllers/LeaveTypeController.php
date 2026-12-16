@@ -14,9 +14,7 @@ use Illuminate\Http\Response;
 
 final class LeaveTypeController
 {
-    public function __construct(private readonly HrAuthorizer $auth)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth) {}
 
     /** Liste visible de tout utilisateur connecté (pour choisir un type dans une demande). */
     public function index(): AnonymousResourceCollection

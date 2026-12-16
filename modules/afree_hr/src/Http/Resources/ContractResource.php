@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Afree\Hr\Http\Resources;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Gate;
 
 final class ContractResource extends JsonResource
 {

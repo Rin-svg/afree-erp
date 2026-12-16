@@ -13,9 +13,7 @@ use Illuminate\Support\Facades\DB;
 /** Pointage simple : arrivée puis départ. */
 final class RecordAttendance
 {
-    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current)
-    {
-    }
+    public function __construct(private readonly HrAuthorizer $auth, private readonly CurrentEmployee $current) {}
 
     public function checkIn(): AttendanceRecord
     {

@@ -27,7 +27,7 @@ final class Employee extends HrModel
 
     public function fullName(): string
     {
-        return trim($this->first_name . ' ' . $this->last_name);
+        return trim($this->first_name.' '.$this->last_name);
     }
 
     public function jobPosition(): BelongsTo
