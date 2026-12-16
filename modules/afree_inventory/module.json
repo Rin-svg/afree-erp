@@ -42,6 +42,10 @@
             "order": 40
         }
     ],
+    "services": {
+        "Afree\\Inventory\\Contracts\\Services\\StockQuery": "Afree\\Inventory\\Infrastructure\\EloquentStockQuery",
+        "Afree\\Inventory\\Contracts\\Services\\StockReceiver": "Afree\\Inventory\\Infrastructure\\EloquentStockReceiver"
+    },
     "events": {
         "publishes": [
             "inventory.stock_reserved.v1",
@@ -50,7 +54,9 @@
         ],
         "subscribes": {
             "sales.stock_reservation_requested.v1": ["Afree\\Inventory\\Listeners\\ReserveStockForSalesOrder"],
-            "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"]
+            "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"],
+            "catalog.product_created.v1": ["Afree\\Inventory\\Listeners\\StartStockingProduct"],
+            "catalog.product_archived.v1": ["Afree\\Inventory\\Listeners\\StopStockingArchivedProduct"]
         }
     },
     "routes": {

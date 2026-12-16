@@ -103,12 +103,8 @@ lève une `ModuleStateException` au démarrage si le binding est invalide.
 
 ## Limites connues (à revoir avec l'équipe)
 
-- **Rien n'est branché** : sans `services` et `events.subscribes` dans `module.json`, aucune de
-  ces classes n'est utilisée et les listeners ne tournent pas. C'est volontaire pour éviter un
-  conflit avec la branche réservations.
-- **Dépendance à #27** : `RecordStockMovement`, `MovementType` et les tables de stock ne sont pas
-  sur `main`. La lecture et l'écriture échouent donc tant que la branche mouvements n'est pas
-  fusionnée. Ses migrations sont encore vides.
+- **Branchement fait** : `services` et `events.subscribes` sont déclarés dans `module.json`.
+  Les mouvements (#27) sont fusionnés sur `main`, donc la lecture et l'écriture fonctionnent.
 - **Traduction fragile** : le manque de stock est reconnu par la chaîne
   `'inventory.insufficient_stock'`. Si le moteur change ce message, le contrat public renvoie
   une `DomainException` non prévue. Le mieux est que `RecordStockMovement` lève directement
