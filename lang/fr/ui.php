@@ -202,6 +202,8 @@ return [
         'self_admin_change' => 'Vous ne pouvez pas retirer votre propre accès administrateur ni désactiver votre compte.',
         'last_admin' => 'Conservez au moins un compte administrateur actif dans cette organisation.',
         'mfa_reset_missing' => 'Aucun facteur MFA actif à réinitialiser.',
+        'mfa_reset_self' => 'Vous ne pouvez pas réinitialiser votre propre facteur MFA.',
+        'user_missing' => 'Ce compte n’existe pas dans votre organisation.',
     ],
     'users' => [
         'title' => 'Utilisateurs de l’organisation',

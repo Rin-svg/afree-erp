@@ -19,6 +19,8 @@
             <directory>modules/afree_demo/src</directory>
             <directory>modules/afree_partners/src</directory>
             <directory>modules/afree_crm/src</directory>
+            <directory>modules/afree_inventory/src</directory>
+            <directory>modules/afree_org/src</directory>
             <directory>modules/afree_purchase/src</directory>
             <directory>modules/afree_billing/src</directory>
         </include>
