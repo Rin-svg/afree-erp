@@ -7,14 +7,13 @@
     <title>{{ __('ui.auth.login_title') }} | Afree-ERP</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('afree-mark.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/brand-mark.css') }}">
 </head>
 <body>
 <main class="login-shell">
     <section class="welcome-panel" aria-labelledby="welcome-title">
         <a class="brand" href="{{ route('login') }}" aria-label="Afree-ERP, accueil">
-            <span class="brand-mark" aria-hidden="true">
-                <img src="{{ asset('afree-mark.svg') }}" width="24" height="24" alt="">
-            </span>
+            <x-brand-mark />
             <span>Afree-ERP<small>{{ __('ui.brand.tagline') }}</small></span>
         </a>
 
