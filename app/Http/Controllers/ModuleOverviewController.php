@@ -20,16 +20,6 @@ final class ModuleOverviewController
         return $this->overview($request, $navigation, 'demo.probes', 'demo.probes.description');
     }
 
-    public function catalog(Request $request, Navigation $navigation): View
-    {
-        return $this->overview($request, $navigation, 'catalog.name', 'catalog.description');
-    }
-
-    public function inventory(Request $request, Navigation $navigation): View
-    {
-        return $this->overview($request, $navigation, 'inventory.name', 'inventory.description');
-    }
-
     private function overview(Request $request, Navigation $navigation, string $titleKey, string $descriptionKey): View
     {
         $translations = __('modules');

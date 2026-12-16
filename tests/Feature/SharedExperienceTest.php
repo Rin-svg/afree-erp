@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Afree\Base\Authorization\RbacAuthorizer;
+use Afree\Base\Authorization\RoleManager;
 use Afree\Base\Identity\User;
 use Afree\Ui\Test\UiTestServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,18 +90,36 @@ final class SharedExperienceTest extends TestCase
     {
         $user = $this->createUser();
 
-        $this->actingAs($user)->get(route('modules.catalog'))->assertNotFound();
+        $this->actingAs($user)->get('/modules/inventory')->assertNotFound();
         $this->artisan('afree:modules:activate', ['module' => 'afree_demo'])->assertSuccessful();
         $this->artisan('afree:modules:activate', ['module' => 'afree_catalog'])->assertSuccessful();
         $this->artisan('afree:modules:activate', ['module' => 'afree_inventory'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_crm'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_hr'])->assertSuccessful();
+        $this->artisan('afree:modules:activate', ['module' => 'afree_reporting'])->assertSuccessful();
+        $roleId = $this->app->make(RoleManager::class)->createRole(
+            (string) $user->organization_id,
+            'module_reader',
+            'Module reader',
+            [
+                'crm.opportunity.read',
+                'demo.probe.read',
+                'hr.employee.read',
+                'inventory.stock.read',
+                'reporting.dashboard.read',
+            ],
+        );
+        $this->app->make(RoleManager::class)->assign($user, $roleId);
 
         $this->get(route('dashboard'))
             ->assertOk()
             ->assertSee(__('modules')['demo.section'])
-            ->assertSee(__('modules')['catalog.section'])
-            ->assertSee(__('modules')['inventory.section'])
-            ->assertSee('/modules/catalog', false)
-            ->assertSee('/modules/inventory', false);
+            ->assertSee('Réservations de stock')
+            ->assertSee(__('modules')['crm.section'])
+            ->assertSee(__('modules')['hr.section'])
+            ->assertSee(__('modules')['reporting.section'])
+            ->assertSee('/inventory', false)
+            ->assertDontSee('/modules/inventory', false);
 
         $this->get(route('modules.demo'))
             ->assertOk()
@@ -108,13 +127,6 @@ final class SharedExperienceTest extends TestCase
         $this->get(route('demo.probes'))
             ->assertOk()
             ->assertSee(__('modules')['demo.probes']);
-        $this->get(route('modules.catalog'))
-            ->assertOk()
-            ->assertSee(__('modules')['catalog.name'])
-            ->assertSee(__('ui.module_overview.notice'));
-        $this->get(route('modules.inventory'))
-            ->assertOk()
-            ->assertSee(__('modules')['inventory.name']);
     }
 
     public function test_user_language_falls_back_to_the_organization_default(): void

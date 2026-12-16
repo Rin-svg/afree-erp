@@ -1,0 +1,1336 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Catalogue
+  version: 0.1.1
+  description: Produits, catégories, unités, TVA, listes de prix, promotions, comparaison, import et historique.
+    Montants en chaînes décimales. Erreurs au format RFC 9457 (application/problem+json).
+servers:
+- url: /api/v1/catalog
+security:
+- bearerToken: []
+paths:
+  /health:
+    get:
+      operationId: catalogHealth
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+  /products:
+    get:
+      operationId: listProducts
+      summary: Lister les produits
+      description: 'Nécessite catalog.product.read. Filtres : q (nom, référence ou code-barres), type, status, category_id
+        ; pagination par per_page.'
+      responses:
+        '200':
+          description: Page de produits.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: type
+        in: query
+        schema:
+          type: string
+          enum:
+          - storable
+          - consumable
+          - service
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - active
+          - archived
+      - name: category_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+    post:
+      operationId: createProduct
+      summary: Créer un produit
+      description: Nécessite catalog.product.create. La référence (SKU) est unique dans l'organisation. Publie catalog.product_created.v1.
+      responses:
+        '201':
+          description: Produit créé.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+  /products/compare:
+    get:
+      operationId: compareProducts
+      summary: Comparer des produits
+      description: 'Nécessite catalog.product.read. Compare de 2 à 4 produits : prix HT et TTC, marge, caractéristiques.'
+      responses:
+        '200':
+          description: Comparaison.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ProductComparison'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: ids[]
+        in: query
+        required: true
+        schema:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 2
+          maxItems: 4
+  /products/import:
+    post:
+      operationId: importProducts
+      summary: Importer des produits (CSV)
+      description: Nécessite catalog.product.import. Les lignes valides sont importées ; les doublons et les erreurs
+        sont signalés ligne par ligne.
+      responses:
+        '200':
+          description: Rapport d'import.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ImportReport'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+  /products/{product}:
+    get:
+      operationId: showProduct
+      summary: Afficher un produit
+      description: Nécessite catalog.product.read.
+      responses:
+        '200':
+          description: Le produit.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+      parameters: &id001
+      - &id002
+        $ref: '#/components/parameters/ProductId'
+    patch:
+      operationId: updateProduct
+      summary: Modifier un produit
+      description: Nécessite catalog.product.update. Publie catalog.product_updated.v1 avec les seuls champs modifiés,
+        et catalog.product_price_changed.v1 si le prix de vente change.
+      responses:
+        '200':
+          description: Produit modifié.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      parameters: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+  /products/{product}/archive:
+    post:
+      operationId: archiveProduct
+      summary: Archiver un produit
+      description: Nécessite catalog.product.archive. Un produit archivé ne peut plus être vendu. Publie catalog.product_archived.v1.
+      responses:
+        '200':
+          description: Produit archivé.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+      parameters: *id001
+  /products/{product}/price:
+    get:
+      operationId: resolveProductPrice
+      summary: Prix applicable
+      description: 'Nécessite catalog.product.read. Priorité : liste de prix du client, liste générique (palier
+        de quantité le plus haut atteint), prix standard ; une promotion en cours s''applique ensuite.'
+      responses:
+        '200':
+          description: Prix unitaire HT retenu.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ResolvedPrice'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - *id002
+      - name: customer
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: qty
+        in: query
+        schema:
+          type: string
+          examples:
+          - '5.000'
+      - name: currency
+        in: query
+        schema:
+          type: string
+          minLength: 3
+          maxLength: 3
+      - name: date
+        in: query
+        schema:
+          type: string
+          format: date
+  /products/{product}/history:
+    get:
+      operationId: productHistory
+      summary: Historique d'un produit
+      description: Nécessite catalog.history.read. Création, modifications, changements de prix et archivage.
+      responses:
+        '200':
+          description: Historique.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ProductHistory'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+      parameters: *id001
+  /categories:
+    get:
+      operationId: listCategories
+      summary: Lister les catégories
+      description: Nécessite catalog.product.read. Chaque catégorie porte son chemin complet (Alimentation / Céréales).
+      responses:
+        '200':
+          description: Catégories.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createCategory
+      summary: Créer une catégorie
+      description: Nécessite catalog.category.manage.
+      responses:
+        '201':
+          description: Catégorie créée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+  /categories/{category}:
+    patch:
+      operationId: updateCategory
+      summary: Modifier une catégorie
+      description: Nécessite catalog.category.manage. Une catégorie ne peut pas devenir sa propre descendante.
+      responses:
+        '200':
+          description: Catégorie modifiée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/CategoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+  /units:
+    get:
+      operationId: listUnits
+      summary: Lister les unités
+      description: Nécessite catalog.product.read.
+      responses:
+        '200':
+          description: Unités.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Unit'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createUnit
+      summary: Créer une unité
+      description: Nécessite catalog.taxrate.manage.
+      responses:
+        '201':
+          description: Unité créée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Unit'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnitInput'
+  /tax-rates:
+    get:
+      operationId: listTaxRates
+      summary: Lister les taux de TVA
+      description: Nécessite catalog.product.read.
+      responses:
+        '200':
+          description: Taux de TVA.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TaxRate'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createTaxRate
+      summary: Créer un taux de TVA
+      description: Nécessite catalog.taxrate.manage.
+      responses:
+        '201':
+          description: Taux créé.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TaxRate'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxRateInput'
+  /setup/defaults:
+    post:
+      operationId: installCatalogDefaults
+      summary: Installer les références par défaut
+      description: Nécessite catalog.taxrate.manage. Crée les unités usuelles et les taux de TVA du Cameroun (19,25
+        % et exonéré) s'ils manquent ; sans effet s'ils existent.
+      responses:
+        '200':
+          description: Nombre de références créées.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties:
+                      type: integer
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /price-lists:
+    get:
+      operationId: listPriceLists
+      summary: Lister les listes de prix
+      description: Nécessite catalog.product.read.
+      responses:
+        '200':
+          description: Listes de prix.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PriceList'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPriceList
+      summary: Créer une liste de prix
+      description: Nécessite catalog.price.update. Liste générique, ou réservée à un client (customer_id), avec
+        dates de validité facultatives.
+      responses:
+        '201':
+          description: Liste créée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PriceList'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceListInput'
+  /price-lists/{priceList}:
+    get:
+      operationId: showPriceList
+      summary: Afficher une liste de prix
+      description: Nécessite catalog.product.read.
+      responses:
+        '200':
+          description: La liste et ses prix.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PriceList'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/PriceListId'
+  /price-lists/{priceList}/items:
+    put:
+      operationId: setPriceListItem
+      summary: Fixer un prix dans une liste
+      description: Nécessite catalog.price.update. Crée ou remplace le prix d'un produit pour un palier de quantité
+        minimale.
+      responses:
+        '200':
+          description: Prix enregistré.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PriceListItem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/PriceListId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceListItemInput'
+  /promotions:
+    get:
+      operationId: listPromotions
+      summary: Lister les promotions
+      description: Nécessite catalog.product.read.
+      responses:
+        '200':
+          description: Promotions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Promotion'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPromotion
+      summary: Programmer une promotion
+      description: Nécessite catalog.price.update. Remise en pourcentage sur un produit ou une catégorie, entre
+        deux dates incluses.
+      responses:
+        '201':
+          description: Promotion créée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Promotion'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionInput'
+  /promotions/{promotion}/stop:
+    post:
+      operationId: stopPromotion
+      summary: Arrêter une promotion
+      description: Nécessite catalog.price.update.
+      responses:
+        '200':
+          description: Promotion arrêtée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Promotion'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/PromotionId'
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  parameters:
+    ProductId:
+      name: product
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CategoryId:
+      name: category
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PriceListId:
+      name: priceList
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PromotionId:
+      name: promotion
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Product:
+      type: object
+      required:
+      - id
+      - sku
+      - name
+      - type
+      - status
+      - unit_id
+      - tax_rate_id
+      - sale_price
+      - cost_price
+      - currency
+      properties:
+        id:
+          type: string
+          format: uuid
+        sku:
+          type: string
+          examples:
+          - RIZ-25
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        type:
+          type: string
+          enum:
+          - storable
+          - consumable
+          - service
+        status:
+          type: string
+          enum:
+          - active
+          - archived
+        category_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        tax_rate_id:
+          type: string
+          format: uuid
+        sale_price: &id003
+          type: string
+          pattern: ^[0-9]+(\.[0-9]+)?$
+        cost_price: *id003
+        currency:
+          type: string
+          examples:
+          - XAF
+        barcode:
+          type:
+          - string
+          - 'null'
+        parent_product_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        characteristics:
+          type: object
+          additionalProperties:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    ProductInput:
+      type: object
+      properties:
+        sku:
+          type: string
+          maxLength: 64
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type:
+          - string
+          - 'null'
+        type:
+          type: string
+          enum:
+          - storable
+          - consumable
+          - service
+        category_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        tax_rate_id:
+          type: string
+          format: uuid
+        sale_price: *id003
+        cost_price: *id003
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        barcode:
+          type:
+          - string
+          - 'null'
+        parent_product_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        characteristics:
+          type: object
+          additionalProperties:
+            type: string
+    PageMeta:
+      type: object
+      required:
+      - current_page
+      - per_page
+      - total
+      - last_page
+      properties:
+        current_page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+        last_page:
+          type: integer
+    ResolvedPrice:
+      type: object
+      required:
+      - product_id
+      - unit_price
+      - currency
+      - tax_rate
+      - source
+      properties:
+        product_id:
+          type: string
+          format: uuid
+        unit_price: *id003
+        currency:
+          type: string
+        tax_rate: *id003
+        source:
+          type: string
+          enum:
+          - price_list
+          - product
+          - promotion
+        price_list_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        promotion_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    ProductHistory:
+      type: object
+      required:
+      - entries
+      - price_changes
+      properties:
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              action:
+                type: string
+                enum:
+                - created
+                - updated
+                - price_changed
+                - archived
+              field_changes:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    field_name:
+                      type: string
+                    old_value:
+                      type:
+                      - string
+                      - 'null'
+                    new_value:
+                      type:
+                      - string
+                      - 'null'
+              occurred_at:
+                type: string
+                format: date-time
+              actor_id:
+                type:
+                - string
+                - 'null'
+        price_changes:
+          type: array
+          items:
+            type: object
+            properties:
+              old_sale_price:
+                type:
+                - string
+                - 'null'
+              new_sale_price:
+                type: string
+              currency:
+                type: string
+              changed_at:
+                type: string
+                format: date-time
+    ProductComparison:
+      type: object
+      required:
+      - products
+      - characteristic_names
+      properties:
+        products:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        characteristic_names:
+          type: array
+          items:
+            type: string
+    ImportReport:
+      type: object
+      required:
+      - imported
+      - rejected
+      - errors
+      properties:
+        imported:
+          type: integer
+        rejected:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    Category:
+      type: object
+      required:
+      - id
+      - name
+      - path
+      properties:
+        id:
+          type: string
+          format: uuid
+        parent_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type: string
+        path:
+          type: string
+    CategoryInput:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          maxLength: 128
+        parent_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    Unit:
+      type: object
+      required:
+      - id
+      - code
+      - name
+      - decimals
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        symbol:
+          type:
+          - string
+          - 'null'
+        decimals:
+          type: integer
+          minimum: 0
+          maximum: 3
+    UnitInput:
+      type: object
+      required:
+      - code
+      - name
+      properties:
+        code:
+          type: string
+          maxLength: 16
+        name:
+          type: string
+          maxLength: 64
+        symbol:
+          type:
+          - string
+          - 'null'
+        decimals:
+          type: integer
+          minimum: 0
+          maximum: 3
+    TaxRate:
+      type: object
+      required:
+      - id
+      - code
+      - name
+      - rate
+      - is_default
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        rate: *id003
+        is_default:
+          type: boolean
+    TaxRateInput:
+      type: object
+      required:
+      - code
+      - name
+      - rate
+      properties:
+        code:
+          type: string
+          maxLength: 16
+        name:
+          type: string
+          maxLength: 64
+        rate: *id003
+        is_default:
+          type: boolean
+    PriceList:
+      type: object
+      required:
+      - id
+      - name
+      - currency
+      - is_active
+      - items
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        currency:
+          type: string
+        customer_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        valid_from:
+          type:
+          - string
+          - 'null'
+          format: date
+        valid_until:
+          type:
+          - string
+          - 'null'
+          format: date
+        is_active:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceListItem'
+    PriceListInput:
+      type: object
+      required:
+      - name
+      - currency
+      properties:
+        name:
+          type: string
+          maxLength: 128
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        customer_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        valid_from:
+          type:
+          - string
+          - 'null'
+          format: date
+        valid_until:
+          type:
+          - string
+          - 'null'
+          format: date
+    PriceListItem:
+      type: object
+      required:
+      - id
+      - product_id
+      - minimum_quantity
+      - unit_price
+      properties:
+        id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+        minimum_quantity: *id003
+        unit_price: *id003
+    PriceListItemInput:
+      type: object
+      required:
+      - product_id
+      - unit_price
+      properties:
+        product_id:
+          type: string
+          format: uuid
+        minimum_quantity: *id003
+        unit_price: *id003
+    Promotion:
+      type: object
+      required:
+      - id
+      - name
+      - discount_percent
+      - starts_on
+      - ends_on
+      - is_active
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        product_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        category_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        discount_percent: *id003
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        is_active:
+          type: boolean
+    PromotionInput:
+      type: object
+      required:
+      - name
+      - discount_percent
+      - starts_on
+      - ends_on
+      properties:
+        name:
+          type: string
+          maxLength: 128
+        product_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        category_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        discount_percent: *id003
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        correlation_id:
+          type: string
+  responses:
+    Problem:
+      description: Erreur au format RFC 9457.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

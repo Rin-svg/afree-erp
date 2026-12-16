@@ -292,6 +292,8 @@ docker compose exec app php artisan afree:modules:activate afree_demo
 docker compose exec app php artisan afree:modules:activate afree_catalog
 docker compose exec app php artisan afree:modules:activate afree_crm
 docker compose exec app php artisan afree:modules:activate afree_partners
+docker compose exec app php artisan afree:modules:activate afree_hr
+docker compose exec app php artisan afree:modules:activate afree_reporting
 docker compose exec app php artisan afree:modules:activate afree_service
 docker compose exec app php artisan afree:modules:activate afree_inventory
 docker compose exec app php artisan afree:modules:activate afree_ui_test
@@ -301,7 +303,9 @@ docker compose exec app php artisan afree:modules:activate afree_ui_test
 
 Le démarrage du conteneur `app` attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
 
-Après activation et attribution des permissions, le module **Partenaires** ouvre son interface de gestion complète sur `http://localhost:8080/partners` : clients/fournisseurs, contacts, adresses et import CSV. Le module **CRM** ouvre son interface sur `http://localhost:8080/crm` : pipeline des opportunités, prospects (qualification, conversion en client de Partenaires, disqualification), opportunités et activités ; voir [`modules/afree_crm/README.md`](modules/afree_crm/README.md). Le module **Interventions** ouvre son interface sur `http://localhost:8080/service/interventions` pour planifier et suivre les prestations, le travail effectué, les pièces consignées et la validation client. Les modules **Catalogue** et **Stocks** apparaissent également dans le tableau de bord, mais leurs interfaces métier complètes restent à développer ; leur activation ne fournit pas les opérations encore absentes.
+Le lanceur n'affiche que les modules activés et autorisés pour l'utilisateur. Pour voir les nouvelles cartes, son rôle doit inclure `crm.opportunity.read`, `hr.employee.read` et `reporting.dashboard.read`.
+
+Après activation et attribution des permissions, le module **Partenaires** ouvre son interface de gestion complète sur `http://localhost:8080/partners` : clients/fournisseurs, contacts, adresses et import CSV. Le **CRM** est accessible sur `http://localhost:8080/crm` (pipeline, prospects, opportunités et activités ; voir [`modules/afree_crm/README.md`](modules/afree_crm/README.md)), les **Interventions** sur `http://localhost:8080/service/interventions`, les **Ressources humaines** sur `http://localhost:8080/hr` (employés, congés et présences) et le **Reporting** sur `http://localhost:8080/reporting`. Le **Catalogue** ouvre `http://localhost:8080/catalog` pour gérer produits, variantes, catégories, unités, TVA, prix, promotions et import CSV. Pour les stocks, seule la page de gestion des réservations est disponible sur `http://localhost:8080/inventory` ; l'aperçu générique « Stocks » a été retiré du tableau de bord en attendant une véritable interface métier.
 
 Le tableau de bord du socle répond sur `http://localhost:8080`, Mailpit sur `http://localhost:8025` et le module de test expose son interface sur `http://localhost:8080/ui-test` après activation. Le module exemple expose `GET /api/v1/demo/health`. Pour vérifier le démarrage :
 
