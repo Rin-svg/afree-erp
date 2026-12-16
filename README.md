@@ -195,7 +195,7 @@ Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf
 │   └── afree-base/          # découverte, validation, dépendances et cycle de vie
 ├── modules/
 │   ├── afree_demo/          # module de référence activable
-│   ├── afree_org/           # à développer
+│   ├── afree_org/           # modules disponibles
 │   ├── afree_partners/
 │   ├── afree_catalog/
 │   ├── afree_inventory/
