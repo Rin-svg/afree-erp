@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Afree\Hr\Http;
 
 use Afree\Hr\Application\Employees\EmployeeLookup;
-use Afree\Hr\Application\Leaves\CancelLeave;
-use Afree\Hr\Application\Leaves\DecideLeave;
+use Afree\Hr\Application\Leaves\CancelLeaveRequest;
+use Afree\Hr\Application\Leaves\DecideLeaveRequest;
 use Afree\Hr\Application\Leaves\LeaveBalance;
-use Afree\Hr\Application\Leaves\LeaveRequestLookup;
-use Afree\Hr\Application\Leaves\ListLeaveRequests;
-use Afree\Hr\Application\Leaves\RequestLeave;
+use Afree\Hr\Application\Leaves\LeaveRequestFinder;
+use Afree\Hr\Application\Leaves\SearchLeaveRequests;
+use Afree\Hr\Application\Leaves\SubmitLeaveRequest;
 use Afree\Hr\Domain\LeaveStatus;
 use Afree\Hr\Infrastructure\Employee;
 use Afree\Hr\Infrastructure\LeaveRequest;
@@ -23,7 +23,7 @@ final class LeaveRequestController
 {
     use MapsHrErrors;
 
-    public function index(Request $request, ListLeaveRequests $listLeaveRequests): JsonResponse
+    public function index(Request $request, SearchLeaveRequests $search): JsonResponse
     {
         /** @var array<string, mixed> $input */
         $input = $request->validate([
@@ -32,7 +32,7 @@ final class LeaveRequestController
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $page = $listLeaveRequests([
+        $page = $search([
             'employee_id' => is_string($input['employee_id'] ?? null) ? $input['employee_id'] : null,
             'status' => is_string($input['status'] ?? null) ? $input['status'] : null,
             'per_page' => is_numeric($input['per_page'] ?? null) ? (int) $input['per_page'] : null,
@@ -41,7 +41,7 @@ final class LeaveRequestController
         return $this->paginated($page, static fn (LeaveRequest $leaveRequest): array => $leaveRequest->toApiArray());
     }
 
-    public function store(Request $request, RequestLeave $requestLeave): JsonResponse
+    public function store(Request $request, SubmitLeaveRequest $submit): JsonResponse
     {
         /** @var array{employee_id: string, leave_type_id: string, start_date: string, end_date: string, reason?: string|null} $input */
         $input = $request->validate([
@@ -52,39 +52,39 @@ final class LeaveRequestController
             'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
         $userId = $this->userId($request);
-        $leaveRequest = $this->mapErrors(static fn (): LeaveRequest => $requestLeave($input, $userId), fromBody: true);
+        $leaveRequest = $this->mapErrors(static fn (): LeaveRequest => $submit($input, $userId), fromBody: true);
 
         return new JsonResponse(['data' => $leaveRequest->toApiArray()], 201);
     }
 
-    public function show(string $leaveRequest, LeaveRequestLookup $requests): JsonResponse
+    public function show(string $leaveRequest, LeaveRequestFinder $requests): JsonResponse
     {
-        $found = $this->mapErrors(static fn (): LeaveRequest => $requests->get($leaveRequest));
+        $found = $this->mapErrors(static fn (): LeaveRequest => $requests->find($leaveRequest));
 
         return new JsonResponse(['data' => $found->toApiArray()]);
     }
 
-    public function approve(string $leaveRequest, Request $request, DecideLeave $decideLeave): JsonResponse
+    public function approve(string $leaveRequest, Request $request, DecideLeaveRequest $decide): JsonResponse
     {
         $comment = $this->comment($request);
         $userId = $this->userId($request);
-        $decided = $this->mapErrors(static fn (): LeaveRequest => $decideLeave->approve($leaveRequest, $userId, $comment));
+        $decided = $this->mapErrors(static fn (): LeaveRequest => $decide->approve($leaveRequest, $userId, $comment));
 
         return new JsonResponse(['data' => $decided->toApiArray()]);
     }
 
-    public function reject(string $leaveRequest, Request $request, DecideLeave $decideLeave): JsonResponse
+    public function reject(string $leaveRequest, Request $request, DecideLeaveRequest $decide): JsonResponse
     {
         $comment = $this->comment($request);
         $userId = $this->userId($request);
-        $decided = $this->mapErrors(static fn (): LeaveRequest => $decideLeave->reject($leaveRequest, $userId, $comment));
+        $decided = $this->mapErrors(static fn (): LeaveRequest => $decide->reject($leaveRequest, $userId, $comment));
 
         return new JsonResponse(['data' => $decided->toApiArray()]);
     }
 
-    public function cancel(string $leaveRequest, CancelLeave $cancelLeave): JsonResponse
+    public function cancel(string $leaveRequest, CancelLeaveRequest $cancel): JsonResponse
     {
-        $cancelled = $this->mapErrors(static fn (): LeaveRequest => $cancelLeave($leaveRequest));
+        $cancelled = $this->mapErrors(static fn (): LeaveRequest => $cancel($leaveRequest));
 
         return new JsonResponse(['data' => $cancelled->toApiArray()]);
     }

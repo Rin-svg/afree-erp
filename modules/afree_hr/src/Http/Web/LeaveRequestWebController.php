@@ -6,10 +6,10 @@ namespace Afree\Hr\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
-use Afree\Hr\Application\Leaves\CancelLeave;
-use Afree\Hr\Application\Leaves\DecideLeave;
-use Afree\Hr\Application\Leaves\ListLeaveRequests;
-use Afree\Hr\Application\Leaves\RequestLeave;
+use Afree\Hr\Application\Leaves\CancelLeaveRequest;
+use Afree\Hr\Application\Leaves\DecideLeaveRequest;
+use Afree\Hr\Application\Leaves\SearchLeaveRequests;
+use Afree\Hr\Application\Leaves\SubmitLeaveRequest;
 use Afree\Hr\Domain\EmployeeStatus;
 use Afree\Hr\Domain\LeaveStatus;
 use Afree\Hr\Http\Web\Concerns\HandlesHrWeb;
@@ -28,7 +28,7 @@ final class LeaveRequestWebController
 
     public function index(
         Request $request,
-        ListLeaveRequests $listLeaveRequests,
+        SearchLeaveRequests $listLeaveRequests,
         Navigation $navigation,
         Authorizer $authorizer,
     ): View {
@@ -76,7 +76,7 @@ final class LeaveRequestWebController
         ]);
     }
 
-    public function store(Request $request, RequestLeave $requestLeave): RedirectResponse
+    public function store(Request $request, SubmitLeaveRequest $submitLeaveRequest): RedirectResponse
     {
         /** @var array{employee_id: string, leave_type_id: string, start_date: string, end_date: string, reason?: string|null} $input */
         $input = $request->validate([
@@ -87,14 +87,14 @@ final class LeaveRequestWebController
             'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
         $userId = $this->userId($request);
-        $this->mapErrors(static fn (): LeaveRequest => $requestLeave($input, $userId));
+        $this->mapErrors(static fn (): LeaveRequest => $submitLeaveRequest($input, $userId));
 
         return redirect()
             ->route('hr.leave-requests.index')
             ->with('status', __('hr::ui.messages.leave_requested'));
     }
 
-    public function approve(Request $request, string $leaveRequest, DecideLeave $decideLeave): RedirectResponse
+    public function approve(Request $request, string $leaveRequest, DecideLeaveRequest $decideLeave): RedirectResponse
     {
         $comment = $this->comment($request);
         $userId = $this->userId($request);
@@ -105,7 +105,7 @@ final class LeaveRequestWebController
             ->with('status', __('hr::ui.messages.leave_approved'));
     }
 
-    public function reject(Request $request, string $leaveRequest, DecideLeave $decideLeave): RedirectResponse
+    public function reject(Request $request, string $leaveRequest, DecideLeaveRequest $decideLeave): RedirectResponse
     {
         $comment = $this->comment($request);
         $userId = $this->userId($request);
@@ -116,7 +116,7 @@ final class LeaveRequestWebController
             ->with('status', __('hr::ui.messages.leave_rejected'));
     }
 
-    public function cancel(string $leaveRequest, CancelLeave $cancelLeave): RedirectResponse
+    public function cancel(string $leaveRequest, CancelLeaveRequest $cancelLeave): RedirectResponse
     {
         $this->mapErrors(static fn (): LeaveRequest => $cancelLeave($leaveRequest));
 

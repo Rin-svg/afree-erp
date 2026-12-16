@@ -33,13 +33,6 @@
     ],
     "menus": [
         {
-            "id": "inventory.section",
-            "label": "Stocks",
-            "path": "/modules/inventory",
-            "icon": "warehouse",
-            "order": 300
-        },
-        {
             "id": "inventory.reservations",
             "label": "Réservations de stock",
             "path": "/inventory",

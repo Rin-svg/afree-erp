@@ -47,9 +47,6 @@ Route::middleware(['auth', 'afree.active', 'afree.organization', 'afree.mfa'])->
     Route::get('/demo/probes', [ModuleOverviewController::class, 'demoProbes'])
         ->middleware('afree.module:afree_demo')
         ->name('demo.probes');
-    Route::get('/modules/inventory', [ModuleOverviewController::class, 'inventory'])
-        ->middleware('afree.module:afree_inventory')
-        ->name('modules.inventory');
     Route::get('/account/security', [MfaController::class, 'index'])->name('account.security');
     Route::post('/account/security/mfa/setup', [MfaController::class, 'startSetup'])->name('account.security.mfa.setup');
     Route::post('/account/security/mfa/enable', [MfaController::class, 'enable'])

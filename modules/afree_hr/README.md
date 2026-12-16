@@ -40,6 +40,13 @@ Module 9 d'Afree-ERP : **ressources humaines**. Il gère les dossiers des employ
 - Une absence n'a pas d'heures ; l'heure de départ doit être après l'heure d'arrivée.
 - Le récapitulatif mensuel donne les jours ouvrés, présences, absences, jours de congé validés, jours non saisis et heures travaillées.
 
+## Organisation des congés et des présences
+
+- `src/Application/Leaves/` : `ManageLeaveTypes`, `SubmitLeaveRequest`, `DecideLeaveRequest`, `CancelLeaveRequest`, `LeaveBalance` et `SearchLeaveRequests`.
+- `src/Application/Attendance/` : `AttendanceRegister`, `AttendanceSummary` et `SearchAttendances`.
+- `src/Domain/` : statuts, erreurs métier et calcul des jours ouvrés (`WorkingDays`).
+- `src/Http/` : contrôleurs de l'API ; `src/Http/Web/` : écrans de consultation.
+
 ## Événements publiés
 
 | Événement | Contenu |

@@ -1,0 +1,65 @@
+/* Afree-ERP brand mark: the "A" logo turning in 3D (pure CSS). */
+.brand-mark-3d {
+    --brand-mark-size: 42px;
+    --brand-mark-depth: 6px;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: var(--brand-mark-size);
+    height: var(--brand-mark-size);
+    perspective: 260px;
+}
+
+.brand-mark-3d-small { --brand-mark-size: 36px; --brand-mark-depth: 5px; }
+
+.brand-mark-3d-body {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: brand-mark-3d-turn 8s linear infinite;
+}
+
+.brand-mark-3d-layer,
+.brand-mark-3d-face {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 25%;
+}
+
+/* Stacked layers give the logo its thickness. */
+.brand-mark-3d-layer { background: #5a3a52; }
+.brand-mark-3d-layer:nth-child(1) { transform: translateZ(calc(var(--brand-mark-depth) * -0.2)); }
+.brand-mark-3d-layer:nth-child(2) { transform: translateZ(calc(var(--brand-mark-depth) * -0.4)); background: #4e3047; }
+.brand-mark-3d-layer:nth-child(3) { transform: translateZ(calc(var(--brand-mark-depth) * -0.6)); }
+.brand-mark-3d-layer:nth-child(4) { transform: translateZ(calc(var(--brand-mark-depth) * -0.8)); background: #4e3047; }
+.brand-mark-3d-layer:nth-child(5) { transform: translateZ(calc(var(--brand-mark-depth) * -1)); }
+
+.brand-mark-3d-face { backface-visibility: hidden; box-shadow: 0 3px 8px #714b6726; }
+.brand-mark-3d-face-front { transform: translateZ(0); }
+.brand-mark-3d-face-back { transform: translateZ(calc(var(--brand-mark-depth) * -1)) rotateY(180deg); }
+
+@media (max-width: 700px) {
+    .brand-mark-3d { --brand-mark-size: 36px; --brand-mark-depth: 5px; }
+}
+
+a:hover .brand-mark-3d-body,
+a:focus-visible .brand-mark-3d-body { animation-duration: 2.5s; }
+
+@keyframes brand-mark-3d-turn {
+    from { transform: rotateX(-12deg) rotateY(0deg); }
+    to { transform: rotateX(-12deg) rotateY(360deg); }
+}
+
+/* Gentle swing instead of a full turn when the system asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+    .brand-mark-3d-body { animation: brand-mark-3d-swing 6s ease-in-out infinite alternate; }
+}
+
+@keyframes brand-mark-3d-swing {
+    from { transform: rotateX(-10deg) rotateY(-28deg); }
+    to { transform: rotateX(-10deg) rotateY(28deg); }
+}
