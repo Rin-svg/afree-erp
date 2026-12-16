@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Afree\Base\Identity\User;
 use Afree\Purchase\Contracts\Services\PurchaseOrderQuery;
 use Afree\Purchase\Contracts\Services\PurchaseOrderStatusUpdater;
 use Afree\Purchase\Infrastructure\EloquentPurchaseOrderQuery;
 use Afree\Purchase\Infrastructure\EloquentPurchaseOrderStatusUpdater;
-use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -41,18 +42,38 @@ final class PurchaseOrderApiTest extends TestCase
         $supplierId = (string) Str::uuid();
         $lineId = (string) Str::uuid();
 
-        $creator = new class extends Authenticatable {
-            public $incrementing = false;
-            protected $keyType = 'string';
-            protected $guarded = [];
-        };
-        $creator->id = $creatorId;
-        $creator->organization_id = $orgId;
-        $creator->status = 'active';
-        $creator->mfa_enabled = true;
+        if (DB::getSchemaBuilder()->hasTable('base_organizations')) {
+            DB::table('base_organizations')->insert([
+                'id' => $orgId,
+                'name' => 'Org Test',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
-        $approver = clone $creator;
-        $approver->id = $approverId;
+        $creator = new User();
+        $creator->forceFill([
+            'id' => $creatorId,
+            'organization_id' => $orgId,
+            'name' => 'Creator Test',
+            'email' => 'creator-'.Str::lower(Str::random(6)).'@example.test',
+            'password' => bcrypt('secret'),
+            'is_active' => true,
+            'auth_version' => 1,
+            'mfa_enabled_at' => now(),
+        ]);
+
+        $approver = new User();
+        $approver->forceFill([
+            'id' => $approverId,
+            'organization_id' => $orgId,
+            'name' => 'Approver Test',
+            'email' => 'approver-'.Str::lower(Str::random(6)).'@example.test',
+            'password' => bcrypt('secret'),
+            'is_active' => true,
+            'auth_version' => 1,
+            'mfa_enabled_at' => now(),
+        ]);
 
         $this->actingAs($creator, 'sanctum');
 

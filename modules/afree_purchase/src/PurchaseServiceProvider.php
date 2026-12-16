@@ -26,5 +26,7 @@ final class PurchaseServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        $this->loadMigrationsFrom(__DIR__.'/../migrations');
     }
 }
