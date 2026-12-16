@@ -1,0 +1,79 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_sales",
+    "name": "Ventes",
+    "version": "0.1.0",
+    "description": "Devis, commandes clients, livraisons et demande de réservation de stock.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Sales",
+    "provider": "Afree\\Sales\\SalesServiceProvider",
+    "table_prefix": "afreesales_",
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0",
+            "afree_partners": "^0.1",
+            "afree_catalog": "^0.1"
+        },
+        "optional": {
+            "afree_inventory": "^0.1"
+        }
+    },
+    "services": {
+        "Afree\\Sales\\Contracts\\SalesOrderDirectory": "Afree\\Sales\\SalesOrderDirectoryLookup"
+    },
+    "permissions": [
+        { "code": "sales.quote.read", "label": "Consulter les devis" },
+        { "code": "sales.quote.create", "label": "Créer un devis" },
+        { "code": "sales.quote.update", "label": "Modifier un devis" },
+        { "code": "sales.quote.manage", "label": "Envoyer, accepter, refuser ou annuler un devis" },
+        { "code": "sales.order.read", "label": "Consulter les commandes clients" },
+        { "code": "sales.order.create", "label": "Créer une commande client" },
+        { "code": "sales.order.update", "label": "Modifier une commande client" },
+        { "code": "sales.order.confirm", "label": "Valider une commande client" },
+        { "code": "sales.order.cancel", "label": "Annuler une commande client" },
+        { "code": "sales.delivery.read", "label": "Consulter les bons de livraison" },
+        { "code": "sales.delivery.create", "label": "Enregistrer une livraison" }
+    ],
+    "menus": [
+        {
+            "id": "sales.section",
+            "label": "Ventes",
+            "path": "/sales",
+            "route": "sales.web.index",
+            "permission": "sales.quote.read",
+            "icon": "cart",
+            "order": 300
+        }
+    ],
+    "events": {
+        "publishes": [
+            "sales.quote_created.v1",
+            "sales.quote_accepted.v1",
+            "sales.quote_rejected.v1",
+            "sales.order_created.v1",
+            "sales.order_validated.v1",
+            "sales.order_cancelled.v1",
+            "sales.stock_reservation_requested.v1",
+            "sales.delivery_recorded.v1"
+        ],
+        "subscribes": {
+            "inventory.stock_reserved.v1": ["Afree\\Sales\\Listeners\\TrackStockReservation"],
+            "inventory.stock_reservation_refused.v1": ["Afree\\Sales\\Listeners\\TrackStockReservation"]
+        }
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "sales"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}

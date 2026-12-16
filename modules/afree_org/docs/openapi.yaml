@@ -1,0 +1,272 @@
+openapi: 3.1.0
+info:
+  title: Afree-ERP — module Organisation (afree_org)
+  version: 0.1.0
+  description: >
+    Gestion des sites, départements, équipes, profil d'entreprise et administration des comptes.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /api/v1/org
+security:
+  - bearerToken: []
+paths:
+  /health:
+    get:
+      operationId: orgHealth
+      summary: État du module
+      security: []
+      responses:
+        '200':
+          description: Le module est actif.
+        '404':
+          $ref: '#/components/responses/Problem'
+  /sites:
+    get:
+      operationId: listSites
+      summary: Lister les sites de l'organisation
+      responses:
+        '200':
+          description: Liste des sites.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createSite
+      summary: Créer un site
+      responses:
+        '201':
+          description: Site créé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /sites/{siteId}:
+    patch:
+      operationId: updateSite
+      summary: Mettre à jour un site
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Site mis à jour.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /departments:
+    get:
+      operationId: listDepartments
+      summary: Lister les départements de l'organisation
+      responses:
+        '200':
+          description: Liste des départements.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createDepartment
+      summary: Créer un département
+      responses:
+        '201':
+          description: Département créé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /departments/{departmentId}:
+    patch:
+      operationId: updateDepartment
+      summary: Mettre à jour un département
+      parameters:
+        - name: departmentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Département mis à jour.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /teams:
+    get:
+      operationId: listTeams
+      summary: Lister les équipes de l'organisation
+      responses:
+        '200':
+          description: Liste des équipes.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createTeam
+      summary: Créer une équipe
+      responses:
+        '201':
+          description: Équipe créée.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /teams/{teamId}:
+    patch:
+      operationId: updateTeam
+      summary: Mettre à jour une équipe
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Équipe mise à jour.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /teams/{teamId}/members:
+    get:
+      operationId: listTeamMembers
+      summary: Lister les membres d'une équipe
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Liste des membres de l'équipe.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addTeamMember
+      summary: Ajouter un membre à une équipe
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Membre ajouté.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /teams/{teamId}/members/{memberId}:
+    delete:
+      operationId: removeTeamMember
+      summary: Retirer un membre d'une équipe
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Membre retiré.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /profile:
+    get:
+      operationId: showCompanyProfile
+      summary: Consulter le profil d'entreprise
+      responses:
+        '200':
+          description: Profil d'entreprise.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: upsertCompanyProfile
+      summary: Créer ou mettre à jour le profil d'entreprise
+      responses:
+        '200':
+          description: Profil d'entreprise enregistré.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /accounts:
+    get:
+      operationId: listOrgAccounts
+      summary: Lister les affectations de comptes
+      responses:
+        '200':
+          description: Liste des affectations.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: upsertOrgAccount
+      summary: Affecter un compte à un site ou département
+      responses:
+        '200':
+          description: Affectation enregistrée.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  responses:
+    Problem:
+      description: Erreur RFC 9457 (application/problem+json)
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status]
+            properties:
+              type:
+                type: string
+              title:
+                type: string
+              status:
+                type: integer
+              detail:
+                type: string

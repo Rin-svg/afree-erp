@@ -19,8 +19,8 @@ use Tests\TestCase;
 
 final class PurchaseOrderWorkflowTest extends TestCase
 {
-    use RefreshDatabase;
     use PurchaseTestHelpers;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -116,7 +116,6 @@ final class PurchaseOrderWorkflowTest extends TestCase
         );
 
         $this->assertNotNull($partialReceipt->id);
-
         $this->assertSame(
             PurchaseOrderStatus::PartiallyReceived,
             $approvedOrder->fresh()->status

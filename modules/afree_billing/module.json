@@ -1,0 +1,70 @@
+{
+    "$schema": "../../packages/afree-base/schemas/module.schema.json",
+    "id": "afree_billing",
+    "name": "Facturation",
+    "version": "0.1.0",
+    "description": "Factures clients, paiements, imputations et avoirs.",
+    "authors": [
+        {
+            "name": "Afree-ERP contributors"
+        }
+    ],
+    "namespace": "Afree\\Billing",
+    "provider": "Afree\\Billing\\BillingServiceProvider",
+    "table_prefix": "afreebilling_",
+    "services": {
+        "Afree\\Billing\\Contracts\\BillingOrderDirectory": "Afree\\Billing\\BillingOrderDirectoryLookup"
+    },
+    "compatibility": {
+        "afree_erp": ">=0.1.0 <1.0.0",
+        "php": ">=8.3 <8.6"
+    },
+    "dependencies": {
+        "required": {
+            "afree_base": "^1.0",
+            "afree_partners": "^0.1",
+            "afree_catalog": "^0.1"
+        },
+        "optional": {}
+    },
+    "permissions": [
+        { "code": "billing.order.read", "label": "Consulter les factures" },
+        { "code": "billing.order.create", "label": "Créer une facture" },
+        { "code": "billing.order.update", "label": "Modifier une facture" },
+        { "code": "billing.order.submit", "label": "Émettre une facture" },
+        { "code": "billing.order.approve", "label": "Valider une facture" },
+        { "code": "billing.order.cancel", "label": "Annuler ou clôturer une facture" },
+        { "code": "billing.receipt.read", "label": "Consulter les paiements" },
+        { "code": "billing.receipt.create", "label": "Enregistrer un paiement" }
+    ],
+    "menus": [
+        {
+            "id": "billing.section",
+            "label": "Facturation",
+            "path": "/billing",
+            "route": "billing.index",
+            "permission": "billing.order.read",
+            "icon": "receipt",
+            "order": 500
+        }
+    ],
+    "events": {
+        "publishes": [
+            "billing.order_created.v1",
+            "billing.order_submitted.v1",
+            "billing.order_approved.v1",
+            "billing.order_rejected.v1",
+            "billing.order_cancelled.v1",
+            "billing.order_received.v1",
+            "billing.order_closed.v1"
+        ],
+        "subscribes": {}
+    },
+    "routes": {
+        "api": "routes/api.php",
+        "web": "routes/web.php",
+        "prefix": "billing"
+    },
+    "migrations": "migrations",
+    "openapi": "docs/openapi.yaml"
+}

@@ -72,6 +72,8 @@ La CI teste PHP 8.3, 8.4 et 8.5 avec PostgreSQL 16. `composer.lock` fixe les ver
 | `afree_hr` | Dossiers employés, congés et présences ; pas de paie | `afree_base`, `afree_org` |
 | `afree_reporting` | Tableaux de bord, rapports et règles de notification | `afree_base`, `afree_org` |
 
+Le module `afree_sales` (devis, commandes clients, livraisons, réservation de stock) est livré ; son processus complet et un exemple concret sont décrits dans [`modules/afree_sales/docs/process.md`](modules/afree_sales/docs/process.md).
+
 Des dépendances facultatives (par exemple `sales → inventory`) sont permises uniquement si le module consommateur fournit un repli explicite. `afree_reporting` consomme les événements des modules actifs, sans lire directement leurs tables.
 
 Les fournisseurs des modules actifs enregistrent les services déclarés dans `services`, les listeners déclarés dans `events` et, en contexte console, les tâches déclarées dans `schedules`. Le `MenuCatalog` expose les entrées déclarées dans `menus` seulement pour les modules actifs, vérifie que leur route nommée existe et masque celles dont la permission n'est pas accordée. Les listeners et tâches revérifient l'état du module à l'exécution ; une désactivation les rend inertes même si un worker long-vivant les avait déjà chargés.
@@ -195,7 +197,7 @@ Le dépôt contient déjà l'hôte Laravel et le premier paquet local ; les neuf
 │   └── afree-base/          # découverte, validation, dépendances et cycle de vie
 ├── modules/
 │   ├── afree_demo/          # module de référence activable
-│   ├── afree_org/           # à développer
+│   ├── afree_org/           # modules disponibles
 │   ├── afree_partners/
 │   ├── afree_catalog/
 │   ├── afree_inventory/
