@@ -12,4 +12,11 @@ final class OrgServiceProvider extends ModuleServiceProvider
     {
         return 'afree_org';
     }
+
+    public function boot(): void
+    {
+        parent::boot();
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'org');
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'org');
+    }
 }

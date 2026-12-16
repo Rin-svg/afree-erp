@@ -27,6 +27,7 @@ Après activation : `GET /api/v1/inventory/health`.
 | `inventory.adjustment.create` | Créer un ajustement d'inventaire |
 | `inventory.adjustment.validate` | Valider un ajustement |
 | `inventory.warehouse.manage` | Gérer les entrepôts |
+| `inventory.alert.manage` | Gérer les seuils d'alerte de stock |
 
 ## Entrepôts
 
@@ -56,8 +57,28 @@ Un inventaire validé ou annulé ne peut plus changer (409). La permission de va
 distincte de celle de compter : la personne qui compte n'est pas forcément celle qui valide.
 
 Le calcul passe par deux interfaces (`Application/Adjustments/StockLevels` et
-`StockMovements`), branchées sur les niveaux de stock et le service de mouvement dans
-`module.json` (section `services`).
+`StockMovements`), branchées dans `InventoryServiceProvider` sur `inventory_stock_levels` et
+sur `RecordStockMovement`. Tant que ce service n'accepte pas de quantité négative, un écart
+négatif est enregistré comme une sortie (`out`) et un écart positif comme une entrée (`in`),
+avec `source_type = inventory.adjustment`.
+
+## Alertes de stock
+
+| Méthode et route | Permission | Effet |
+|---|---|---|
+| `GET /api/v1/inventory/thresholds` | `inventory.stock.read` | Liste les seuils |
+| `POST /api/v1/inventory/thresholds` | `inventory.alert.manage` | Définit ou modifie le seuil d'un produit dans un entrepôt |
+| `DELETE /api/v1/inventory/thresholds/{id}` | `inventory.alert.manage` | Supprime un seuil |
+| `GET /api/v1/inventory/stock-alerts` | `inventory.stock.read` | Produits actuellement sous leur seuil |
+
+`CheckStockLevel` compare le stock disponible au minimum. Il doit être appelé après chaque
+changement de stock (mouvement, réservation). L'événement `inventory.stock_level_low.v1` est
+publié **une seule fois** quand le stock passe sous le seuil ; il est réarmé quand le stock
+remonte au minimum. Le stock disponible est lu à travers l'interface
+`Application/Alerts/AvailableStock`.
+
+`RecordStockMovement` appelle `CheckStockLevel` après chaque mouvement. Les réservations ne
+déclenchent pas encore la vérification.
 
 ## Réservations
 
@@ -76,3 +97,4 @@ n'est pas développé.
 | `inventory_stock_levels`, `inventory_movements` | à venir |
 | `inventory_reservations` | livrée |
 | `inventory_adjustments`, `inventory_adjustment_lines` | à venir |
+| `inventory_stock_thresholds` | livrée |

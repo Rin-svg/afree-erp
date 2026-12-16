@@ -21,6 +21,7 @@ use Afree\Base\Contracts\Audit\AuditTrail;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Events\Idempotency;
+use Afree\Base\Contracts\Identity\AccountAdministration;
 use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Base\Contracts\Navigation\MenuCatalog;
 use Afree\Base\Contracts\Navigation\Navigation;
@@ -39,6 +40,7 @@ use Afree\Base\Http\Middleware\EnsureModuleIsActive;
 use Afree\Base\Http\Middleware\RequireMfaForPrivilegedUser;
 use Afree\Base\Http\Middleware\ResolveOrganization;
 use Afree\Base\Http\Problems\ProblemDetailsRenderer;
+use Afree\Base\Identity\EloquentAccountAdministration;
 use Afree\Base\Identity\PersonalAccessToken;
 use Afree\Base\Modules\DatabaseModuleRegistry;
 use Afree\Base\Modules\DependencyResolver;
@@ -136,6 +138,7 @@ final class AfreeBaseServiceProvider extends ServiceProvider
             $app['db']->connection(),
         ));
         $this->app->bind(Navigation::class, ModuleNavigation::class);
+        $this->app->bind(AccountAdministration::class, EloquentAccountAdministration::class);
         $this->app->singleton(MenuCatalog::class, ModuleMenuCatalog::class);
         $this->app->singleton(NotificationSender::class, LaravelNotificationSender::class);
         $this->app->singleton(ModuleSettings::class, fn ($app): ModuleSettings => new DatabaseModuleSettings(

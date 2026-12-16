@@ -377,6 +377,83 @@ paths:
         '422':
           $ref: '#/components/responses/Problem'
 
+  /stock-alerts:
+    get:
+      operationId: listStockAlerts
+      summary: Produits sous leur seuil minimal
+      description: Nécessite inventory.stock.read. Seuils dont le stock disponible est actuellement inférieur au minimum.
+      responses:
+        '200':
+          $ref: '#/components/responses/StockThresholdList'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+
+  /thresholds:
+    get:
+      operationId: listStockThresholds
+      summary: Lister les seuils d'alerte
+      description: Nécessite inventory.stock.read.
+      parameters:
+        - name: warehouse_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/StockThresholdList'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: setStockThreshold
+      summary: Définir le seuil minimal d'un produit dans un entrepôt
+      description: >
+        Nécessite inventory.alert.manage. Crée le seuil (201) ou modifie le
+        seuil existant pour ce produit et cet entrepôt (200). Le stock est
+        vérifié aussitôt : un produit déjà sous son nouveau minimum déclenche
+        l'événement inventory.stock_level_low.v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockThresholdInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/StockThresholdResponse'
+        '201':
+          $ref: '#/components/responses/StockThresholdResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /thresholds/{threshold}:
+    parameters:
+      - $ref: '#/components/parameters/ThresholdId'
+    delete:
+      operationId: removeStockThreshold
+      summary: Supprimer un seuil d'alerte
+      description: Nécessite inventory.alert.manage. Le produit n'est plus surveillé dans cet entrepôt.
+      responses:
+        '204':
+          description: Seuil supprimé.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+
 components:
   securitySchemes:
     bearerToken:
@@ -385,6 +462,13 @@ components:
   parameters:
     AdjustmentId:
       name: adjustment
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ThresholdId:
+      name: threshold
       in: path
       required: true
       schema:
@@ -443,6 +527,29 @@ components:
                 type: string
                 pattern: '^\d+(\.\d{1,3})?$'
                 examples: ['12.5']
+    StockThreshold:
+      type: object
+      required: [id, warehouse_id, product_id, minimum_quantity, is_below]
+      properties:
+        id: { type: string, format: uuid }
+        warehouse_id: { type: string, format: uuid }
+        product_id: { type: string, format: uuid }
+        minimum_quantity: { type: string, examples: ['10.000'] }
+        is_below:
+          type: boolean
+          description: Vrai tant que le stock disponible reste sous le minimum.
+        last_available_quantity: { type: [string, 'null'] }
+        last_alerted_at: { type: [string, 'null'], format: date-time }
+    StockThresholdInput:
+      type: object
+      required: [warehouse_id, product_id, minimum_quantity]
+      properties:
+        warehouse_id: { type: string, format: uuid }
+        product_id: { type: string, format: uuid }
+        minimum_quantity:
+          type: string
+          pattern: '^\d+(\.\d{1,3})?$'
+          examples: ['10']
     Warehouse:
       type: object
       required: [id, code, name, is_default, created_at]
@@ -504,6 +611,28 @@ components:
             properties:
               data:
                 $ref: '#/components/schemas/Adjustment'
+    StockThresholdResponse:
+      description: Un seuil d'alerte.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                $ref: '#/components/schemas/StockThreshold'
+    StockThresholdList:
+      description: Seuils d'alerte.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockThreshold'
     WarehouseResponse:
       description: Un entrepôt.
       content:

@@ -29,7 +29,8 @@
         { "code": "inventory.reservation.manage", "label": "Gérer les réservations de stock" },
         { "code": "inventory.adjustment.create", "label": "Créer un ajustement d'inventaire" },
         { "code": "inventory.adjustment.validate", "label": "Valider un ajustement d'inventaire" },
-        { "code": "inventory.warehouse.manage", "label": "Gérer les entrepôts" }
+        { "code": "inventory.warehouse.manage", "label": "Gérer les entrepôts" },
+        { "code": "inventory.alert.manage", "label": "Gérer les seuils d'alerte de stock" }
     ],
     "menus": [
         {
@@ -42,15 +43,22 @@
             "order": 40
         }
     ],
+    "services": {
+        "Afree\\Inventory\\Contracts\\Services\\StockQuery": "Afree\\Inventory\\Infrastructure\\EloquentStockQuery",
+        "Afree\\Inventory\\Contracts\\Services\\StockReceiver": "Afree\\Inventory\\Infrastructure\\EloquentStockReceiver"
+    },
     "events": {
         "publishes": [
             "inventory.stock_reserved.v1",
             "inventory.stock_reservation_refused.v1",
-            "inventory.stock_released.v1"
+            "inventory.stock_released.v1",
+            "inventory.stock_level_low.v1"
         ],
         "subscribes": {
             "sales.stock_reservation_requested.v1": ["Afree\\Inventory\\Listeners\\ReserveStockForSalesOrder"],
-            "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"]
+            "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"],
+            "catalog.product_created.v1": ["Afree\\Inventory\\Listeners\\StartStockingProduct"],
+            "catalog.product_archived.v1": ["Afree\\Inventory\\Listeners\\StopStockingArchivedProduct"]
         }
     },
     "routes": {
