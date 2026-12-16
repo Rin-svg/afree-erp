@@ -8,9 +8,9 @@ info:
     réservations de stock. Les erreurs suivent la RFC 9457
     (application/problem+json).
 servers:
-  - url: /api/v1/inventory
+    - url: /api/v1/inventory
 security:
-  - bearerToken: []
+    - bearerToken: []
 paths:
   /health:
     get:
@@ -20,13 +20,40 @@ paths:
       responses:
         '200':
           description: Le module est actif.
-
   /stock:
     get:
       operationId: inventoryStockList
       summary: Lister les niveaux de stock
       parameters:
-        - name: product
+                - name: product
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+                - name: warehouse_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Liste paginée des niveaux de stock.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          description: Non authentifié.
+        '403':
+          description: Permission manquante.
   /warehouses:
     get:
       operationId: listWarehouses
@@ -76,7 +103,7 @@ paths:
           $ref: '#/components/responses/Problem'
   /warehouses/{warehouse}:
     parameters:
-      - $ref: '#/components/parameters/WarehouseId'
+            - $ref: '#/components/parameters/WarehouseId'
     get:
       operationId: getWarehouse
       summary: Consulter un entrepôt
@@ -139,13 +166,13 @@ paths:
       summary: Lister les réservations de stock
       description: Nécessite inventory.stock.read. Les plus récentes d'abord, 100 au maximum.
       parameters:
-        - name: sales_order_id
+                - name: sales_order_id
           in: query
           required: false
           schema:
             type: string
             format: uuid
-        - name: status
+                - name: status
           in: query
           required: false
           schema:
@@ -194,7 +221,7 @@ paths:
           $ref: '#/components/responses/Problem'
   /reservations/{reservation}/release:
     parameters:
-      - name: reservation
+            - name: reservation
         in: path
         required: true
         schema:
@@ -219,13 +246,13 @@ paths:
       summary: Lister les inventaires physiques
       description: Nécessite inventory.stock.read. Du plus récent au plus ancien.
       parameters:
-        - name: status
+                - name: status
           in: query
           required: false
           schema:
             type: string
             enum: [draft, validated, cancelled]
-        - name: warehouse_id
+                - name: warehouse_id
           in: query
           required: false
           schema:
@@ -233,26 +260,6 @@ paths:
             format: uuid
       responses:
         '200':
-          description: Liste paginée des niveaux de stock.
-        '401':
-          description: Non authentifié.
-        '403':
-          description: Permission manquante.
-  /movements:
-    post:
-      operationId: inventoryMovementCreate
-      summary: Enregistrer un mouvement de stock
-      responses:
-        '201':
-          description: Mouvement créé.
-        '401':
-          description: Non authentifié.
-        '403':
-          description: Permission manquante.
-        '409':
-          description: inventory.insufficient_stock
-        '422':
-          description: Validation échouée.        
           description: Inventaires de l'organisation.
           content:
             application/json:
@@ -291,10 +298,9 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
-
   /adjustments/{adjustment}:
     parameters:
-      - $ref: '#/components/parameters/AdjustmentId'
+            - $ref: '#/components/parameters/AdjustmentId'
     get:
       operationId: getAdjustment
       summary: Consulter un inventaire physique
@@ -308,10 +314,9 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
-
   /adjustments/{adjustment}/validate:
     parameters:
-      - $ref: '#/components/parameters/AdjustmentId'
+            - $ref: '#/components/parameters/AdjustmentId'
     post:
       operationId: validateAdjustment
       summary: Valider un inventaire physique
@@ -331,10 +336,9 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           $ref: '#/components/responses/Problem'
-
   /adjustments/{adjustment}/cancel:
     parameters:
-      - $ref: '#/components/parameters/AdjustmentId'
+            - $ref: '#/components/parameters/AdjustmentId'
     post:
       operationId: cancelAdjustment
       summary: Annuler un inventaire physique
@@ -350,7 +354,21 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           $ref: '#/components/responses/Problem'
-
+  /movements:
+    post:
+      operationId: inventoryMovementCreate
+      summary: Enregistrer un mouvement de stock
+      responses:
+        '201':
+          description: Mouvement créé.
+        '401':
+          description: Non authentifié.
+        '403':
+          description: Permission manquante.
+        '409':
+          description: inventory.insufficient_stock
+        '422':
+          description: Validation échouée.
 components:
   securitySchemes:
     bearerToken:
