@@ -31,8 +31,8 @@ return [
     'purchase.section' => 'Purchasing',
     'purchase.name' => 'Purchasing',
     'purchase.description' => 'Purchase orders, approvals and goods receipts.',
-    'billing.section' => 'Billing',
-    'billing.name' => 'Billing',
-    'billing.description' => 'Customer invoices, payments, allocations and credit notes.',
+    'billing.section' => 'Supplier orders',
+    'billing.name' => 'Supplier orders',
+    'billing.description' => 'Supplier orders, approvals and full or partial receipts.',
     'ui_test.dashboard' => 'Test module',
 ];

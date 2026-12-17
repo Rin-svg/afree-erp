@@ -1,8 +1,8 @@
-# afree_billing
+# afree_billing — Commandes fournisseurs
 
-Module **Achats** d'Afree-ERP : commandes fournisseurs, approbations et réceptions (totales ou partielles). Il couvre le cycle `brouillon → soumise → approuvée ou refusée → réceptionnée → clôturée`, ainsi que l'annulation.
+Module **Commandes fournisseurs** d'Afree-ERP : commandes d'achat, approbations et réceptions (totales ou partielles). Il couvre le cycle `brouillon → soumise → approuvée ou refusée → réceptionnée → clôturée`, ainsi que l'annulation. Dans le menu, il apparaît sous le nom **Commandes fournisseurs** (chemin `/billing`) pour le distinguer du module `afree_purchase` (menu **Achats**, `/purchase`).
 
-Dépendances requises : `afree_base`, `afree_partners` et `afree_catalog`. Le fournisseur est lu par le contrat public `PartnerDirectory` de Partenaires et les produits par le contrat public `ProductQuery` du Catalogue : aucune table, aucun modèle et aucune clé étrangère d'un autre module ne sont utilisés (contrôlé par Deptrac). Les produits du Catalogue arrivent dans une autre PR : le module consomme le contrat et les faux `Afree\Catalog\Contracts\Testing\CatalogFakes`, sans modifier le Catalogue.
+Dépendances requises : `afree_base`, `afree_partners` et `afree_catalog`. Le fournisseur est lu par le contrat public `PartnerDirectory` de Partenaires (`lookup`, `searchSuppliers`) et les produits par le contrat public `ProductQuery` du Catalogue (`getById`, `search`) : aucune table, aucun modèle et aucune clé étrangère d'un autre module ne sont utilisés (contrôlé par Deptrac). `afree_inventory` est une dépendance facultative : quand il est actif, les réceptions alimentent le stock (voir **Réceptions**).
 
 ## Ce que le module contient
 
@@ -27,6 +27,8 @@ Dépendances requises : `afree_base`, `afree_partners` et `afree_catalog`. Le fo
 **Montants et quantités.** Montants en `numeric(14,2)` et `Money`, quantités en `numeric(14,3)` (chaînes décimales, jamais de flottants). Le total de la commande est la somme des totaux de lignes (`quantité × prix unitaire`, arrondi au centime). Une quantité est strictement positive ; un montant n'est jamais négatif. Sans devise, le paramètre de module `default_currency` s'applique (`XAF` sinon).
 
 **Réceptions.** Un bon de réception (`BR-AAAA-00001`) porte sur une ou plusieurs lignes d'une commande approuvée. La quantité reçue ne peut pas dépasser le reste à recevoir ; une ligne reçue partiellement garde la commande `approved`, et la commande passe `received` quand tout est reçu. Une commande partiellement reçue ne peut plus être annulée.
+
+**Stock (afree_inventory).** Si le module Stocks est actif, chaque réception entre en stock par le contrat public `StockReceiver::receive` (entrée `in`, source `billing_receipt`, identifiant du bon de réception), dans l'entrepôt par défaut de l'organisation lu par `WarehouseDirectory::defaultWarehouseId`. Seuls les produits stockables (`type = storable`) du Catalogue entrent en stock ; les services et les consommables sont ignorés. Sans entrepôt par défaut, la réception est enregistrée sans mouvement de stock. Le tout se passe dans la même transaction que la réception.
 
 ## API
 
@@ -64,7 +66,7 @@ Les écrans vivent sous `/billing` et réutilisent le layout partagé, les même
 
 Les textes affichés sont dans `resources/lang/fr` et `resources/lang/en` (clés `billing::ui.*`) ; les deux langues gardent exactement les mêmes clés.
 
-**Limite connue.** Comme pour le CRM, `PartnerDirectory` ne propose que `exists` et `lookup`, et `ProductQuery` ne fournit pas de liste complète : les formulaires demandent l'identifiant du fournisseur (`…/partners/<identifiant>`) et du produit. Une recherche ajoutée aux contrats permettra une liste déroulante.
+**Sélection du fournisseur et des produits.** Le formulaire de commande propose une liste déroulante des fournisseurs actifs (`PartnerDirectory::searchSuppliers`, 100 au plus) et la fiche d'un brouillon propose une liste déroulante des produits actifs du Catalogue (`ProductQuery::search`, 100 au plus). Le fournisseur d'une commande existante reste proposé même s'il a été archivé depuis. L'API conserve les identifiants UUID (`supplier_id`, `product_id`).
 
 ## Données
 
@@ -109,4 +111,4 @@ Attribuez ensuite les permissions `billing.*` aux rôles concernés ; le module 
 php artisan test --filter=Billing
 ```
 
-`BillingOrderApiTest`, `BillingReceiptApiTest`, `BillingContractEventsTest` et `BillingWebInterfaceTest` couvrent les règles métier, les permissions, l'isolation par organisation, les événements (`EventPublisherFake`), le contrat public et les écrans web. `ModuleApiContractTest` vérifie que les routes correspondent à `docs/openapi.yaml`. Les produits viennent des faux du Catalogue (`CatalogFakes`) branchés dans le conteneur des tests.
+`tests/Feature/BillingOrderApiTest.php` et `tests/Feature/BillingWebInterfaceTest.php` (avec `BillingTestHelpers.php`) couvrent les règles métier, les champs `PartnerDirectory` et `ProductQuery`, les permissions, l'isolation par organisation, les événements écrits dans l'outbox, le contrat public `BillingOrderDirectory` et les écrans web. `tests/Feature/BillingInventoryStockTest.php` couvre l'entrée en stock d'une réception avec le vrai `afree_inventory`. `ModuleApiContractTest` vérifie que les routes correspondent à `docs/openapi.yaml`. Les fournisseurs sont lus dans la vraie table de `afree_partners` ; les produits viennent des faux du Catalogue (`CatalogFakes`) branchés dans le conteneur des tests.

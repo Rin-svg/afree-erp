@@ -75,7 +75,7 @@ Première ligne : en-tête avec au moins la colonne `name` (insensible à la cas
 
 ## Événements publiés
 
-`partners.partner_created.v1`, `partners.partner_updated.v1`, `partners.partner_archived.v1` sont écrits dans l'outbox dans la même transaction que la donnée. Le contrat `Afree\Partners\Contracts\PartnerDirectory` (`exists`, `lookup`) donne une vue en lecture seule, sans jamais exposer le modèle.
+`partners.partner_created.v1`, `partners.partner_updated.v1`, `partners.partner_archived.v1` sont écrits dans l'outbox dans la même transaction que la donnée. Le contrat `Afree\Partners\Contracts\PartnerDirectory` (`exists`, `lookup`, `searchCustomers`, `searchSuppliers`) donne une vue en lecture seule, sans jamais exposer le modèle.
 
 ## Données
 
