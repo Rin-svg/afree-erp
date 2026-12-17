@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Afree\Billing\Application;
 
 use Afree\Base\Contracts\Audit\AuditTrail;
-use Afree\Base\Contracts\Events\EventPublisher;
 use Afree\Base\Contracts\Money\Money;
 use Afree\Base\Contracts\Numbering\DocumentNumberer;
 use Afree\Base\Contracts\Numbering\SequenceDefinition;
@@ -78,13 +77,13 @@ final class CreateInvoice
     {
         $order = $this->records->order($orderId, lock: true);
 
-        if (! in_array($order->status, ['approved', 'received', 'closed'], true)) {
+        if (!in_array($order->status, ['approved', 'received', 'closed'], true)) {
             throw BillingConflict::order($order->id, $order->status, 'invoice');
         }
 
         $supplier = $this->partners->lookup($order->supplier_id);
 
-        if ($supplier === null || ! $supplier->isSupplier || $supplier->status !== 'active') {
+        if ($supplier === null || !$supplier->isSupplier || $supplier->status !== 'active') {
             throw BillingInvalid::unknownSupplier($order->supplier_id);
         }
 
@@ -130,11 +129,11 @@ final class CreateInvoice
     {
         $order = $this->salesOrders->lookup($orderId);
 
-        if ($order === null || ! $order->isConfirmed()) {
+        if ($order === null || !$order->isConfirmed()) {
             throw BillingInvalid::invoiceSourceUnavailable($orderId);
         }
 
-        if (! in_array($basis, ['delivered', 'ordered'], true)) {
+        if (!in_array($basis, ['delivered', 'ordered'], true)) {
             throw BillingInvalid::invalidAmount('la base de facturation doit être « delivered » ou « ordered ».');
         }
 

@@ -57,7 +57,7 @@ final class RecordInvoicePayment
                 throw BillingInvalid::paymentExceedsBalance($remaining->amount());
             }
 
-            $receivedOn = isset($data['received_on']) && is_string($data['received_on'])
+            $receivedOn = isset($data['received_on'])
                 ? Carbon::parse($data['received_on'])
                 : Carbon::today();
             $number = $this->numberer->next(
