@@ -22,6 +22,7 @@ final class CreateEmployee
         private readonly EventPublisher $events,
         private readonly AuditTrail $audit,
         private readonly EmployeeLookup $employees,
+        private readonly ManageEmployeeChildren $children,
     ) {}
 
     /** @param array<string, mixed> $data validated input */
@@ -37,6 +38,10 @@ final class CreateEmployee
                 'status' => EmployeeStatus::Active->value,
             ]);
 
+            if (array_key_exists('children', $data) && is_array($data['children'])) {
+                $this->children->replace($employee, $data['children']);
+            }
+
             $this->events->publish(new EmployeeCreated(
                 $employee->id,
                 $employee->matricule,
@@ -48,7 +53,10 @@ final class CreateEmployee
             ));
 
             $this->audit->record('hr.employee.created', 'hr_employee', $employee->id, [
-                'after' => $employee->only(Employee::EDITABLE),
+                'after' => [
+                    ...$employee->only(Employee::EDITABLE),
+                    'children' => $employee->children()->get()->map->toApiArray()->all(),
+                ],
             ]);
 
             return $employee;

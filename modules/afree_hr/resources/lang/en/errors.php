@@ -15,4 +15,5 @@ return [
     'invalid_period' => 'The requested period contains no valid working day.',
     'cross_year_leave' => 'A request cannot span two years: submit one request per year.',
     'allocated_below_used' => 'Allocated balance cannot be lower than days already taken.',
+    'unknown_department' => 'The selected department does not exist or is not active in the Organization module.',
 ];

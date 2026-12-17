@@ -20,7 +20,9 @@
         "required": {
             "afree_base": "^1.0"
         },
-        "optional": {}
+        "optional": {
+            "afree_org": "^0.1"
+        }
     },
     "permissions": [
         { "code": "hr.employee.read", "label": "Consulter les employés" },
