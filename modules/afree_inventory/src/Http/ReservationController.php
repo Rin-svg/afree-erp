@@ -19,7 +19,7 @@ final class ReservationController
         /** @var array<string, mixed> $filters */
         $filters = $request->validate([
             'sales_order_id' => ['sometimes', 'uuid'],
-            'status' => ['sometimes', 'string', 'in:confirmed,refused,released'],
+            'status' => ['sometimes', 'string', 'in:confirmed,refused,released,delivered'],
         ]);
 
         $query = Reservation::query()->orderByDesc('created_at');

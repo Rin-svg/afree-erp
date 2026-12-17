@@ -10,6 +10,7 @@ enum ReservationStatus: string
     case Confirmed = 'confirmed';
     case Refused = 'refused';
     case Released = 'released';
+    case Delivered = 'delivered';
 
     public function label(): string
     {
@@ -17,6 +18,7 @@ enum ReservationStatus: string
             self::Confirmed => 'Réservé',
             self::Refused => 'Refusé',
             self::Released => 'Libéré',
+            self::Delivered => 'Livré',
         };
     }
 
@@ -26,6 +28,7 @@ enum ReservationStatus: string
             self::Confirmed => 'is-confirmed',
             self::Refused => 'is-refused',
             self::Released => 'is-released',
+            self::Delivered => 'is-delivered',
         };
     }
 }
