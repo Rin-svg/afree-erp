@@ -23,7 +23,8 @@
             "afree_catalog": "^0.1"
         },
         "optional": {
-            "afree_inventory": "^0.1"
+            "afree_inventory": "^0.1",
+            "afree_crm": "^0.1"
         }
     },
     "services": {
@@ -67,7 +68,8 @@
         ],
         "subscribes": {
             "inventory.stock_reserved.v1": ["Afree\\Sales\\Listeners\\TrackStockReservation"],
-            "inventory.stock_reservation_refused.v1": ["Afree\\Sales\\Listeners\\TrackStockReservation"]
+            "inventory.stock_reservation_refused.v1": ["Afree\\Sales\\Listeners\\TrackStockReservation"],
+            "crm.opportunity_won.v1": ["Afree\\Sales\\Listeners\\PrepareQuoteFromWonOpportunity"]
         }
     },
     "routes": {

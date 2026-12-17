@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $rejected_at
  * @property Carbon|null $cancelled_at
  * @property string|null $converted_order_id
+ * @property string|null $crm_opportunity_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -46,7 +47,7 @@ final class Quote extends Model
     protected $fillable = [
         'number', 'customer_id', 'customer_name', 'status', 'currency', 'subtotal', 'tax_total', 'total',
         'valid_until', 'notes', 'rejection_reason', 'cancel_reason', 'sent_at', 'accepted_at',
-        'rejected_at', 'cancelled_at', 'converted_order_id',
+        'rejected_at', 'cancelled_at', 'converted_order_id', 'crm_opportunity_id',
     ];
 
     protected $casts = [
@@ -92,6 +93,7 @@ final class Quote extends Model
             'rejected_at' => $this->rejected_at?->toIso8601String(),
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
             'converted_order_id' => $this->converted_order_id,
+            'crm_opportunity_id' => $this->crm_opportunity_id,
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];

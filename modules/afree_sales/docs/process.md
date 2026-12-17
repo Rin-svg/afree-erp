@@ -185,6 +185,7 @@ détail d'un bon.
 | `sales.delivery_recorded.v1` | publié | `delivery_id`, `number`, `order_id`, `order_number`, `lines[]` |
 | `inventory.stock_reserved.v1` | écouté | `sales_order_id`, `sales_order_line_id`, `product_id`, `warehouse_id`, `quantity` |
 | `inventory.stock_reservation_refused.v1` | écouté | `sales_order_id`, `sales_order_line_id`, `reason` |
+| `crm.opportunity_won.v1` | écouté (prépare un devis brouillon) | `opportunity_id`, `partner_id`, `title`, `amount`, `currency` |
 
 ## 11. Exemple concret
 

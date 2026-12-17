@@ -57,6 +57,7 @@ return [
         'refused' => 'Refused',
     ],
     'quotes' => [
+        'from_crm_notes' => 'Quote prepared automatically from the won CRM opportunity “:title” (estimated amount: :amount). Add the lines before sending it.',
         'index' => [
             'title' => 'Quotes',
             'heading' => 'Customer quotes',
@@ -110,6 +111,8 @@ return [
             'subtotal' => 'Total excl. tax',
             'tax_total' => 'Tax',
             'total' => 'Total incl. tax',
+            'crm_opportunity' => 'Original CRM opportunity',
+            'crm_opportunity_link' => 'View the won opportunity',
             'converted_order' => 'Created order',
             'edit' => 'Edit',
             'back' => 'Back to quotes',
