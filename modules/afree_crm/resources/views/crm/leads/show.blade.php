@@ -103,7 +103,12 @@
                             @csrf
                             <div class="form-field">
                                 <label for="convert-partner">{{ __('crm::ui.leads.show.partner_id') }}</label>
-                                <input id="convert-partner" name="partner_id" type="text" required pattern="[0-9a-fA-F-]{36}" value="{{ old('partner_id') }}" aria-invalid="{{ $errors->has('partner_id') ? 'true' : 'false' }}">
+                                <select id="convert-partner" name="partner_id" required aria-invalid="{{ $errors->has('partner_id') ? 'true' : 'false' }}">
+                                    <option value="">{{ __('crm::ui.leads.show.partner_choose') }}</option>
+                                    @foreach ($customers as $customer)
+                                        <option value="{{ $customer->id }}" @selected((string) old('partner_id') === $customer->id)>{{ $customer->name }}</option>
+                                    @endforeach
+                                </select>
                                 @error('partner_id')
                                     <p class="field-error" role="alert">{{ $message }}</p>
                                 @enderror
