@@ -8,6 +8,7 @@ use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\MenuItem;
 use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Hr\Domain\AttendanceInvalid;
+use Afree\Hr\Domain\EmployeeChildNotFound;
 use Afree\Hr\Domain\EmployeeInvalid;
 use Afree\Hr\Domain\EmployeeNotFound;
 use Afree\Hr\Domain\EmployeeTerminated;
@@ -28,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 trait HandlesHrWeb
 {
     /**
-     * @return array{employee_read: bool, employee_create: bool, employee_update: bool, employee_terminate: bool, leave_read: bool, leave_request: bool, leave_approve: bool, leave_type_manage: bool, attendance_read: bool, attendance_manage: bool}
+     * @return array{employee_read: bool, employee_create: bool, employee_update: bool, employee_terminate: bool, leave_read: bool, leave_request: bool, leave_approve: bool, leave_type_manage: bool, attendance_read: bool, attendance_manage: bool, account_manage: bool}
      */
     protected function abilities(Request $request, Authorizer $authorizer): array
     {
@@ -45,6 +46,7 @@ trait HandlesHrWeb
             'leave_type_manage' => $authorizer->allows($user, 'hr.leave_type.manage'),
             'attendance_read' => $authorizer->allows($user, 'hr.attendance.read'),
             'attendance_manage' => $authorizer->allows($user, 'hr.attendance.manage'),
+            'account_manage' => $authorizer->allows($user, 'org.account.manage'),
         ];
     }
 
@@ -78,7 +80,7 @@ trait HandlesHrWeb
     {
         try {
             return $action();
-        } catch (EmployeeNotFound|LeaveTypeNotFound|LeaveRequestNotFound $e) {
+        } catch (EmployeeNotFound|EmployeeChildNotFound|LeaveTypeNotFound|LeaveRequestNotFound $e) {
             throw new NotFoundHttpException($e->getMessage(), $e);
         } catch (EmployeeTerminated|EmployeeInvalid|LeaveTypeInvalid|LeaveRequestInvalid|LeaveConflict|AttendanceInvalid $e) {
             throw ValidationException::withMessages(['hr' => $e->getMessage()]);

@@ -7,35 +7,43 @@ namespace Afree\Hr\Http\Web;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Hr\Application\Employees\CreateEmployee;
+use Afree\Hr\Application\Employees\EmployeeDirectory;
 use Afree\Hr\Application\Employees\EmployeeLookup;
+use Afree\Hr\Application\Employees\ManageEmployeeChildren;
 use Afree\Hr\Application\Employees\TerminateEmployee;
 use Afree\Hr\Application\Employees\UpdateEmployee;
-use Afree\Hr\Domain\ContractType;
+use Afree\Hr\Http\EmployeeRules;
 use Afree\Hr\Http\Web\Concerns\HandlesHrWeb;
 use Afree\Hr\Infrastructure\Employee;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
-/** Écrans web de gestion des employés : créer, modifier et enregistrer la sortie. */
+/** Écrans web de gestion des employés : créer, modifier, enfants et sortie. */
 final class EmployeeWebController
 {
     use HandlesHrWeb;
 
-    public function create(Request $request, Navigation $navigation, Authorizer $authorizer): View
-    {
+    public function create(
+        Request $request,
+        Navigation $navigation,
+        Authorizer $authorizer,
+        EmployeeDirectory $directory,
+    ): View {
         return view('hr::employees.create', [
             'navigation' => $this->navigation($request, $navigation),
             'abilities' => $this->abilities($request, $authorizer),
             'employee' => null,
+            'departments' => $directory->departments(),
+            'accounts' => $directory->accounts(),
         ]);
     }
 
-    public function store(Request $request, CreateEmployee $createEmployee): RedirectResponse
+    public function store(Request $request, CreateEmployee $createEmployee, EmployeeRules $rules): RedirectResponse
     {
-        /** @var array<string, mixed> $input */
-        $input = $request->validate($this->rules(required: true));
+        /** @var array<string, mixed> $validated */
+        $validated = $request->validate($rules->forWrite(true));
+        $input = SaveEmployeeInput::normalize($validated);
         $employee = $this->mapErrors(static fn (): Employee => $createEmployee($input));
 
         return redirect()
@@ -49,6 +57,7 @@ final class EmployeeWebController
         EmployeeLookup $employees,
         Navigation $navigation,
         Authorizer $authorizer,
+        EmployeeDirectory $directory,
     ): View|RedirectResponse {
         $found = $this->mapErrors(static fn (): Employee => $employees->get($employee));
 
@@ -62,13 +71,16 @@ final class EmployeeWebController
             'navigation' => $this->navigation($request, $navigation),
             'abilities' => $this->abilities($request, $authorizer),
             'employee' => $found,
+            'departments' => $directory->departments(),
+            'accounts' => $directory->accounts(),
         ]);
     }
 
-    public function update(Request $request, string $employee, UpdateEmployee $updateEmployee): RedirectResponse
+    public function update(Request $request, string $employee, UpdateEmployee $updateEmployee, EmployeeRules $rules): RedirectResponse
     {
-        /** @var array<string, mixed> $input */
-        $input = $request->validate($this->rules(required: false));
+        /** @var array<string, mixed> $validated */
+        $validated = $request->validate($rules->forWrite(false));
+        $input = SaveEmployeeInput::normalize($validated);
         $this->mapErrors(static fn (): Employee => $updateEmployee($employee, $input));
 
         return redirect()
@@ -90,21 +102,29 @@ final class EmployeeWebController
             ->with('status', __('hr::ui.messages.employee_terminated'));
     }
 
-    /** @return array<string, list<mixed>> */
-    private function rules(bool $required): array
-    {
-        $mandatory = $required ? ['required'] : ['sometimes', 'required'];
+    public function storeChild(
+        Request $request,
+        string $employee,
+        ManageEmployeeChildren $children,
+        EmployeeRules $rules,
+    ): RedirectResponse {
+        /** @var array<string, mixed> $input */
+        $input = $request->validate($rules->forChild(true));
+        $this->mapErrors(static fn () => $children->add($employee, $input));
 
-        return [
-            'matricule' => [...$mandatory, 'string', 'max:32', 'regex:/^[A-Za-z0-9][A-Za-z0-9_\/-]*$/'],
-            'first_name' => [...$mandatory, 'string', 'max:120'],
-            'last_name' => [...$mandatory, 'string', 'max:120'],
-            'email' => ['sometimes', 'nullable', 'email', 'max:255'],
-            'phone' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'job_title' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'department' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'hire_date' => [...$mandatory, 'date_format:Y-m-d'],
-            'contract_type' => [...$mandatory, 'string', Rule::in(ContractType::values())],
-        ];
+        return redirect()
+            ->route('hr.employees.show', ['employee' => $employee, 'tab' => 'family'])
+            ->with('status', __('hr::ui.messages.child_added'));
+    }
+
+    public function destroyChild(string $employee, string $child, ManageEmployeeChildren $children): RedirectResponse
+    {
+        $this->mapErrors(static function () use ($employee, $child, $children): void {
+            $children->remove($employee, $child);
+        });
+
+        return redirect()
+            ->route('hr.employees.show', ['employee' => $employee, 'tab' => 'family'])
+            ->with('status', __('hr::ui.messages.child_removed'));
     }
 }

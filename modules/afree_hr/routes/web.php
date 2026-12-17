@@ -39,6 +39,14 @@ Route::post('/employees/{employee}/terminate', [EmployeeWebController::class, 't
     ->where('employee', $uuid)
     ->middleware('can:hr.employee.terminate')
     ->name('hr.employees.terminate');
+Route::post('/employees/{employee}/children', [EmployeeWebController::class, 'storeChild'])
+    ->where('employee', $uuid)
+    ->middleware('can:hr.employee.update')
+    ->name('hr.employees.children.store');
+Route::delete('/employees/{employee}/children/{child}', [EmployeeWebController::class, 'destroyChild'])
+    ->where(['employee' => $uuid, 'child' => $uuid])
+    ->middleware('can:hr.employee.update')
+    ->name('hr.employees.children.destroy');
 
 // Types de congé
 Route::get('/leave-types', [LeaveTypeWebController::class, 'index'])

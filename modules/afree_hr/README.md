@@ -1,13 +1,13 @@
 # afree_hr
 
-Module 9 d'Afree-ERP : **ressources humaines**. Il gère les dossiers des employés, les congés (types, demandes, validation, soldes) et les présences. La paie n'est pas couverte.
+Module 9 d'Afree-ERP : **ressources humaines**. Il gère les dossiers complets des employés (profil, santé, famille, enfants, compte utilisateur lié), les congés (types, demandes, validation, soldes) et les présences. La paie n'est pas couverte.
 
 ## Ce que le module contient
 
 | Élément | Où le trouver |
 |---|---|
 | Manifeste : permissions, menu, événements publiés | `module.json` |
-| Tables `hr_employees`, `hr_leave_types`, `hr_leave_requests`, `hr_attendances` | `migrations/` |
+| Tables `hr_employees`, `hr_employee_children`, `hr_leave_types`, `hr_leave_requests`, `hr_attendances` | `migrations/` |
 | Règles de gestion | `src/Application/`, `src/Domain/` |
 | Événements publics | `src/Contracts/Events/` |
 | API et écrans de consultation | `routes/`, `src/Http/`, `resources/` |
@@ -15,8 +15,8 @@ Module 9 d'Afree-ERP : **ressources humaines**. Il gère les dossiers des employ
 
 ## Dépendances
 
-- Obligatoire : `afree_base`.
-- `afree_org` (module 1) n'existe pas encore. En attendant, le département d'un employé est saisi **en texte libre** (`department`). Le champ `department_id` est déjà prévu pour le relier plus tard aux départements de `afree_org`. **Pour la personne qui assemble :** quand `afree_org` sera livré, il faudra l'ajouter dans les dépendances du manifeste et contrôler `department_id`.
+- Obligatoire : `afree_base` (comptes utilisateurs et rôles).
+- Facultative : `afree_org` (départements). Quand `afree_org` est actif, le formulaire propose les départements actifs (`department_id`), l'API les valide et la fiche affiche leur nom. Sinon, le département reste saisi en texte libre (`department`).
 
 ## Règles de gestion
 
@@ -24,7 +24,9 @@ Module 9 d'Afree-ERP : **ressources humaines**. Il gère les dossiers des employ
 - Le matricule est unique dans l'organisation (il est enregistré en majuscules).
 - Un employé sorti garde son dossier (historique) mais ne peut plus être modifié (409).
 - À la sortie, ses demandes de congé encore en attente qui commencent après la date de sortie sont annulées.
-- Un compte utilisateur peut être lié à l'employé (`user_id`), seulement dans la même organisation.
+- Un compte utilisateur peut être lié à l'employé (`user_id`), seulement dans la même organisation. La fiche affiche alors son nom, son e-mail, son état, son MFA, ses rôles, sa dernière connexion et sa langue.
+- Les informations personnelles et de santé sont facultatives. Les enfants sont stockés dans `hr_employee_children`.
+- Un employé sorti ne peut plus recevoir de modification ni d'enfant.
 
 **Congés**
 - Les jours sont comptés en **jours ouvrés** (lundi au vendredi). Les jours fériés ne sont pas encore gérés.
@@ -68,6 +70,8 @@ Toutes les routes sont sous `/api/v1/hr` et demandent un jeton Sanctum, sauf `/h
 | `POST /employees` | `hr.employee.create` |
 | `PATCH /employees/{employee}` | `hr.employee.update` |
 | `POST /employees/{employee}/terminate` | `hr.employee.terminate` |
+| `GET /employees/{employee}/children` | `hr.employee.read` |
+| `POST /employees/{employee}/children`, `PATCH` et `DELETE /employees/{employee}/children/{child}` | `hr.employee.update` |
 | `GET /employees/{employee}/leave-balances?year=` | `hr.leave.read` |
 | `GET /employees/{employee}/attendance-summary?month=AAAA-MM` | `hr.attendance.read` |
 | `GET /leave-types` | `hr.leave.read` |
@@ -84,7 +88,7 @@ Chaque écriture est enregistrée dans le journal d'audit.
 
 - `/hr` : liste des employés avec recherche et filtre de statut (`hr.employee.read`).
 - `/hr/employees/create` : création d'un employé (`hr.employee.create`).
-- `/hr/employees/{employee}` : fiche de l'employé, soldes et dernières demandes de congé (`hr.leave.read`), présences du mois (`hr.attendance.read`).
+- `/hr/employees/{employee}` : fiche de l'employé avec onglets `Informations générales`, `Santé`, `Famille` (ajout et retrait d'enfants), `Compte utilisateur`, `Congés` (`hr.leave.read`) et `Présences` (`hr.attendance.read`).
 - `/hr/employees/{employee}/edit` : modification d'un employé actif (`hr.employee.update`).
 - `/hr/leave-types` : types de congé ; création et modification (`hr.leave_type.manage`).
 - `/hr/leave-requests` : demandes de congé avec filtres, validation, refus et annulation (`hr.leave.read`, `hr.leave.approve`, `hr.leave.request`).
