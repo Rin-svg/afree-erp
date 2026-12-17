@@ -15,4 +15,5 @@ return [
     'invalid_period' => 'La période demandée ne contient aucun jour ouvré valide.',
     'cross_year_leave' => 'Une demande ne peut pas couvrir deux années : faites une demande par année.',
     'allocated_below_used' => 'Le solde alloué ne peut pas être inférieur aux jours déjà pris.',
+    'unknown_department' => 'Le département choisi n\'existe pas ou n\'est pas actif dans le module Organisation.',
 ];

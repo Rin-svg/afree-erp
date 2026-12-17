@@ -85,6 +85,10 @@
     border-left: 3px solid #2e9b69;
 }
 
+.inv-counter.is-delivered {
+    border-left: 3px solid #2f6fb5;
+}
+
 .inv-counter.is-refused {
     border-left: 3px solid #c0645a;
 }
@@ -350,6 +354,11 @@
 .inv-badge.is-confirmed {
     color: #23774d;
     background: #eef9f2;
+}
+
+.inv-badge.is-delivered {
+    color: #235a94;
+    background: #eaf2fb;
 }
 
 .inv-badge.is-refused {

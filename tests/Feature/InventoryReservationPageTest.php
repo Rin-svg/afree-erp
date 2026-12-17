@@ -128,6 +128,30 @@ final class InventoryReservationPageTest extends TestCase
         ]);
     }
 
+    public function test_the_page_filters_and_counts_delivered_reservations(): void
+    {
+        $this->manager = $this->createUserWithRole('gestionnaire@example.com');
+
+        $this->reserve('3.000');
+        DB::table('inventory_reservations')->update([
+            'status' => 'delivered',
+            'delivered_at' => now(),
+        ]);
+
+        $this->actingAs($this->manager)
+            ->get('/inventory?status=delivered')
+            ->assertOk()
+            ->assertSee('Livrées')
+            ->assertSee('inv-badge is-delivered', escape: false)
+            ->assertSee('Livrée le')
+            ->assertSee('3.000');
+
+        $this->actingAs($this->manager)
+            ->get('/inventory?status=confirmed')
+            ->assertOk()
+            ->assertSee('Aucune réservation pour le moment');
+    }
+
     public function test_the_dashboard_shows_the_reservations_menu_for_a_manager(): void
     {
         $this->manager = $this->createUserWithRole('gestionnaire@example.com');

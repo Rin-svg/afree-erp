@@ -1,0 +1,150 @@
+/* Écrans « Entrepôts » — module afree_inventory.
+   Complète inventory-reservations.css (mêmes couleurs, mêmes composants inv-*). */
+
+.wh-code {
+    color: #342e37;
+    font-size: 12px;
+    letter-spacing: .02em;
+}
+
+.wh-address {
+    max-width: 260px;
+    color: #69636d;
+}
+
+.inv-badge.wh-badge-active {
+    color: #68435e;
+    background: #f7f0f5;
+}
+
+.wh-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.wh-actions > * {
+    margin: 0;
+}
+
+.wh-actions .inv-button.inv-button-ghost {
+    min-height: 32px;
+    padding: 0 12px;
+    border-color: #e6dfe5;
+    color: #68435e;
+    background: #fff;
+}
+
+.wh-actions .inv-button.inv-button-ghost:hover {
+    background: #faf6f9;
+}
+
+.inv-panel .wh-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+/* Plus précis que « section[aria-labelledby] button[type="submit"] » du socle. */
+.inv-panel .wh-actions button.wh-button-archive[type="submit"] {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid #f2dcd9;
+    border-radius: 7px;
+    color: #a3413a;
+    background: #fdf6f5;
+    box-shadow: none;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.inv-panel .wh-actions button.wh-button-archive[type="submit"]:hover {
+    border-color: #e8c3be;
+    background: #fbecea;
+}
+
+.wh-form {
+    padding: 20px;
+}
+
+.wh-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 18px;
+}
+
+.wh-field-wide {
+    grid-column: 1 / -1;
+}
+
+.inv-field input[aria-invalid="true"] {
+    border-color: #c0645a;
+}
+
+.wh-field-error {
+    color: #a3413a;
+    font-size: 11px;
+}
+
+.wh-error-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+.wh-default {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #f0ebef;
+}
+
+.wh-hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #69636d;
+    font-size: 12px;
+}
+
+.wh-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #342e37;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.wh-checkbox input {
+    width: 16px;
+    height: 16px;
+    accent-color: #805a78;
+}
+
+.wh-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.page-footer .module-link + .module-link {
+    margin-left: 16px;
+}
+
+@media (max-width: 720px) {
+    .wh-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wh-form-actions .inv-button {
+        flex: 1;
+    }
+}
+
+/* « .inv-table th { text-align: left } » l'emporte sinon sur .inv-align-right. */
+.inv-table th.inv-align-right,
+.inv-table td.inv-align-right {
+    text-align: right;
+}

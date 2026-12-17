@@ -18,6 +18,7 @@ final class UpdateEmployee
         private readonly EventPublisher $events,
         private readonly AuditTrail $audit,
         private readonly EmployeeLookup $employees,
+        private readonly ManageEmployeeChildren $children,
     ) {}
 
     /** @param array<string, mixed> $data validated input (partial) */
@@ -36,11 +37,23 @@ final class UpdateEmployee
             $employee->fill($changes);
             $changed = array_keys($employee->getDirty());
 
-            if ($changed === []) {
+            if ($changed !== []) {
+                $employee->save();
+            }
+
+            $childrenChanged = false;
+            if (array_key_exists('children', $data)) {
+                $children = is_array($data['children']) ? $data['children'] : [];
+                $childrenChanged = $this->children->replace($employee, $children);
+            }
+
+            if ($changed === [] && ! $childrenChanged) {
                 return $employee;
             }
 
-            $employee->save();
+            if ($childrenChanged) {
+                $changed[] = 'children';
+            }
 
             $this->events->publish(new EmployeeUpdated($employee->id, array_values($changed)));
             $this->audit->record('hr.employee.updated', 'hr_employee', $employee->id, [

@@ -56,6 +56,7 @@ final class RecordGoodsReceipt
             $receivedLines,
             $receivedBy,
             $notes,
+            $warehouseId,
         ): array {
             /** @var PurchaseOrder $order */
             $order = PurchaseOrder::query()
@@ -162,7 +163,7 @@ final class RecordGoodsReceipt
                 $stockReceiver = $this->container->make($stockReceiverClass);
 
                 if (method_exists($stockReceiver, 'receiveFromPurchase')) {
-                    $stockReceiver->receiveFromPurchase($order, $receipt);
+                    $stockReceiver->receiveFromPurchase($order, $receipt, $warehouseId);
                 }
             }
 
