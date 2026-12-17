@@ -61,13 +61,22 @@
             "order": 42
         },
         {
+            "id": "inventory.stocktakes",
+            "label": "Inventaires",
+            "path": "/inventory/stocktakes",
+            "route": "inventory.web.stocktakes",
+            "permission": "inventory.stock.read",
+            "icon": "clipboard-check",
+            "order": 43
+        },
+        {
             "id": "inventory.forecast",
             "label": "Stock prévisionnel",
             "path": "/inventory/forecast",
             "route": "inventory.web.forecast",
             "permission": "inventory.stock.read",
-            "icon": "box",
-            "order": 43
+            "icon": "chart",
+            "order": 44
         }
     ],
     "services": {

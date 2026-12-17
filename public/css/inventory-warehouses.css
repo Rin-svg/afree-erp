@@ -142,3 +142,9 @@
         flex: 1;
     }
 }
+
+/* « .inv-table th { text-align: left } » l'emporte sinon sur .inv-align-right. */
+.inv-table th.inv-align-right,
+.inv-table td.inv-align-right {
+    text-align: right;
+}
