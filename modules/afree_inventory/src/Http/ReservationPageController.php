@@ -57,6 +57,7 @@ final class ReservationPageController
             'status' => $status,
             'counts' => [
                 'confirmed' => Reservation::query()->where('status', ReservationStatus::Confirmed->value)->count(),
+                'delivered' => Reservation::query()->where('status', ReservationStatus::Delivered->value)->count(),
                 'refused' => Reservation::query()->where('status', ReservationStatus::Refused->value)->count(),
                 'released' => Reservation::query()->where('status', ReservationStatus::Released->value)->count(),
             ],

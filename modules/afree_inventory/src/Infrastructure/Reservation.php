@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $refusal_reason
  * @property Carbon|null $confirmed_at
  * @property Carbon|null $released_at
+ * @property Carbon|null $delivered_at
  * @property Carbon $created_at
  */
 final class Reservation extends Model
@@ -44,6 +45,7 @@ final class Reservation extends Model
         'refusal_reason',
         'confirmed_at',
         'released_at',
+        'delivered_at',
     ];
 
     protected $casts = [
@@ -51,6 +53,7 @@ final class Reservation extends Model
         'status' => ReservationStatus::class,
         'confirmed_at' => 'datetime',
         'released_at' => 'datetime',
+        'delivered_at' => 'datetime',
     ];
 
     /** @return array<string, mixed> */
@@ -67,6 +70,7 @@ final class Reservation extends Model
             'refusal_reason' => $this->refusal_reason,
             'confirmed_at' => $this->confirmed_at?->toIso8601String(),
             'released_at' => $this->released_at?->toIso8601String(),
+            'delivered_at' => $this->delivered_at?->toIso8601String(),
             'created_at' => $this->created_at->toIso8601String(),
         ];
     }

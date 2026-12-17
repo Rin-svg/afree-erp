@@ -59,6 +59,15 @@
             "permission": "inventory.stock.read",
             "icon": "bell",
             "order": 42
+        },
+        {
+            "id": "inventory.forecast",
+            "label": "Stock prévisionnel",
+            "path": "/inventory/forecast",
+            "route": "inventory.web.forecast",
+            "permission": "inventory.stock.read",
+            "icon": "box",
+            "order": 43
         }
     ],
     "services": {
@@ -75,6 +84,7 @@
         "subscribes": {
             "sales.stock_reservation_requested.v1": ["Afree\\Inventory\\Listeners\\ReserveStockForSalesOrder"],
             "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"],
+            "sales.delivery_recorded.v1": ["Afree\\Inventory\\Listeners\\IssueStockForSalesDelivery"],
             "catalog.product_created.v1": ["Afree\\Inventory\\Listeners\\StartStockingProduct"],
             "catalog.product_archived.v1": ["Afree\\Inventory\\Listeners\\StopStockingArchivedProduct"]
         }
