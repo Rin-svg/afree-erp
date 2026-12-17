@@ -11,6 +11,10 @@ namespace Afree\Inventory\Contracts\Dto;
  * `availableQuantity()` est la seule quantité utilisable par un autre module : c'est
  * le stock physique moins le stock déjà réservé.
  *
+ * `warehouseCode` et `warehouseName` servent seulement à l'affichage (nom de
+ * l'entrepôt dans la fiche produit). Ils sont facultatifs : un faux de test
+ * peut les laisser à null, l'appelant retombe alors sur `warehouseId`.
+ *
  * @since 0.1
  */
 final readonly class StockLevelSummary
@@ -20,6 +24,8 @@ final readonly class StockLevelSummary
         public string $warehouseId,
         public string $quantityOnHand,
         public string $quantityReserved,
+        public ?string $warehouseCode = null,
+        public ?string $warehouseName = null,
     ) {}
 
     /** Stock physique moins stock réservé, jamais négatif. */
