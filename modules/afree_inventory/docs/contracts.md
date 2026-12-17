@@ -68,31 +68,14 @@ $this->stockReceiver->startTracking($productId);
 $this->stockReceiver->stopTracking($productId, 'catalog.product_archived');
 ```
 
-## Branchement à faire quand `module.json` est libre
+## Branchement dans `module.json`
 
-Les classes d'implémentation et les listeners existent, mais **rien n'est encore déclaré** :
-le `module.json` du module est modifié en même temps par la branche réservations, et
-`InventoryServiceProvider.php` aussi. Pour ne créer aucun conflit, aucune des deux branches
-de contrats ne touche ces fichiers.
+Le branchement est fait : `services` et `events.subscribes` sont déclarés dans
+`modules/afree_inventory/module.json`. Les listeners `catalog.product_created.v1` et
+`catalog.product_archived.v1` sont déclarés et testés.
 
-Quand la branche réservations est fusionnée (et que la branche mouvements #27 a livré ses
-classes et ses tables), ajouter dans `modules/afree_inventory/module.json` :
-
-```json
-"services": {
-    "Afree\\Inventory\\Contracts\\Services\\StockQuery": "Afree\\Inventory\\Infrastructure\\EloquentStockQuery",
-    "Afree\\Inventory\\Contracts\\Services\\StockReceiver": "Afree\\Inventory\\Infrastructure\\EloquentStockReceiver"
-},
-"events": {
-    "subscribes": {
-        "catalog.product_created.v1": ["Afree\\Inventory\\Listeners\\StartStockingProduct"],
-        "catalog.product_archived.v1": ["Afree\\Inventory\\Listeners\\StopStockingArchivedProduct"]
-    }
-}
-```
-
-Ne pas déclarer un service avant que sa classe d'implémentation existe : `ModuleServiceProvider`
-lève une `ModuleStateException` au démarrage si le binding est invalide.
+Règle : ne pas déclarer un service avant que sa classe d'implémentation existe.
+`ModuleServiceProvider` lève une `ModuleStateException` au démarrage si le binding est invalide.
 
 ## Événements écoutés
 
@@ -114,4 +97,7 @@ lève une `ModuleStateException` au démarrage si le binding est invalide.
   protège pas d'une course entre deux workers.
 - **Table de suivi sans lecteur** : `inventory_stock_trackings` est écrite mais aucune requête ne
   la lit encore. Elle ne sera utile qu'avec un écran ou une règle qui s'appuie sur « suivi arrêté ».
-- **Aucun test** : les tests du projet ne couvrent ni l'implémentation ni les listeners.
+- **Tests** : `tests/Feature/InventoryStockQueryTest.php`,
+  `tests/Feature/InventoryStockReceiverTest.php` et
+  `tests/Feature/InventoryCatalogListenersTest.php` couvrent l'implémentation Eloquent,
+  les listeners catalogue et l'isolation entre organisations.

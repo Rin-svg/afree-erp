@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Afree\Hr\Http\Web\AttendanceWebController;
 use Afree\Hr\Http\Web\EmployeeWebController;
 use Afree\Hr\Http\Web\HrWebController;
 use Afree\Hr\Http\Web\LeaveRequestWebController;
@@ -38,6 +39,14 @@ Route::post('/employees/{employee}/terminate', [EmployeeWebController::class, 't
     ->where('employee', $uuid)
     ->middleware('can:hr.employee.terminate')
     ->name('hr.employees.terminate');
+Route::post('/employees/{employee}/children', [EmployeeWebController::class, 'storeChild'])
+    ->where('employee', $uuid)
+    ->middleware('can:hr.employee.update')
+    ->name('hr.employees.children.store');
+Route::delete('/employees/{employee}/children/{child}', [EmployeeWebController::class, 'destroyChild'])
+    ->where(['employee' => $uuid, 'child' => $uuid])
+    ->middleware('can:hr.employee.update')
+    ->name('hr.employees.children.destroy');
 
 // Types de congé
 Route::get('/leave-types', [LeaveTypeWebController::class, 'index'])
@@ -80,3 +89,11 @@ Route::post('/leave-requests/{leaveRequest}/cancel', [LeaveRequestWebController:
     ->where('leaveRequest', $uuid)
     ->middleware('can:hr.leave.request')
     ->name('hr.leave-requests.cancel');
+
+// Présences
+Route::get('/attendances', [AttendanceWebController::class, 'index'])
+    ->middleware('can:hr.attendance.read')
+    ->name('hr.attendances.index');
+Route::post('/attendances', [AttendanceWebController::class, 'store'])
+    ->middleware('can:hr.attendance.manage')
+    ->name('hr.attendances.store');
