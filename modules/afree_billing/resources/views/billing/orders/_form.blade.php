@@ -10,8 +10,22 @@
 
     <div class="form-field">
         <label for="order-supplier">{{ __('billing::ui.orders.form.supplier_id') }}</label>
-        <input id="order-supplier" name="supplier_id" type="text" pattern="[0-9a-fA-F-]{36}" required value="{{ old('supplier_id', $order->supplier_id ?? '') }}" aria-describedby="order-supplier-hint" aria-invalid="{{ $errors->has('supplier_id') ? 'true' : 'false' }}">
-        <p id="order-supplier-hint" class="field-hint">{{ __('billing::ui.orders.form.supplier_hint') }}</p>
+        @if ($suppliers === [])
+            <p class="notice">
+                {{ __('billing::ui.orders.form.no_suppliers') }}
+                @if (\Illuminate\Support\Facades\Route::has('partners.index'))
+                    <a class="billing-link" href="{{ route('partners.index') }}">{{ __('billing::ui.orders.form.suppliers_link') }}</a>
+                @endif
+            </p>
+        @else
+            <select id="order-supplier" name="supplier_id" required aria-describedby="order-supplier-hint" aria-invalid="{{ $errors->has('supplier_id') ? 'true' : 'false' }}">
+                <option value="">{{ __('billing::ui.orders.form.supplier_placeholder') }}</option>
+                @foreach ($suppliers as $supplierId => $supplierName)
+                    <option value="{{ $supplierId }}" @selected((string) old('supplier_id', $order->supplier_id ?? '') === (string) $supplierId)>{{ $supplierName }}</option>
+                @endforeach
+            </select>
+            <p id="order-supplier-hint" class="field-hint">{{ __('billing::ui.orders.form.supplier_hint') }}</p>
+        @endif
         @error('supplier_id')
             <p class="field-error" role="alert">{{ $message }}</p>
         @enderror

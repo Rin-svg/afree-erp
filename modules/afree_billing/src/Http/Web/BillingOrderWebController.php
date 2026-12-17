@@ -15,6 +15,7 @@ use Afree\Billing\Application\CloseBillingOrder;
 use Afree\Billing\Application\CreateBillingOrder;
 use Afree\Billing\Application\GetBillingOrder;
 use Afree\Billing\Application\ListBillingOrders;
+use Afree\Billing\Application\ProductCatalog;
 use Afree\Billing\Application\ReceiveBillingOrder;
 use Afree\Billing\Application\RejectBillingOrder;
 use Afree\Billing\Application\RemoveBillingOrderLine;
@@ -77,6 +78,7 @@ final class BillingOrderWebController
         Navigation $navigation,
         Authorizer $authorizer,
         BillingAmounts $amounts,
+        PartnerDirectory $partners,
     ): View {
         /** @var view-string $view */
         $view = 'billing::billing.orders.create';
@@ -85,6 +87,7 @@ final class BillingOrderWebController
             'navigation' => $this->navigation($request, $navigation),
             'abilities' => $this->abilities($request, $authorizer),
             'order' => null,
+            'suppliers' => $this->supplierOptions($partners),
             'defaultCurrency' => $amounts->defaultCurrency(),
         ]);
     }
@@ -116,6 +119,7 @@ final class BillingOrderWebController
         Navigation $navigation,
         Authorizer $authorizer,
         PartnerDirectory $partners,
+        ProductCatalog $catalog,
     ): View {
         try {
             $found = $getOrder($order);
@@ -138,6 +142,7 @@ final class BillingOrderWebController
             'lines' => $lines,
             'receipts' => $receipts,
             'partners' => $this->partners($partners, [$found->supplier_id]),
+            'products' => $this->productOptions($catalog),
             'hasReceived' => $hasReceived,
         ]);
     }
@@ -170,6 +175,7 @@ final class BillingOrderWebController
             'abilities' => $this->abilities($request, $authorizer),
             'order' => $found,
             'partners' => $this->partners($partners, [$found->supplier_id]),
+            'suppliers' => $this->supplierOptions($partners, $found->supplier_id),
             'defaultCurrency' => $found->currency,
         ]);
     }

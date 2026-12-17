@@ -7,6 +7,7 @@ namespace Afree\Billing\Http\Web\Concerns;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\MenuItem;
 use Afree\Base\Contracts\Navigation\Navigation;
+use Afree\Billing\Application\ProductCatalog;
 use Afree\Billing\Domain\BillingConflict;
 use Afree\Billing\Domain\BillingInvalid;
 use Afree\Billing\Domain\BillingNotFound;
@@ -79,6 +80,49 @@ trait HandlesBillingWeb
         }
 
         return $partners;
+    }
+
+    /**
+     * Selection list of the active suppliers, read through the public contract
+     * of afree_partners. The supplier of an existing order stays in the list
+     * even when it was archived after the order was created.
+     *
+     * @return array<string, string> supplier id => name
+     */
+    protected function supplierOptions(PartnerDirectory $directory, ?string $currentSupplierId = null): array
+    {
+        $options = [];
+
+        foreach ($directory->searchSuppliers(null, 100) as $supplier) {
+            $options[$supplier->id] = $supplier->name;
+        }
+
+        if ($currentSupplierId !== null && ! isset($options[$currentSupplierId])) {
+            $current = $directory->lookup($currentSupplierId);
+
+            if ($current !== null) {
+                $options[$currentSupplierId] = $current->name;
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * Selection list of the active products, read through the public contract
+     * of afree_catalog.
+     *
+     * @return array<string, string> product id => "SKU — Name"
+     */
+    protected function productOptions(ProductCatalog $catalog): array
+    {
+        $options = [];
+
+        foreach ($catalog->orderable(null, 100) as $product) {
+            $options[$product->id] = $product->sku.' — '.$product->name;
+        }
+
+        return $options;
     }
 
     protected function notFound(BillingNotFound $e): never
