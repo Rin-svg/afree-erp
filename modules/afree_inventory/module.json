@@ -52,13 +52,22 @@
             "order": 41
         },
         {
+            "id": "inventory.alerts",
+            "label": "Alertes de stock",
+            "path": "/inventory/alerts",
+            "route": "inventory.web.alerts",
+            "permission": "inventory.stock.read",
+            "icon": "bell",
+            "order": 42
+        },
+        {
             "id": "inventory.forecast",
             "label": "Stock prévisionnel",
             "path": "/inventory/forecast",
             "route": "inventory.web.forecast",
             "permission": "inventory.stock.read",
             "icon": "box",
-            "order": 42
+            "order": 43
         }
     ],
     "services": {
