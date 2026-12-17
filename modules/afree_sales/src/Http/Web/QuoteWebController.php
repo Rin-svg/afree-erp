@@ -16,6 +16,7 @@ use Afree\Sales\Application\ListQuotes;
 use Afree\Sales\Application\RejectQuote;
 use Afree\Sales\Application\RemoveQuoteLine;
 use Afree\Sales\Application\SalesAmounts;
+use Afree\Sales\Application\SalesFormOptions;
 use Afree\Sales\Application\SalesRecords;
 use Afree\Sales\Application\SendQuote;
 use Afree\Sales\Application\UpdateQuote;
@@ -72,6 +73,7 @@ final class QuoteWebController
         Navigation $navigation,
         Authorizer $authorizer,
         SalesAmounts $amounts,
+        SalesFormOptions $options,
     ): View {
         /** @var view-string $view */
         $view = 'sales::quotes.create';
@@ -81,6 +83,8 @@ final class QuoteWebController
             'abilities' => $this->abilities($request, $authorizer),
             'quote' => null,
             'defaultCurrency' => $amounts->defaultCurrency(),
+            'customers' => $options->customers(),
+            'currencies' => $options->currencies($amounts->defaultCurrency()),
         ]);
     }
 
@@ -108,6 +112,7 @@ final class QuoteWebController
         string $quote,
         GetQuote $getQuote,
         SalesRecords $records,
+        SalesFormOptions $options,
         Navigation $navigation,
         Authorizer $authorizer,
     ): View {
@@ -125,6 +130,7 @@ final class QuoteWebController
             'abilities' => $this->abilities($request, $authorizer),
             'quote' => $found,
             'lines' => $records->quoteLines($found),
+            'products' => $options->products(),
         ]);
     }
 
@@ -132,6 +138,7 @@ final class QuoteWebController
         Request $request,
         string $quote,
         GetQuote $getQuote,
+        SalesFormOptions $options,
         Navigation $navigation,
         Authorizer $authorizer,
     ): View|RedirectResponse {
@@ -155,6 +162,8 @@ final class QuoteWebController
             'abilities' => $this->abilities($request, $authorizer),
             'quote' => $found,
             'defaultCurrency' => $found->currency,
+            'customers' => $options->customers($found->customer_id),
+            'currencies' => $options->currencies($found->currency),
         ]);
     }
 

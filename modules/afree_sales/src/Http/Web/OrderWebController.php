@@ -14,6 +14,7 @@ use Afree\Sales\Application\ListOrders;
 use Afree\Sales\Application\RecordDelivery;
 use Afree\Sales\Application\RemoveOrderLine;
 use Afree\Sales\Application\SalesAmounts;
+use Afree\Sales\Application\SalesFormOptions;
 use Afree\Sales\Application\SalesRecords;
 use Afree\Sales\Application\UpdateOrder;
 use Afree\Sales\Application\UpdateOrderLine;
@@ -72,6 +73,7 @@ final class OrderWebController
         Navigation $navigation,
         Authorizer $authorizer,
         SalesAmounts $amounts,
+        SalesFormOptions $options,
     ): View {
         /** @var view-string $view */
         $view = 'sales::orders.create';
@@ -81,6 +83,8 @@ final class OrderWebController
             'abilities' => $this->abilities($request, $authorizer),
             'order' => null,
             'defaultCurrency' => $amounts->defaultCurrency(),
+            'customers' => $options->customers(),
+            'currencies' => $options->currencies($amounts->defaultCurrency()),
         ]);
     }
 
@@ -114,6 +118,7 @@ final class OrderWebController
         string $order,
         GetOrder $getOrder,
         SalesRecords $records,
+        SalesFormOptions $options,
         Navigation $navigation,
         Authorizer $authorizer,
     ): View {
@@ -136,6 +141,7 @@ final class OrderWebController
             'lines' => $lines,
             'deliverableLines' => $lines->filter(static fn (SalesOrderLine $line): bool => ! $line->isFullyDelivered())->values(),
             'deliveries' => $abilities['deliveries_read'] ? $records->deliveries($found) : collect(),
+            'products' => $options->products(),
         ]);
     }
 
@@ -143,6 +149,7 @@ final class OrderWebController
         Request $request,
         string $order,
         GetOrder $getOrder,
+        SalesFormOptions $options,
         Navigation $navigation,
         Authorizer $authorizer,
     ): View|RedirectResponse {
@@ -166,6 +173,8 @@ final class OrderWebController
             'abilities' => $this->abilities($request, $authorizer),
             'order' => $found,
             'defaultCurrency' => $found->currency,
+            'customers' => $options->customers($found->customer_id),
+            'currencies' => $options->currencies($found->currency),
         ]);
     }
 

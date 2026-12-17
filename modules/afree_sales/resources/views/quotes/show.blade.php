@@ -5,6 +5,7 @@
 
 @section('head')
     <link rel="stylesheet" href="{{ asset('css/sales.css') }}">
+    <script defer src="{{ asset('js/sales-line-price.js') }}"></script>
 @endsection
 
 @section('content')
@@ -222,7 +223,12 @@
                         <div class="sales-form-grid">
                             <div class="form-field">
                                 <label for="quote-line-product">{{ __('sales::ui.quote_lines.product_id') }}</label>
-                                <input id="quote-line-product" name="product_id" type="text" pattern="[0-9a-fA-F-]{36}" required value="{{ old('product_id') }}" aria-describedby="quote-line-product-hint">
+                                <select id="quote-line-product" name="product_id" required aria-describedby="quote-line-product-hint">
+                                    <option value="">—</option>
+                                    @foreach ($products ?? [] as $product)
+                                        <option value="{{ $product->id }}" data-price="{{ bcadd((string) $product->salePrice, '0', 2) }}" @selected(old('product_id') === $product->id)>{{ $product->name }} ({{ $product->sku }}) — {{ $product->id }}</option>
+                                    @endforeach
+                                </select>
                                 <p id="quote-line-product-hint" class="field-hint">{{ __('sales::ui.quote_lines.product_hint') }}</p>
                                 @error('product_id')
                                     <p class="field-error" role="alert">{{ $message }}</p>

@@ -8,9 +8,19 @@
         <p class="notice notice-error" role="alert">{{ $errors->first('sales') }}</p>
     @endif
 
+    @php
+        $customerOptions = $customers ?? [];
+        $currencyOptions = $currencies ?? [$defaultCurrency];
+    @endphp
+
     <div class="form-field">
         <label for="order-customer">{{ __('sales::ui.orders.form.customer_id') }}</label>
-        <input id="order-customer" name="customer_id" type="text" pattern="[0-9a-fA-F-]{36}" required value="{{ old('customer_id', $order->customer_id ?? '') }}" aria-describedby="order-customer-hint" aria-invalid="{{ $errors->has('customer_id') ? 'true' : 'false' }}">
+        <input id="order-customer" name="customer_id" type="text" list="order-customer-options" pattern="[0-9a-fA-F-]{36}" required value="{{ old('customer_id', $order->customer_id ?? '') }}" aria-describedby="order-customer-hint" aria-invalid="{{ $errors->has('customer_id') ? 'true' : 'false' }}">
+        <datalist id="order-customer-options">
+            @foreach ($customerOptions as $customer)
+                <option value="{{ $customer->id }}">{{ $customer->name }}</option>
+            @endforeach
+        </datalist>
         <p id="order-customer-hint" class="field-hint">{{ __('sales::ui.orders.form.customer_hint') }}</p>
         @error('customer_id')
             <p class="field-error" role="alert">{{ $message }}</p>
@@ -29,7 +39,14 @@
         @if ($order === null)
             <div class="form-field">
                 <label for="order-currency">{{ __('sales::ui.orders.form.currency') }}</label>
-                <input id="order-currency" name="currency" type="text" maxlength="3" pattern="[A-Za-z]{3}" value="{{ old('currency', $defaultCurrency) }}">
+                <select id="order-currency" name="currency">
+                    @foreach ($currencyOptions as $currency)
+                        <option value="{{ $currency }}" @selected(strtoupper((string) old('currency', $defaultCurrency)) === $currency)>{{ $currency }}</option>
+                    @endforeach
+                    @if (old('currency') && ! in_array(strtoupper((string) old('currency')), $currencyOptions, true))
+                        <option value="{{ strtoupper((string) old('currency')) }}" selected>{{ strtoupper((string) old('currency')) }}</option>
+                    @endif
+                </select>
                 @error('currency')
                     <p class="field-error" role="alert">{{ $message }}</p>
                 @enderror
