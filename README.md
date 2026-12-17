@@ -68,7 +68,7 @@ La CI teste PHP 8.3, 8.4 et 8.5 avec PostgreSQL 16. `composer.lock` fixe les ver
 | `afree_crm` | Prospects, opportunités, activités et pipeline | `afree_base`, `afree_partners` |
 | `afree_sales` | Devis, commandes, livraisons et réservation de stock | `afree_base`, `afree_partners`, `afree_catalog` |
 | `afree_purchase` | Commandes fournisseurs, approbations et réceptions | `afree_base`, `afree_partners`, `afree_catalog` |
-| `afree_billing` | Factures clients, paiements, imputations et avoirs | `afree_base`, `afree_partners`, `afree_sales` |
+| `afree_billing` | Commandes fournisseurs, approbations et réceptions totales ou partielles | `afree_base`, `afree_partners`, `afree_catalog` ; `afree_inventory` (facultatif) |
 | `afree_hr` | Dossiers employés, congés et présences ; pas de paie | `afree_base`, `afree_org` |
 | `afree_reporting` | Tableaux de bord, rapports et règles de notification | `afree_base`, `afree_org` |
 
@@ -344,7 +344,7 @@ Le cahier des charges reste la source des exigences fonctionnelles et des décis
 - [Laravel — Events](https://laravel.com/docs/events) et [Queues](https://laravel.com/docs/queues) : listeners, traitement asynchrone et gestion des échecs.
 - [Composer — Path repositories](https://getcomposer.org/doc/05-repositories.md#path) : développement de paquets locaux dans un monorepo.
 - [Deptrac](https://deptrac.github.io/deptrac/) : définition et contrôle automatisé des frontières entre couches.
-- [PHP — versions supportées](https://www.php.net/supported-versions.php) et [PostgreSQL — politique de versions](https://www.postgresql.org/support/versioning/) : vérifier le support au moment de figer les images et dépendances.
+- [PHP — versions supportées](https://www.php.net/supported-versions.php) et [PostgreSQL — politique de versions](https://www.postgresql.org/support/versioning/) : vérifier le support au moment de figer les images et des dépendances.
 - [GitHub — CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) : responsabilités et demandes de revue.
 - [Martin Fowler — Monolith First](https://martinfowler.com/bliki/MonolithFirst.html) : pourquoi commencer par un monolithe, puis faire évoluer les frontières à partir de l'expérience.
 - [Dribbble](https://dribbble.com/) : inspiration UI/UX pour les propositions originales de tableaux de bord, composants, animations et états de chargement.
