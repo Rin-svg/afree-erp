@@ -7,6 +7,7 @@ namespace Afree\Hr\Http\Web;
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Hr\Application\Attendance\AttendanceSummary;
+use Afree\Hr\Application\Employees\EmployeeDirectory;
 use Afree\Hr\Application\Employees\EmployeeLookup;
 use Afree\Hr\Application\Employees\ListEmployees;
 use Afree\Hr\Application\Leaves\LeaveBalance;
@@ -57,6 +58,7 @@ final class HrWebController
         AttendanceSummary $summary,
         Navigation $navigation,
         Authorizer $authorizer,
+        EmployeeDirectory $directory,
     ): View {
         $user = $this->user($request);
 
@@ -66,13 +68,28 @@ final class HrWebController
             throw new NotFoundHttpException($e->getMessage(), $e);
         }
 
+        $found->load('children');
         $canReadLeaves = $authorizer->allows($user, 'hr.leave.read');
         $canReadAttendance = $authorizer->allows($user, 'hr.attendance.read');
+        $tabs = ['overview', 'health', 'family', 'account'];
+        if ($canReadLeaves) {
+            $tabs[] = 'leaves';
+        }
+        if ($canReadAttendance) {
+            $tabs[] = 'attendance';
+        }
+        $requestedTab = $request->query('tab');
+        $activeTab = is_string($requestedTab) && in_array($requestedTab, $tabs, true) ? $requestedTab : 'overview';
 
         return view('hr::show', [
             'navigation' => $navigation->for($user),
             'abilities' => $this->abilities($request, $authorizer),
             'employee' => $found,
+            'children' => $found->children,
+            'account' => $directory->account($found->user_id),
+            'departmentName' => $directory->departmentName($found->department_id),
+            'tabs' => $tabs,
+            'activeTab' => $activeTab,
             'balances' => $canReadLeaves ? $balances->all($found, Carbon::today()->year) : null,
             'leaves' => $canReadLeaves
                 ? LeaveRequest::query()->with('leaveType')->where('employee_id', $found->id)->orderByDesc('start_date')->limit(10)->get()
