@@ -137,7 +137,7 @@ return [
     ],
     'messages' => [
         'order_created' => 'The billing order has been created.',
-        'order_updated' => 'The billing order has been created.',
+        'order_updated' => 'The billing order has been updated.',
         'line_added' => 'The line has been added.',
         'line_updated' => 'The line has been updated.',
         'line_removed' => 'The line has been removed.',
