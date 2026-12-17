@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Afree\Purchase\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
+use Afree\Base\Contracts\Navigation\MenuItem;
 use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Catalog\Contracts\Services\ProductQuery;
 use Afree\Inventory\Contracts\WarehouseDirectory;
@@ -13,11 +14,11 @@ use Afree\Purchase\Application\Orders\ApprovePurchaseOrder;
 use Afree\Purchase\Application\Orders\CancelPurchaseOrder;
 use Afree\Purchase\Application\Orders\CreatePurchaseOrder;
 use Afree\Purchase\Application\Receipts\RecordGoodsReceipt;
-use Afree\Purchase\Domain\PurchaseOrderStatus;
 use Afree\Purchase\Infrastructure\PurchaseOrder;
 use DomainException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -199,7 +200,7 @@ final class PurchaseOrderWebController
             );
         } catch (DomainException $e) {
             return back()->withErrors(['purchase' => $this->domainMessage($e)]);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             throw new NotFoundHttpException('Commande d’achat introuvable.');
         }
 
@@ -224,7 +225,7 @@ final class PurchaseOrderWebController
             );
         } catch (DomainException $e) {
             return back()->withErrors(['purchase' => $this->domainMessage($e)]);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             throw new NotFoundHttpException('Commande d’achat introuvable.');
         }
 
@@ -277,7 +278,7 @@ final class PurchaseOrderWebController
             );
         } catch (InvalidArgumentException|DomainException $e) {
             return back()->withInput()->withErrors(['purchase' => $this->domainMessage($e)]);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             throw new NotFoundHttpException('Commande d’achat introuvable.');
         }
 
@@ -297,7 +298,7 @@ final class PurchaseOrderWebController
     }
 
     /**
-     * @return list<\Afree\Base\Contracts\Navigation\MenuItem>
+     * @return list<MenuItem>
      */
     private function navigation(Request $request, Navigation $navigation): array
     {
@@ -306,7 +307,7 @@ final class PurchaseOrderWebController
             throw new AuthenticationException;
         }
 
-        /** @var list<\Afree\Base\Contracts\Navigation\MenuItem> $items */
+        /** @var list<MenuItem> $items */
         $items = $navigation->for($user);
 
         return $items;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Afree\Inventory\Http;
 
+use Afree\Base\Contracts\Navigation\MenuItem;
 use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Catalog\Contracts\Services\ProductQuery;
 use Afree\Inventory\Application\ArchiveWarehouse;
@@ -170,7 +171,7 @@ final class InventoryWebController
     }
 
     /**
-     * @return list<\Afree\Base\Contracts\Navigation\MenuItem>
+     * @return list<MenuItem>
      */
     private function navigation(Request $request, Navigation $navigation): array
     {
@@ -179,7 +180,7 @@ final class InventoryWebController
             throw new AuthenticationException;
         }
 
-        /** @var list<\Afree\Base\Contracts\Navigation\MenuItem> $items */
+        /** @var list<MenuItem> $items */
         $items = $navigation->for($user);
 
         return $items;
