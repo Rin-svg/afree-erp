@@ -50,6 +50,15 @@
             "permission": "inventory.stock.read",
             "icon": "warehouse",
             "order": 41
+        },
+        {
+            "id": "inventory.alerts",
+            "label": "Alertes de stock",
+            "path": "/inventory/alerts",
+            "route": "inventory.web.alerts",
+            "permission": "inventory.stock.read",
+            "icon": "bell",
+            "order": 42
         }
     ],
     "services": {
