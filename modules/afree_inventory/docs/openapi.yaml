@@ -126,6 +126,53 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /forecast:
+    get:
+      operationId: getInventoryForecast
+      summary: Stock prévisionnel par produit
+      description: >
+        Nécessite inventory.stock.read. Pour chaque produit : quantité
+        commandée par les clients (commandes validées non livrées), quantité
+        achetée restant à recevoir (commandes fournisseurs approuvées), stock
+        disponible (physique moins réservé), seuil d'alerte et disponible
+        prévisionnel.
+      responses:
+        '200':
+          description: Stock prévisionnel de l'organisation courante.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - product_id
+                        - quantity_on_hand
+                        - quantity_reserved
+                        - quantity_available
+                        - quantity_ordered
+                        - quantity_purchased
+                        - threshold
+                        - forecast_available
+                        - below_threshold
+                      properties:
+                        product_id: { type: string, format: uuid }
+                        quantity_on_hand: { type: string }
+                        quantity_reserved: { type: string }
+                        quantity_available: { type: string }
+                        quantity_ordered: { type: string }
+                        quantity_purchased: { type: string }
+                        threshold: { type: [string, 'null'] }
+                        forecast_available: { type: string }
+                        below_threshold: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
   /reservations:
     get:
       operationId: listInventoryReservations
@@ -143,7 +190,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [confirmed, refused, released]
+            enum: [confirmed, refused, released, delivered]
       responses:
         '200':
           description: Réservations de l'organisation courante.
@@ -577,10 +624,11 @@ components:
         product_id: { type: string, format: uuid }
         warehouse_id: { type: string, format: uuid }
         quantity: { type: string, examples: ['2.000'] }
-        status: { type: string, enum: [confirmed, refused, released] }
+        status: { type: string, enum: [confirmed, refused, released, delivered] }
         refusal_reason: { type: [string, 'null'] }
         confirmed_at: { type: [string, 'null'], format: date-time }
         released_at: { type: [string, 'null'], format: date-time }
+        delivered_at: { type: [string, 'null'], format: date-time }
         created_at: { type: string, format: date-time }
     ReservationInput:
       type: object
