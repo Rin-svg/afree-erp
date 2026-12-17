@@ -34,6 +34,7 @@ final class ReceiveBillingOrder
         private readonly DocumentNumberer $numberer,
         private readonly EventPublisher $events,
         private readonly AuditTrail $audit,
+        private readonly BillingStock $stock,
     ) {}
 
     /**
@@ -86,6 +87,7 @@ final class ReceiveBillingOrder
             ]);
 
             $receivedLines = [];
+            $stockLines = [];
 
             foreach ($planned as $orderLineId => $entry) {
                 $line = $entry['line'];
@@ -100,6 +102,7 @@ final class ReceiveBillingOrder
                 $line->received_quantity = bcadd((string) $line->received_quantity, $quantity, 3);
                 $line->save();
                 $receivedLines[] = ['order_line_id' => $line->id, 'quantity' => $quantity];
+                $stockLines[] = ['product_id' => (string) $line->product_id, 'quantity' => $quantity];
             }
 
             $remainingLines = BillingOrderLine::query()->where('order_id', $order->id)->get();
@@ -110,6 +113,9 @@ final class ReceiveBillingOrder
                 $order->received_at = Carbon::now();
                 $order->save();
             }
+
+            // Stock entry through afree_inventory when the module is active.
+            $this->stock->receive($receipt, $stockLines);
 
             $this->events->publish(new OrderReceived(
                 $order->id,

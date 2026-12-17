@@ -12,6 +12,7 @@
 |---|---|---|
 | `Contracts\Services\StockQuery` | contrats (issue #34) | interface + faux livrés (branche `feat/inventory/34-contracts`) |
 | `Contracts\Services\StockReceiver` | contrats (issue #34) | interface + faux livrés (branche `feat/inventory/34-contracts`) |
+| `Contracts\Services\WarehouseDirectory` | ajout (liaison afree_billing) | interface + `EloquentWarehouseDirectory` branchés dans `module.json` |
 | `Infrastructure\EloquentStockQuery`, `Infrastructure\EloquentStockReceiver` | contrats (issue #34) | livrés dans cette branche (`feat/inventory/35-stock-services`) |
 | Table `inventory_stock_trackings` | contrats (issue #34) | livrée dans cette branche |
 | Tables `inventory_stock_levels`, `inventory_movements` | mouvements (issue #27) | à venir |
@@ -21,6 +22,16 @@
 Règle simple : **Maeva écrit le moteur des mouvements, Mégane écrit la porte d'entrée publique.**
 `EloquentStockReceiver::issue()` et `receive()` appellent `RecordStockMovement`.
 `RecordStockMovement` garde son rôle interne et ne devient jamais un contrat importé par sales.
+
+## Lire l'entrepôt par défaut depuis un autre module
+
+```php
+$warehouseId = $this->warehouseDirectory->defaultWarehouseId(); // ?string
+```
+
+`WarehouseDirectory` lit `inventory_warehouses` de l'organisation courante : entrepôt non archivé
+marqué `is_default`, ou `null` s'il n'y en a aucun. `EloquentWarehouseDirectory` est branché dans
+`module.json` (`services`).
 
 ## Lire le stock depuis un autre module
 

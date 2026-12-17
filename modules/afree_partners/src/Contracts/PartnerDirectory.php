@@ -22,4 +22,11 @@ interface PartnerDirectory
      * @return list<PartnerSummary>
      */
     public function searchCustomers(?string $term = null, int $limit = 25): array;
+
+    /**
+     * Finds active suppliers in the current organization for selection by other modules.
+     *
+     * @return list<PartnerSummary>
+     */
+    public function searchSuppliers(?string $term = null, int $limit = 25): array;
 }

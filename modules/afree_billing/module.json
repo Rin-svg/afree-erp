@@ -1,9 +1,9 @@
 {
     "$schema": "../../packages/afree-base/schemas/module.schema.json",
     "id": "afree_billing",
-    "name": "Facturation",
+    "name": "Commandes fournisseurs",
     "version": "0.1.0",
-    "description": "Factures clients, paiements, imputations et avoirs.",
+    "description": "Commandes fournisseurs, approbations et réceptions totales ou partielles.",
     "authors": [
         {
             "name": "Afree-ERP contributors"
@@ -25,22 +25,48 @@
             "afree_partners": "^0.1",
             "afree_catalog": "^0.1"
         },
-        "optional": {}
+        "optional": {
+            "afree_inventory": "^0.1"
+        }
     },
     "permissions": [
-        { "code": "billing.order.read", "label": "Consulter les factures" },
-        { "code": "billing.order.create", "label": "Créer une facture" },
-        { "code": "billing.order.update", "label": "Modifier une facture" },
-        { "code": "billing.order.submit", "label": "Émettre une facture" },
-        { "code": "billing.order.approve", "label": "Valider une facture" },
-        { "code": "billing.order.cancel", "label": "Annuler ou clôturer une facture" },
-        { "code": "billing.receipt.read", "label": "Consulter les paiements" },
-        { "code": "billing.receipt.create", "label": "Enregistrer un paiement" }
+        {
+            "code": "billing.order.read",
+            "label": "Consulter les commandes fournisseurs"
+        },
+        {
+            "code": "billing.order.create",
+            "label": "Créer une commande fournisseur"
+        },
+        {
+            "code": "billing.order.update",
+            "label": "Modifier une commande fournisseur"
+        },
+        {
+            "code": "billing.order.submit",
+            "label": "Soumettre une commande fournisseur"
+        },
+        {
+            "code": "billing.order.approve",
+            "label": "Approuver ou refuser une commande fournisseur"
+        },
+        {
+            "code": "billing.order.cancel",
+            "label": "Annuler ou clôturer une commande fournisseur"
+        },
+        {
+            "code": "billing.receipt.read",
+            "label": "Consulter les réceptions"
+        },
+        {
+            "code": "billing.receipt.create",
+            "label": "Enregistrer une réception"
+        }
     ],
     "menus": [
         {
             "id": "billing.section",
-            "label": "Facturation",
+            "label": "Commandes fournisseurs",
             "path": "/billing",
             "route": "billing.index",
             "permission": "billing.order.read",

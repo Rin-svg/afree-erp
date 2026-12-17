@@ -36,8 +36,22 @@ final class PartnerDirectoryLookup implements PartnerDirectory
 
     public function searchCustomers(?string $term = null, int $limit = 25): array
     {
+        return $this->searchByRole('is_customer', $term, $limit);
+    }
+
+    public function searchSuppliers(?string $term = null, int $limit = 25): array
+    {
+        return $this->searchByRole('is_supplier', $term, $limit);
+    }
+
+    /**
+     * @param  'is_customer'|'is_supplier'  $roleColumn
+     * @return list<PartnerSummary>
+     */
+    private function searchByRole(string $roleColumn, ?string $term, int $limit): array
+    {
         $query = Partner::query()
-            ->where('is_customer', true)
+            ->where($roleColumn, true)
             ->where('status', 'active')
             ->orderBy('name')
             ->orderBy('id')
@@ -45,7 +59,7 @@ final class PartnerDirectoryLookup implements PartnerDirectory
 
         if ($term !== null && trim($term) !== '') {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower(trim($term)));
-            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '\'", ['%'.$escaped.'%']);
+            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", ['%'.$escaped.'%']);
         }
 
         return $query->get()

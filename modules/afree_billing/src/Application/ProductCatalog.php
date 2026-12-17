@@ -39,4 +39,32 @@ final class ProductCatalog
 
         return $product;
     }
+
+    /** True when the product is a storable product of the catalog (enters the stock). */
+    public function isStorable(string $productId): bool
+    {
+        try {
+            return $this->products->getById($productId)->isStorable();
+        } catch (ProductNotFound) {
+            return false;
+        }
+    }
+
+    /**
+     * Active products of the catalog, for the web selection lists.
+     *
+     * @return list<ProductSummary>
+     */
+    public function orderable(?string $term = null, int $limit = 100): array
+    {
+        $products = [];
+
+        foreach ($this->products->search($term, $limit) as $product) {
+            if ($product->status === ProductSummary::STATUS_ACTIVE) {
+                $products[] = $product;
+            }
+        }
+
+        return $products;
+    }
 }
