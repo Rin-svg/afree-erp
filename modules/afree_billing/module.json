@@ -1,9 +1,9 @@
 {
     "$schema": "../../packages/afree-base/schemas/module.schema.json",
     "id": "afree_billing",
-    "name": "Facturation",
+    "name": "Commandes fournisseurs",
     "version": "0.1.0",
-    "description": "Factures clients, paiements, imputations et avoirs.",
+    "description": "Commandes fournisseurs, réceptions et suivi des achats.",
     "authors": [
         {
             "name": "Afree-ERP contributors"
@@ -40,7 +40,7 @@
     "menus": [
         {
             "id": "billing.section",
-            "label": "Facturation",
+            "label": "Commandes fournisseurs",
             "path": "/billing",
             "route": "billing.index",
             "permission": "billing.order.read",

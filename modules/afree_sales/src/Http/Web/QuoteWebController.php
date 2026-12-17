@@ -6,6 +6,9 @@ namespace Afree\Sales\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
+use Afree\Catalog\Contracts\Services\ProductQuery;
+use Afree\Inventory\Contracts\WarehouseDirectory;
+use Afree\Partners\Contracts\PartnerDirectory;
 use Afree\Sales\Application\AcceptQuote;
 use Afree\Sales\Application\AddQuoteLine;
 use Afree\Sales\Application\CancelQuote;
@@ -115,6 +118,8 @@ final class QuoteWebController
         SalesFormOptions $options,
         Navigation $navigation,
         Authorizer $authorizer,
+        ProductQuery $products,
+        ?WarehouseDirectory $warehouses = null,
     ): View {
         try {
             $found = $getQuote($quote);
@@ -131,6 +136,7 @@ final class QuoteWebController
             'quote' => $found,
             'lines' => $records->quoteLines($found),
             'products' => $options->products(),
+            'warehouses' => $warehouses?->all() ?? [],
         ]);
     }
 
@@ -141,6 +147,7 @@ final class QuoteWebController
         SalesFormOptions $options,
         Navigation $navigation,
         Authorizer $authorizer,
+        PartnerDirectory $partners,
     ): View|RedirectResponse {
         try {
             $found = $getQuote($quote);

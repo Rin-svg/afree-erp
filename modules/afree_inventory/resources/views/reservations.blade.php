@@ -10,6 +10,8 @@
 @endsection
 
 @section('content')
+    @include('afree_inventory::_nav')
+
     <section class="inv-hero" aria-labelledby="inv-title">
         <div class="inv-hero-copy">
             <span class="inv-kicker"><span class="status-dot" aria-hidden="true"></span>Stocks et réservations</span>

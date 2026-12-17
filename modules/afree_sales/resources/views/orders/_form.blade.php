@@ -15,12 +15,12 @@
 
     <div class="form-field">
         <label for="order-customer">{{ __('sales::ui.orders.form.customer_id') }}</label>
-        <input id="order-customer" name="customer_id" type="text" list="order-customer-options" pattern="[0-9a-fA-F-]{36}" required value="{{ old('customer_id', $order->customer_id ?? '') }}" aria-describedby="order-customer-hint" aria-invalid="{{ $errors->has('customer_id') ? 'true' : 'false' }}">
-        <datalist id="order-customer-options">
-            @foreach ($customerOptions as $customer)
-                <option value="{{ $customer->id }}">{{ $customer->name }}</option>
+        <select id="order-customer" name="customer_id" required aria-describedby="order-customer-hint" aria-invalid="{{ $errors->has('customer_id') ? 'true' : 'false' }}">
+            <option value="">{{ __('sales::ui.orders.form.customer_choose') }}</option>
+            @foreach ($customers as $customer)
+                <option value="{{ $customer->id }}" @selected((string) old('customer_id', $order->customer_id ?? '') === $customer->id)>{{ $customer->name }}</option>
             @endforeach
-        </datalist>
+        </select>
         <p id="order-customer-hint" class="field-hint">{{ __('sales::ui.orders.form.customer_hint') }}</p>
         @error('customer_id')
             <p class="field-error" role="alert">{{ $message }}</p>

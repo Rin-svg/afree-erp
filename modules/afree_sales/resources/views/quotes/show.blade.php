@@ -136,7 +136,12 @@
                             </div>
                             <div class="form-field">
                                 <label for="convert-warehouse">{{ __('sales::ui.quotes.show.warehouse_id') }}</label>
-                                <input id="convert-warehouse" name="warehouse_id" type="text" pattern="[0-9a-fA-F-]{36}" value="{{ old('warehouse_id') }}" aria-describedby="convert-warehouse-hint">
+                                <select id="convert-warehouse" name="warehouse_id" aria-describedby="convert-warehouse-hint">
+                                    <option value="">{{ __('sales::ui.quotes.show.warehouse_choose') }}</option>
+                                    @foreach ($warehouses as $warehouse)
+                                        <option value="{{ $warehouse->id }}" @selected((string) old('warehouse_id') === $warehouse->id)>{{ $warehouse->code }} — {{ $warehouse->name }}</option>
+                                    @endforeach
+                                </select>
                                 <p id="convert-warehouse-hint" class="field-hint">{{ __('sales::ui.quotes.show.warehouse_hint') }}</p>
                                 @error('warehouse_id')
                                     <p class="field-error" role="alert">{{ $message }}</p>
@@ -224,9 +229,9 @@
                             <div class="form-field">
                                 <label for="quote-line-product">{{ __('sales::ui.quote_lines.product_id') }}</label>
                                 <select id="quote-line-product" name="product_id" required aria-describedby="quote-line-product-hint">
-                                    <option value="">—</option>
-                                    @foreach ($products ?? [] as $product)
-                                        <option value="{{ $product->id }}" data-price="{{ bcadd((string) $product->salePrice, '0', 2) }}" @selected(old('product_id') === $product->id)>{{ $product->name }} ({{ $product->sku }}) — {{ $product->id }}</option>
+                                    <option value="">{{ __('sales::ui.quote_lines.product_choose') }}</option>
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->id }}" data-price="{{ bcadd((string) $product->salePrice, '0', 2) }}" @selected((string) old('product_id') === $product->id)>{{ $product->sku }} — {{ $product->name }}</option>
                                     @endforeach
                                 </select>
                                 <p id="quote-line-product-hint" class="field-hint">{{ __('sales::ui.quote_lines.product_hint') }}</p>

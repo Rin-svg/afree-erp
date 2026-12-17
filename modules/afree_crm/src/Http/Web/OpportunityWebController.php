@@ -68,7 +68,7 @@ final class OpportunityWebController
         ]);
     }
 
-    public function create(Request $request, Navigation $navigation, Authorizer $authorizer, AmountParser $amounts): View
+    public function create(Request $request, Navigation $navigation, Authorizer $authorizer, AmountParser $amounts, PartnerDirectory $partners): View
     {
         $leadId = $request->query('lead');
         $lead = is_string($leadId) && preg_match('/^[0-9a-fA-F-]{36}$/', $leadId) === 1
@@ -84,6 +84,7 @@ final class OpportunityWebController
             'opportunity' => null,
             'lead' => $lead instanceof Lead ? $lead : null,
             'defaultCurrency' => $amounts->defaultCurrency(),
+            'customers' => $partners->searchCustomers(null, 100),
         ]);
     }
 
@@ -133,6 +134,7 @@ final class OpportunityWebController
             'lead' => $lead instanceof Lead ? $lead : null,
             'activities' => $abilities['activities_read'] || $abilities['activities_manage'] ? $listActivities->forOpportunity($found->id) : collect(),
             'partners' => $this->partners($partners, [$found->partner_id]),
+            'customers' => $partners->searchCustomers(null, 100),
         ]);
     }
 
@@ -142,6 +144,7 @@ final class OpportunityWebController
         GetOpportunity $getOpportunity,
         Navigation $navigation,
         Authorizer $authorizer,
+        PartnerDirectory $partners,
     ): View|RedirectResponse {
         try {
             $found = $getOpportunity($opportunity);
@@ -164,6 +167,7 @@ final class OpportunityWebController
             'opportunity' => $found,
             'lead' => null,
             'defaultCurrency' => $found->currency,
+            'customers' => $partners->searchCustomers(null, 100),
         ]);
     }
 

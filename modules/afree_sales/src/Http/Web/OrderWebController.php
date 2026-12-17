@@ -6,6 +6,9 @@ namespace Afree\Sales\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
+use Afree\Catalog\Contracts\Services\ProductQuery;
+use Afree\Inventory\Contracts\WarehouseDirectory;
+use Afree\Partners\Contracts\PartnerDirectory;
 use Afree\Sales\Application\AddOrderLine;
 use Afree\Sales\Application\CancelOrder;
 use Afree\Sales\Application\CreateOrder;
@@ -121,6 +124,8 @@ final class OrderWebController
         SalesFormOptions $options,
         Navigation $navigation,
         Authorizer $authorizer,
+        ProductQuery $products,
+        ?WarehouseDirectory $warehouses = null,
     ): View {
         try {
             $found = $getOrder($order);
@@ -142,6 +147,7 @@ final class OrderWebController
             'deliverableLines' => $lines->filter(static fn (SalesOrderLine $line): bool => ! $line->isFullyDelivered())->values(),
             'deliveries' => $abilities['deliveries_read'] ? $records->deliveries($found) : collect(),
             'products' => $options->products(),
+            'warehouses' => $warehouses?->all() ?? [],
         ]);
     }
 
@@ -152,6 +158,7 @@ final class OrderWebController
         SalesFormOptions $options,
         Navigation $navigation,
         Authorizer $authorizer,
+        PartnerDirectory $partners,
     ): View|RedirectResponse {
         try {
             $found = $getOrder($order);

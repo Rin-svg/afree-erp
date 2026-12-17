@@ -43,40 +43,31 @@
             "order": 40
         },
         {
+            "id": "inventory.stock",
+            "label": "Stock par produit",
+            "path": "/inventory/stock",
+            "route": "inventory.web.stock",
+            "permission": "inventory.stock.read",
+            "icon": "box",
+            "order": 41
+        },
+        {
+            "id": "inventory.movements",
+            "label": "Mouvements de stock",
+            "path": "/inventory/movements",
+            "route": "inventory.web.movements",
+            "permission": "inventory.stock.read",
+            "icon": "box",
+            "order": 42
+        },
+        {
             "id": "inventory.warehouses",
             "label": "Entrepôts",
             "path": "/inventory/warehouses",
             "route": "inventory.web.warehouses",
             "permission": "inventory.stock.read",
-            "icon": "warehouse",
-            "order": 41
-        },
-        {
-            "id": "inventory.alerts",
-            "label": "Alertes de stock",
-            "path": "/inventory/alerts",
-            "route": "inventory.web.alerts",
-            "permission": "inventory.stock.read",
-            "icon": "bell",
-            "order": 42
-        },
-        {
-            "id": "inventory.stocktakes",
-            "label": "Inventaires",
-            "path": "/inventory/stocktakes",
-            "route": "inventory.web.stocktakes",
-            "permission": "inventory.stock.read",
-            "icon": "clipboard-check",
+            "icon": "box",
             "order": 43
-        },
-        {
-            "id": "inventory.forecast",
-            "label": "Stock prévisionnel",
-            "path": "/inventory/forecast",
-            "route": "inventory.web.forecast",
-            "permission": "inventory.stock.read",
-            "icon": "chart",
-            "order": 44
         }
     ],
     "services": {

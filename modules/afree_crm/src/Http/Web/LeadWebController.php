@@ -119,6 +119,7 @@ final class LeadWebController
             'opportunities' => $opportunities,
             'activities' => $abilities['activities_read'] || $abilities['activities_manage'] ? $listActivities->forLead($found->id) : collect(),
             'partners' => $this->partners($partners, [$found->partner_id, ...$opportunities->pluck('partner_id')]),
+            'customers' => $partners->searchCustomers(null, 100),
         ]);
     }
 

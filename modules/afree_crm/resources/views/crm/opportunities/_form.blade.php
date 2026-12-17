@@ -23,7 +23,12 @@
 
     <div class="form-field">
         <label for="opportunity-partner">{{ __('crm::ui.opportunities.form.partner_id') }}</label>
-        <input id="opportunity-partner" name="partner_id" type="text" pattern="[0-9a-fA-F-]{36}" value="{{ old('partner_id', $opportunity->partner_id ?? ($lead->partner_id ?? '')) }}" aria-describedby="opportunity-partner-hint" aria-invalid="{{ $errors->has('partner_id') ? 'true' : 'false' }}">
+        <select id="opportunity-partner" name="partner_id" aria-describedby="opportunity-partner-hint" aria-invalid="{{ $errors->has('partner_id') ? 'true' : 'false' }}">
+            <option value="">{{ __('crm::ui.opportunities.form.partner_choose') }}</option>
+            @foreach ($customers as $customer)
+                <option value="{{ $customer->id }}" @selected((string) old('partner_id', $opportunity->partner_id ?? ($lead->partner_id ?? '')) === $customer->id)>{{ $customer->name }}</option>
+            @endforeach
+        </select>
         <p id="opportunity-partner-hint" class="field-hint">{{ __('crm::ui.opportunities.form.partner_hint') }}</p>
         @error('partner_id')
             <p class="field-error" role="alert">{{ $message }}</p>

@@ -16,7 +16,7 @@
             @if ($editing)
                 <input id="department-code" type="text" value="{{ $department->code }}" disabled>
             @else
-                <input id="department-code" name="code" type="text" maxlength="32" required pattern="[A-Za-z0-9_-]+" value="{{ old('code') }}">
+                <input id="department-code" name="code" type="text" maxlength="32" required pattern="[A-Za-z0-9_\-]+" value="{{ old('code') }}">
                 <p class="org-field-hint">{{ __('org::ui.departments.code_hint') }}</p>
                 @error('code') <p class="field-error" role="alert">{{ $message }}</p> @enderror
             @endif
