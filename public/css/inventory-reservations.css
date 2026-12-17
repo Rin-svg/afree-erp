@@ -450,3 +450,30 @@
         transition: none;
     }
 }
+/* Onglets et formulaires des écrans Stock / Mouvements / Entrepôts */
+.inv-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e9e4e9;
+}
+
+.inv-tab {
+    padding: 7px 12px;
+    border-radius: 7px;
+    color: #68435e;
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.inv-tab:hover {
+    background: #faf6f9;
+}
+
+.inv-tab.is-active {
+    color: #fff;
+    background: #714b67;
+}
