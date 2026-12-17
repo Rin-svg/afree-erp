@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 use Afree\Inventory\Http\InventoryWebController;
 use Afree\Inventory\Http\ReservationPageController;
-use Afree\Inventory\Http\StocktakePageController;
-use Afree\Inventory\Http\WarehousePageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ReservationPageController::class, 'index'])
