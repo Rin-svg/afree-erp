@@ -51,6 +51,15 @@
             "permission": "billing.order.read",
             "icon": "receipt",
             "order": 500
+        },
+        {
+            "id": "billing.invoices",
+            "label": "Factures et paiements",
+            "path": "/billing/invoices",
+            "route": "billing.invoices.index",
+            "permission": "billing.invoice.read",
+            "icon": "receipt",
+            "order": 510
         }
     ],
     "events": {

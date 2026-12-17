@@ -87,11 +87,6 @@ final class BillingInvalid extends \DomainException
         return new self("La commande {$orderId} n'est pas disponible pour la facturation.");
     }
 
-    public static function invoiceAlreadyExists(string $orderId): self
-    {
-        return new self("Une facture existe déjà pour la commande {$orderId}.");
-    }
-
     public static function paymentExceedsBalance(string $remaining): self
     {
         return new self("Le paiement dépasse le solde restant de {$remaining}.");

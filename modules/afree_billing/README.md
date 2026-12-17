@@ -20,7 +20,7 @@ Dépendances requises : `afree_base`, `afree_partners`, `afree_catalog` et `afre
 
 ## Règles métier
 
-**Cycle de vie.** Une commande naît `draft` avec un numéro sans trou (`BC-AAAA-00001`, `DocumentNumberer`). Elle est modifiable tant qu'elle est en brouillon (en-tête et lignes). `submitted` la verrouille en attente d'approbation ; `approved` ouvre la réception ; `rejected` exige un motif et ferme la commande ; `received` est atteint quand toutes les lignes sont entièrement reçues ; `closed` clôture une commande réceptionnée ; `cancelled` annule une commande en brouillon, soumise ou approuvée sans aucune marchandise reçue. Une commande terminée (`rejected`, `closed`, `cancelled`) est en lecture seule.
+**Cycle de vie.** Une commande naît `draft` avec un numéro sans trou (`BC-AAAA-00001`, `DocumentNumberer`). Elle est modifiable tant qu'elle est en brouillon (en-tête et lignes). `submitted` la verrouille en attente d'approbation ; `approved` ouvre la réception ; `rejected` exige un motif et ferme la commande ; `received` est atteint quand toutes les lignes sont entièrement reçues ; `closed` clôture une commande réceptionnée ; `cancelled` annule une commande en brouillon, soumise ou approuvée sans aucune marchandise reçue. La clôture ne supprime pas les quantités réceptionnées : une facture peut aussi être créée pour une commande déjà clôturée. Une commande terminée (`rejected`, `closed`, `cancelled`) est en lecture seule.
 
 **Fournisseur et produits.** Le fournisseur doit exister dans Partenaires, y être actif et avoir le rôle fournisseur. Chaque ligne référence un produit actif du Catalogue et conserve un instantané de sa référence, de son nom et de son unité. Sans prix unitaire, le prix de revient du produit s'applique.
 

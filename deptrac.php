@@ -95,7 +95,7 @@ return static function (DeptracConfig $config): void {
             Ruleset::forLayer($catalogContracts)->accesses($catalogContracts, $baseContracts),
             Ruleset::forLayer($catalogInternal)->accesses($catalogInternal, $catalogContracts, $baseContracts),
             Ruleset::forLayer($billingContracts)->accesses($billingContracts, $baseContracts),
-            Ruleset::forLayer($billingInternal)->accesses($billingInternal, $billingContracts, $partnersContracts, $catalogContracts, $baseContracts),
+            Ruleset::forLayer($billingInternal)->accesses($billingInternal, $billingContracts, $partnersContracts, $catalogContracts, $salesContracts, $baseContracts),
             // Sales reaches partners and catalog only through their public contracts.
             Ruleset::forLayer($salesContracts)->accesses($salesContracts, $baseContracts),
             Ruleset::forLayer($salesInternal)->accesses($salesInternal, $salesContracts, $partnersContracts, $catalogContracts, $baseContracts),

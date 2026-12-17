@@ -27,6 +27,7 @@ use Afree\Billing\Domain\BillingNotFound;
 use Afree\Billing\Http\BillingRules;
 use Afree\Billing\Http\Web\Concerns\HandlesBillingWeb;
 use Afree\Billing\Infrastructure\BillingInvoice;
+use Afree\Billing\Infrastructure\BillingInvoiceLine;
 use Afree\Billing\Infrastructure\BillingOrderLine;
 use Afree\Partners\Contracts\PartnerDirectory;
 use Illuminate\Contracts\View\View;
@@ -128,6 +129,21 @@ final class BillingOrderWebController
         $lines = $records->lines($found);
         $receipts = $abilities['receipts_read'] ? $records->receipts($found) : collect();
         $hasReceived = $lines->contains(static fn (BillingOrderLine $line): bool => bccomp((string) $line->received_quantity, '0', 3) > 0);
+        $hasUnbilledReceived = $lines->contains(static function (BillingOrderLine $line) use ($found): bool {
+            $invoiced = BillingInvoiceLine::query()
+                ->where('source_line_id', $line->id)
+                ->whereIn('invoice_id', BillingInvoice::query()
+                    ->where('source_type', 'supplier')
+                    ->where('source_order_id', $found->id)
+                    ->select('id'))
+                ->sum('quantity');
+
+            return bccomp(
+                bcsub((string) $line->received_quantity, bcadd((string) $invoiced, '0', 3), 3),
+                '0',
+                3,
+            ) > 0;
+        });
         $invoiceForOrder = BillingInvoice::query()
             ->where('source_type', 'supplier')
             ->where('source_order_id', $found->id)
@@ -145,6 +161,7 @@ final class BillingOrderWebController
             'receipts' => $receipts,
             'partners' => $this->partners($partners, [$found->supplier_id]),
             'hasReceived' => $hasReceived,
+            'hasUnbilledReceived' => $hasUnbilledReceived,
             'invoiceForOrder' => $invoiceForOrder,
         ]);
     }

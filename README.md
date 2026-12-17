@@ -22,7 +22,7 @@ Il couvre également les achats et réceptions fournisseurs, les stocks, les dos
 - Ventes, facturation client et fournisseur, paiements saisis manuellement, stock mono-entrepôt et API REST.
 - Interface web commune accessible en français et en anglais, avec préférences de langue au niveau du compte et de l'organisation.
 - Notifications dans l'application et par e-mail.
-- Hors MVP : comptabilité générale, rapprochement bancaire, factures fournisseurs, paie, multi-entrepôts, lots/séries, application mobile et multi-devises.
+- Hors MVP : comptabilité générale, rapprochement bancaire, paie, multi-entrepôts, lots/séries, application mobile et multi-devises.
 
 ## Architecture cible
 

@@ -97,6 +97,12 @@ final class BillingInvoiceWorkflowTest extends TestCase
         $this->assertSame('validated', $invoice->status);
 
         $this->post(route('billing.invoices.payments.store', ['invoice' => $invoice->id]), [
+            'amount' => $balance->plus(Money::of('0.01', $invoice->currency))->amount(),
+            'method' => 'bank_transfer',
+            'received_on' => '2026-12-17',
+        ])->assertSessionHasErrors('billing');
+
+        $this->post(route('billing.invoices.payments.store', ['invoice' => $invoice->id]), [
             'amount' => $balance->amount(),
             'method' => 'bank_transfer',
             'received_on' => '2026-12-17',

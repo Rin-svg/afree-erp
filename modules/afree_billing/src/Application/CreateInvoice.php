@@ -22,7 +22,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * Creates a draft invoice from a sales order or a fully received supplier order.
+ * Creates a draft invoice from validated sales or received supplier quantities.
  */
 final class CreateInvoice
 {
@@ -109,6 +109,10 @@ final class CreateInvoice
             }
         }
 
+        if ($lines === []) {
+            throw BillingInvalid::invoiceSourceUnavailable($orderId);
+        }
+
         return $this->persist(
             'supplier',
             $orderId,
@@ -181,11 +185,12 @@ final class CreateInvoice
     private function alreadyInvoicedQuantity(string $type, string $orderId, string $lineId): string
     {
         $quantity = BillingInvoiceLine::query()
-            ->join('afreebilling_invoice', 'afreebilling_invoice.id', '=', 'afreebilling_invoice_line.invoice_id')
-            ->where('afreebilling_invoice.source_type', $type)
-            ->where('afreebilling_invoice.source_order_id', $orderId)
-            ->where('afreebilling_invoice_line.source_line_id', $lineId)
-            ->sum('afreebilling_invoice_line.quantity');
+            ->where('source_line_id', $lineId)
+            ->whereIn('invoice_id', BillingInvoice::query()
+                ->where('source_type', $type)
+                ->where('source_order_id', $orderId)
+                ->select('id'))
+            ->sum('quantity');
 
         return bcadd((string) $quantity, '0', 3);
     }

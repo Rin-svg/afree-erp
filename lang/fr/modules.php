@@ -32,6 +32,7 @@ return [
     'purchase.name' => 'Achats',
     'purchase.description' => 'Commandes fournisseurs, approbations et réceptions.',
     'billing.section' => 'Achats et facturation',
+    'billing.invoices' => 'Factures et paiements',
     'billing.name' => 'Achats et facturation',
     'billing.description' => 'Commandes fournisseurs, factures clients et fournisseurs, réceptions et paiements.',
     'ui_test.dashboard' => 'Module de test',

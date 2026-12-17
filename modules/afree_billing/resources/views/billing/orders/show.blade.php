@@ -24,7 +24,8 @@
                     @if (in_array($order->status, ['approved', 'received', 'closed'], true) && $hasReceived && $abilities['invoices_create'])
                         @if ($invoiceForOrder)
                             <a class="button" href="{{ route('billing.invoices.show', ['invoice' => $invoiceForOrder->id]) }}">{{ __('billing::ui.orders.show.invoice') }}</a>
-                        @else
+                        @endif
+                        @if ($hasUnbilledReceived)
                             <a class="button button-primary" href="{{ route('billing.invoices.create', ['source_type' => 'supplier', 'source_order_id' => $order->id]) }}">{{ __('billing::ui.orders.show.create_invoice') }}</a>
                         @endif
                     @endif
