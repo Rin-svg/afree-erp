@@ -77,6 +77,12 @@
                                     <path d="M9 34c1-5 4-8 8-8s7 3 8 8m4-16h7m-7 7h7m-7 7h5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                                     <circle cx="17" cy="19" r="1.5" fill="#ffb22f"/>
                                     @break
+                                @case('cart')
+                                    <circle cx="19" cy="39" r="3" fill="currentColor"/>
+                                    <circle cx="34" cy="39" r="3" fill="currentColor"/>
+                                    <path d="M5 8h6l4 20h20l4-13H13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="38" cy="12" r="2.5" fill="#ffb22f"/>
+                                    @break
                                 @case('chart')
                                     <path d="M7 7v34h34" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                                     <path d="M13 29h7v8h-7zm10-9h7v17h-7zm10-10h7v27h-7z" fill="currentColor"/>

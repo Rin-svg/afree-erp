@@ -21,6 +21,9 @@ COPY modules/afree_catalog/composer.json modules/afree_catalog/composer.json
 COPY modules/afree_crm/composer.json modules/afree_crm/composer.json
 COPY modules/afree_demo/composer.json modules/afree_demo/composer.json
 COPY modules/afree_hr/composer.json modules/afree_hr/composer.json
+COPY modules/afree_sales/composer.json modules/afree_sales/composer.json
+COPY modules/afree_billing/composer.json modules/afree_billing/composer.json
+COPY modules/afree_purchase/composer.json modules/afree_purchase/composer.json
 COPY modules/afree_inventory/composer.json modules/afree_inventory/composer.json
 COPY modules/afree_org/composer.json modules/afree_org/composer.json
 COPY modules/afree_partners/composer.json modules/afree_partners/composer.json

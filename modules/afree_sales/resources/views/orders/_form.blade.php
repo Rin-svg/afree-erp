@@ -8,6 +8,11 @@
         <p class="notice notice-error" role="alert">{{ $errors->first('sales') }}</p>
     @endif
 
+    @php
+        $customerOptions = $customers ?? [];
+        $currencyOptions = $currencies ?? [$defaultCurrency];
+    @endphp
+
     <div class="form-field">
         <label for="order-customer">{{ __('sales::ui.orders.form.customer_id') }}</label>
         <select id="order-customer" name="customer_id" required aria-describedby="order-customer-hint" aria-invalid="{{ $errors->has('customer_id') ? 'true' : 'false' }}">
@@ -34,7 +39,14 @@
         @if ($order === null)
             <div class="form-field">
                 <label for="order-currency">{{ __('sales::ui.orders.form.currency') }}</label>
-                <input id="order-currency" name="currency" type="text" maxlength="3" pattern="[A-Za-z]{3}" value="{{ old('currency', $defaultCurrency) }}">
+                <select id="order-currency" name="currency">
+                    @foreach ($currencyOptions as $currency)
+                        <option value="{{ $currency }}" @selected(strtoupper((string) old('currency', $defaultCurrency)) === $currency)>{{ $currency }}</option>
+                    @endforeach
+                    @if (old('currency') && ! in_array(strtoupper((string) old('currency')), $currencyOptions, true))
+                        <option value="{{ strtoupper((string) old('currency')) }}" selected>{{ strtoupper((string) old('currency')) }}</option>
+                    @endif
+                </select>
                 @error('currency')
                     <p class="field-error" role="alert">{{ $message }}</p>
                 @enderror

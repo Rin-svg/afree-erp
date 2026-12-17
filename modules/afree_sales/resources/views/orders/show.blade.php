@@ -5,6 +5,7 @@
 
 @section('head')
     <link rel="stylesheet" href="{{ asset('css/sales.css') }}">
+    <script defer src="{{ asset('js/sales-line-price.js') }}"></script>
 @endsection
 
 @section('content')
@@ -162,7 +163,7 @@
                                 <select id="order-line-product" name="product_id" required aria-describedby="order-line-product-hint">
                                     <option value="">{{ __('sales::ui.order_lines.product_choose') }}</option>
                                     @foreach ($products as $product)
-                                        <option value="{{ $product->id }}" @selected((string) old('product_id') === $product->id)>{{ $product->sku }} — {{ $product->name }}</option>
+                                        <option value="{{ $product->id }}" data-price="{{ bcadd((string) $product->salePrice, '0', 2) }}" @selected((string) old('product_id') === $product->id)>{{ $product->sku }} — {{ $product->name }}</option>
                                     @endforeach
                                 </select>
                                 <p id="order-line-product-hint" class="field-hint">{{ __('sales::ui.order_lines.product_hint') }}</p>
