@@ -12,6 +12,9 @@ use Afree\Inventory\Contracts\Exceptions\InsufficientStock;
 use Afree\Inventory\Contracts\Services\StockReceiver;
 use Afree\Inventory\Domain\MovementType;
 use Afree\Inventory\Infrastructure\Models\StockTracking;
+use Afree\Purchase\Infrastructure\PurchaseOrder;
+use Afree\Purchase\Infrastructure\PurchaseOrderLine;
+use Afree\Purchase\Infrastructure\PurchaseReceipt;
 use DomainException;
 use Illuminate\Database\ConnectionInterface;
 use InvalidArgumentException;
@@ -99,6 +102,39 @@ final class EloquentStockReceiver implements StockReceiver
             $sourceId,
             $actorId,
         );
+    }
+
+    /**
+     * Appelé par afree_purchase dans sa transaction après un bon de réception :
+     * chaque ligne reçue entre en stock dans l'entrepôt choisi, ou dans
+     * l'entrepôt par défaut. Les lignes sans produit du catalogue sont ignorées.
+     */
+    public function receiveFromPurchase(PurchaseOrder $order, PurchaseReceipt $receipt, string $warehouseId = ''): void
+    {
+        $warehouse = $warehouseId !== ''
+            ? Warehouse::query()->find($warehouseId)
+            : Warehouse::query()->orderByDesc('is_default')->orderBy('created_at')->first();
+
+        if (! $warehouse instanceof Warehouse) {
+            throw new DomainException('Aucun entrepôt actif pour recevoir le stock.');
+        }
+
+        $orderLines = $order->lines->keyBy('id');
+
+        foreach ($receipt->lines as $receiptLine) {
+            /** @var PurchaseOrderLine|null $orderLine */
+            $orderLine = $orderLines->get($receiptLine->order_line_id);
+
+            if ($orderLine === null || $orderLine->product_id === null) {
+                continue;
+            }
+
+            $this->receive(
+                new StockLine($orderLine->product_id, $warehouse->id, (string) $receiptLine->quantity_received),
+                'purchase.receipt',
+                (string) $receipt->id,
+            );
+        }
     }
 
     private function assertValidLine(StockLine $line): void

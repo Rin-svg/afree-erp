@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Afree\Inventory\Http\AdjustmentController;
 use Afree\Inventory\Http\Controllers\MovementController;
 use Afree\Inventory\Http\Controllers\StockController;
+use Afree\Inventory\Http\ForecastController;
 use Afree\Inventory\Http\ReservationController;
 use Afree\Inventory\Http\StockAlertController;
 use Afree\Inventory\Http\WarehouseController;
@@ -40,6 +41,11 @@ Route::middleware(['auth:sanctum', 'afree.active', 'afree.mfa'])
             ->whereUuid('reservation')
             ->middleware('can:inventory.reservation.manage')
             ->name('inventory.reservations.release');
+
+        // Stock prévisionnel : commandé, acheté, disponible, seuil.
+        Route::get('/forecast', [ForecastController::class, 'index'])
+            ->middleware('can:inventory.stock.read')
+            ->name('inventory.forecast.index');
 
         // Stocks et mouvements (Maeva)
         Route::get('/stock', [StockController::class, 'index'])

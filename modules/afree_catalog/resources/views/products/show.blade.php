@@ -33,6 +33,13 @@
 
         @include('catalog::_tabs', ['activeTab' => 'products'])
 
+        @if ($stockAvailable)
+            <nav class="catalog-tabs" aria-label="Sections du produit">
+                <a href="#fiche" class="catalog-tab">Fiche produit</a>
+                <a href="#stock" class="catalog-tab">Stock</a>
+            </nav>
+        @endif
+
         <div class="catalog-detail">
             <main class="catalog-detail-main">
                 <div class="catalog-statusbar" aria-label="{{ __('catalog::ui.products.status') }}">
@@ -40,7 +47,7 @@
                     <span @class(['is-current' => ! $isActive])>{{ __('catalog::ui.status.archived') }}</span>
                 </div>
 
-                <section class="catalog-sheet">
+                <section class="catalog-sheet" id="fiche">
                     <div class="catalog-sheet-head">
                         <div>
                             <p class="catalog-eyebrow">{{ $product->sku }}</p>
@@ -81,6 +88,25 @@
                         <p class="catalog-text">{{ $product->description }}</p>
                     @endif
                 </section>
+
+                @if ($stockAvailable)
+                    <section class="catalog-sheet" id="stock">
+                        <h2 class="catalog-section-title">Stock</h2>
+                        @if ($stockLevels === [])
+                            <p class="field-hint">Aucun niveau de stock enregistré pour ce produit.</p>
+                        @else
+                            <dl class="catalog-details">
+                                @foreach ($stockLevels as $level)
+                                    <div>
+                                        <dt>Entrepôt {{ substr($level->warehouseId, 0, 8) }}</dt>
+                                        <dd>Disponible : {{ $level->availableQuantity() }} · Physique : {{ $level->quantityOnHand }} · Réservé : {{ $level->quantityReserved }}</dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        @endif
+                        <p class="field-hint"><a class="catalog-link" href="{{ url('/inventory/forecast') }}">Voir le stock prévisionnel</a></p>
+                    </section>
+                @endif
 
                 @if ($variants->isNotEmpty())
                     <section class="catalog-sheet">
