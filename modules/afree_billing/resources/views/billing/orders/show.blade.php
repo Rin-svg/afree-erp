@@ -159,12 +159,25 @@
                 @endif
 
                 @if ($order->status === 'draft' && $abilities['orders_update'])
+                    @if ($products === [])
+                        <p class="notice">
+                            {{ __('billing::ui.lines.no_products') }}
+                            @if (\Illuminate\Support\Facades\Route::has('catalog.products.index'))
+                                <a class="billing-link" href="{{ route('catalog.products.index') }}">{{ __('billing::ui.lines.products_link') }}</a>
+                            @endif
+                        </p>
+                    @else
                     <form class="billing-inline-add" method="post" action="{{ route('billing.orders.lines.store', ['order' => $order->id]) }}">
                         @csrf
                         <div class="billing-form-grid">
                             <div class="form-field">
                                 <label for="line-product">{{ __('billing::ui.lines.product_id') }}</label>
-                                <input id="line-product" name="product_id" type="text" pattern="[0-9a-fA-F-]{36}" required value="{{ old('product_id') }}" aria-describedby="line-product-hint">
+                                <select id="line-product" name="product_id" required aria-describedby="line-product-hint">
+                                    <option value="">{{ __('billing::ui.lines.product_placeholder') }}</option>
+                                    @foreach ($products as $productId => $productLabel)
+                                        <option value="{{ $productId }}" @selected((string) old('product_id') === (string) $productId)>{{ $productLabel }}</option>
+                                    @endforeach
+                                </select>
                                 <p id="line-product-hint" class="field-hint">{{ __('billing::ui.lines.product_hint') }}</p>
                                 @error('product_id')
                                     <p class="field-error" role="alert">{{ $message }}</p>
@@ -189,6 +202,7 @@
                             <button class="button button-primary" type="submit">{{ __('billing::ui.lines.add_submit') }}</button>
                         </div>
                     </form>
+                    @endif
                 @endif
             </section>
 
