@@ -93,6 +93,7 @@
         "subscribes": {
             "sales.stock_reservation_requested.v1": ["Afree\\Inventory\\Listeners\\ReserveStockForSalesOrder"],
             "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"],
+            "sales.delivery_recorded.v1": ["Afree\\Inventory\\Listeners\\IssueStockForSalesDelivery"],
             "catalog.product_created.v1": ["Afree\\Inventory\\Listeners\\StartStockingProduct"],
             "catalog.product_archived.v1": ["Afree\\Inventory\\Listeners\\StopStockingArchivedProduct"]
         }
