@@ -10,3 +10,5 @@
 - Alertes de stock : seuil minimal par produit et entrepôt (`/inventory/thresholds`), liste des produits sous leur seuil (`/inventory/stock-alerts`), événement `inventory.stock_level_low.v1` publié une seule fois par passage sous le seuil.
 - Ajustements et alertes branchés sur le vrai stock : stock théorique et disponible lus dans `inventory_stock_levels`, écarts d'inventaire enregistrés par `RecordStockMovement`, alerte de seuil vérifiée après chaque mouvement.
 - Écran web des entrepôts (`/inventory/warehouses`, menu « Entrepôts ») : liste, recherche, création, modification et archivage avec confirmation.
+- Écran web des alertes de stock (`/inventory/alerts`, menu « Alertes de stock ») : produits sous leur minimum avec le manque à commander, seuils fixés, modifiés et supprimés par formulaire.
+- Écran web des inventaires (`/inventory/stocktakes`, menu « Inventaires ») : feuille de comptage par entrepôt, brouillon, validation qui corrige le stock réel, annulation.

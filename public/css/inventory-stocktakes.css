@@ -1,0 +1,90 @@
+/* Écrans « Inventaires » — module afree_inventory.
+   S'appuie sur inventory-reservations.css et inventory-warehouses.css. */
+
+.inv-counter.st-counter-draft {
+    border-left-color: #c98a2b;
+}
+
+.inv-badge.st-badge-draft {
+    color: #8a5a12;
+    background: #fdf4e3;
+}
+
+.st-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.st-panel-gap {
+    margin-top: 18px;
+}
+
+.st-reason {
+    padding-bottom: 4px;
+}
+
+.st-col-count {
+    width: 220px;
+}
+
+.st-count-input {
+    width: 100%;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid #ded7dd;
+    border-radius: 7px;
+    color: #342e37;
+    background: #fff;
+    font: inherit;
+    font-size: 12px;
+    text-align: right;
+}
+
+.st-count-input:focus {
+    border-color: #805a78;
+    outline: 2px solid rgba(128, 90, 120, .18);
+}
+
+.st-count-input.st-extra-product {
+    text-align: left;
+}
+
+.st-extra-row td {
+    background: #fdfbfc;
+}
+
+.st-actions {
+    padding: 0 20px 20px;
+}
+
+.inv-panel .st-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.inv-panel .st-actions button.st-button-cancel[type="submit"] {
+    border: 1px solid #f2dcd9;
+    color: #a3413a;
+    background: #fdf6f5;
+    box-shadow: none;
+}
+
+.st-hero-status {
+    align-self: center;
+}
+
+.inv-table td.st-diff-down {
+    color: #a3413a;
+}
+
+.inv-table td.st-diff-up {
+    color: #2f7d5b;
+}
+
+.st-sheet td {
+    vertical-align: middle;
+}
+
+.st-button-open.inv-button {
+    min-height: 32px;
+    padding: 0 12px;
+}

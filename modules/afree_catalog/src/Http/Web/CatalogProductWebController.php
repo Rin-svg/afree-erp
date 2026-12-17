@@ -29,6 +29,9 @@ use Afree\Catalog\Infrastructure\Product;
 use Afree\Catalog\Infrastructure\Promotion;
 use Afree\Catalog\Infrastructure\TaxRate;
 use Afree\Catalog\Infrastructure\Unit;
+use Afree\Inventory\Contracts\Dto\StockLevelSummary;
+use Afree\Inventory\Contracts\Services\StockQuery;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -96,6 +99,7 @@ final class CatalogProductWebController
         ProductHistoryQuery $productHistoryQuery,
         Navigation $navigation,
         Authorizer $authorizer,
+        Container $container,
     ): View {
         $foundProduct = $getProduct($product);
         $taxRate = (string) $foundProduct->taxRate->rate;
@@ -108,6 +112,12 @@ final class CatalogProductWebController
         }
 
         $abilities = $this->abilities($request, $authorizer);
+
+        // Onglet Stock du produit : lu à travers le contrat d'afree_inventory
+        // quand le module est présent, sinon l'onglet n'affiche rien.
+        $stockAvailable = $container->bound(StockQuery::class);
+        /** @var list<StockLevelSummary> $stockLevels */
+        $stockLevels = $stockAvailable ? $container->make(StockQuery::class)->levelsOf($foundProduct->id) : [];
 
         return $this->catalogView('products.show', $request, $navigation, $authorizer, [
             'product' => $foundProduct,
@@ -129,6 +139,8 @@ final class CatalogProductWebController
                 ->orderBy('starts_on')
                 ->get(),
             'history' => $abilities['history'] ? $productHistoryQuery->historyOfProduct($foundProduct->id, 20) : [],
+            'stockAvailable' => $stockAvailable,
+            'stockLevels' => $stockLevels,
         ]);
     }
 

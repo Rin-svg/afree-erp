@@ -50,6 +50,33 @@
             "permission": "inventory.stock.read",
             "icon": "warehouse",
             "order": 41
+        },
+        {
+            "id": "inventory.alerts",
+            "label": "Alertes de stock",
+            "path": "/inventory/alerts",
+            "route": "inventory.web.alerts",
+            "permission": "inventory.stock.read",
+            "icon": "bell",
+            "order": 42
+        },
+        {
+            "id": "inventory.stocktakes",
+            "label": "Inventaires",
+            "path": "/inventory/stocktakes",
+            "route": "inventory.web.stocktakes",
+            "permission": "inventory.stock.read",
+            "icon": "clipboard-check",
+            "order": 43
+        },
+        {
+            "id": "inventory.forecast",
+            "label": "Stock prévisionnel",
+            "path": "/inventory/forecast",
+            "route": "inventory.web.forecast",
+            "permission": "inventory.stock.read",
+            "icon": "chart",
+            "order": 44
         }
     ],
     "services": {
@@ -66,6 +93,7 @@
         "subscribes": {
             "sales.stock_reservation_requested.v1": ["Afree\\Inventory\\Listeners\\ReserveStockForSalesOrder"],
             "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"],
+            "sales.delivery_recorded.v1": ["Afree\\Inventory\\Listeners\\IssueStockForSalesDelivery"],
             "catalog.product_created.v1": ["Afree\\Inventory\\Listeners\\StartStockingProduct"],
             "catalog.product_archived.v1": ["Afree\\Inventory\\Listeners\\StopStockingArchivedProduct"]
         }

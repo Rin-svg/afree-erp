@@ -36,6 +36,9 @@
         { "code": "purchase.receipt.create", "label": "Enregistrer une réception" },
         { "code": "purchase.approval.manage", "label": "Gérer les règles d'approbation" }
     ],
+    "services": {
+        "Afree\\Purchase\\Contracts\\Services\\PurchaseSupplyQuery": "Afree\\Purchase\\Infrastructure\\EloquentPurchaseSupplyQuery"
+    },
     "menus": [
         {
             "id": "purchase.section",
