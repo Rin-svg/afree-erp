@@ -24,34 +24,13 @@
         "optional": {}
     },
     "permissions": [
-        {
-            "code": "inventory.stock.read",
-            "label": "Consulter les niveaux de stock"
-        },
-        {
-            "code": "inventory.movement.create",
-            "label": "Enregistrer un mouvement de stock"
-        },
-        {
-            "code": "inventory.reservation.manage",
-            "label": "Gérer les réservations de stock"
-        },
-        {
-            "code": "inventory.adjustment.create",
-            "label": "Créer un ajustement d'inventaire"
-        },
-        {
-            "code": "inventory.adjustment.validate",
-            "label": "Valider un ajustement d'inventaire"
-        },
-        {
-            "code": "inventory.warehouse.manage",
-            "label": "Gérer les entrepôts"
-        },
-        {
-            "code": "inventory.alert.manage",
-            "label": "Gérer les seuils d'alerte de stock"
-        }
+        { "code": "inventory.stock.read", "label": "Consulter les niveaux de stock" },
+        { "code": "inventory.movement.create", "label": "Enregistrer un mouvement de stock" },
+        { "code": "inventory.reservation.manage", "label": "Gérer les réservations de stock" },
+        { "code": "inventory.adjustment.create", "label": "Créer un ajustement d'inventaire" },
+        { "code": "inventory.adjustment.validate", "label": "Valider un ajustement d'inventaire" },
+        { "code": "inventory.warehouse.manage", "label": "Gérer les entrepôts" },
+        { "code": "inventory.alert.manage", "label": "Gérer les seuils d'alerte de stock" }
     ],
     "menus": [
         {
@@ -71,6 +50,24 @@
             "permission": "inventory.stock.read",
             "icon": "warehouse",
             "order": 41
+        },
+        {
+            "id": "inventory.alerts",
+            "label": "Alertes de stock",
+            "path": "/inventory/alerts",
+            "route": "inventory.web.alerts",
+            "permission": "inventory.stock.read",
+            "icon": "bell",
+            "order": 42
+        },
+        {
+            "id": "inventory.forecast",
+            "label": "Stock prévisionnel",
+            "path": "/inventory/forecast",
+            "route": "inventory.web.forecast",
+            "permission": "inventory.stock.read",
+            "icon": "box",
+            "order": 43
         }
     ],
     "services": {
@@ -86,18 +83,11 @@
             "inventory.stock_level_low.v1"
         ],
         "subscribes": {
-            "sales.stock_reservation_requested.v1": [
-                "Afree\\Inventory\\Listeners\\ReserveStockForSalesOrder"
-            ],
-            "sales.order_cancelled.v1": [
-                "Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"
-            ],
-            "catalog.product_created.v1": [
-                "Afree\\Inventory\\Listeners\\StartStockingProduct"
-            ],
-            "catalog.product_archived.v1": [
-                "Afree\\Inventory\\Listeners\\StopStockingArchivedProduct"
-            ]
+            "sales.stock_reservation_requested.v1": ["Afree\\Inventory\\Listeners\\ReserveStockForSalesOrder"],
+            "sales.order_cancelled.v1": ["Afree\\Inventory\\Listeners\\ReleaseStockForSalesOrder"],
+            "sales.delivery_recorded.v1": ["Afree\\Inventory\\Listeners\\IssueStockForSalesDelivery"],
+            "catalog.product_created.v1": ["Afree\\Inventory\\Listeners\\StartStockingProduct"],
+            "catalog.product_archived.v1": ["Afree\\Inventory\\Listeners\\StopStockingArchivedProduct"]
         }
     },
     "routes": {
