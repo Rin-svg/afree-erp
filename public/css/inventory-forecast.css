@@ -1,0 +1,94 @@
+/* Écran « Stock prévisionnel » — module afree_inventory.
+   S'appuie sur inventory-reservations.css, inventory-warehouses.css et inventory-alerts.css. */
+
+.inv-counter.fc-counter-below {
+    border-left-color: #c98a2b;
+}
+
+.inv-badge.fc-badge-below {
+    color: #8a5a12;
+    background: #fdf4e3;
+}
+
+.fc-row-rupture td:first-child {
+    box-shadow: inset 3px 0 0 #c0645a;
+}
+
+.fc-row-below td:first-child {
+    box-shadow: inset 3px 0 0 #c98a2b;
+}
+
+.inv-table td.fc-muted {
+    color: #8b838f;
+    font-weight: 500;
+}
+
+.inv-table td.fc-incoming {
+    color: #2f6f9f;
+}
+
+.inv-table td.fc-projected {
+    font-weight: 800;
+}
+
+.fc-row-rupture td.fc-projected {
+    color: #a3413a;
+}
+
+.fc-late {
+    margin-left: 6px;
+}
+
+.fc-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, .6fr) minmax(0, .9fr) minmax(0, .8fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.fc-form-grid .inv-field {
+    min-width: 0;
+}
+
+.inv-panel .wh-actions button.fc-button-receive[type="submit"] {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid #cfe6d8;
+    border-radius: 7px;
+    color: #1f6b47;
+    background: #eef8f2;
+    box-shadow: none;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.fc-history {
+    padding: 14px 20px 18px;
+    border-top: 1px solid #f0ebef;
+    color: #69636d;
+    font-size: 12px;
+}
+
+.fc-history summary {
+    cursor: pointer;
+    font-weight: 650;
+    color: #342e37;
+}
+
+.fc-history ul {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    line-height: 1.8;
+}
+
+@media (max-width: 1100px) {
+    .fc-form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .fc-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

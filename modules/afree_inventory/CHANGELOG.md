@@ -12,3 +12,4 @@
 - Écran web des entrepôts (`/inventory/warehouses`, menu « Entrepôts ») : liste, recherche, création, modification et archivage avec confirmation.
 - Écran web des alertes de stock (`/inventory/alerts`, menu « Alertes de stock ») : produits sous leur minimum avec le manque à commander, seuils fixés, modifiés et supprimés par formulaire.
 - Écran web des inventaires (`/inventory/stocktakes`, menu « Inventaires ») : feuille de comptage par entrepôt, brouillon, validation qui corrige le stock réel, annulation.
+- Stock prévisionnel (`/inventory/forecast`, menu « Stock prévisionnel ») : en stock − réservé + à recevoir, comparé au seuil minimum. Réceptions attendues (`inventory_expected_receipts`) avec bouton « Réceptionner » qui fait entrer le stock.

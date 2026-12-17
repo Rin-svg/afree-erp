@@ -33,6 +33,11 @@ final readonly class Quantity
         return new self(0);
     }
 
+    public function plus(self $other): self
+    {
+        return new self($this->thousandths + $other->thousandths);
+    }
+
     public function minus(self $other): self
     {
         return new self($this->thousandths - $other->thousandths);

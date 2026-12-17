@@ -44,4 +44,10 @@ final class InventoryQuantityTest extends TestCase
 
         Quantity::of('1.2345');
     }
+
+    public function test_quantities_are_added_without_rounding(): void
+    {
+        $this->assertSame('12.501', Quantity::of('12.5')->plus(Quantity::of('0.001'))->format());
+        $this->assertSame('-1.000', Quantity::of('2')->plus(Quantity::of('-3'))->format());
+    }
 }
