@@ -27,6 +27,7 @@ use Afree\Billing\Domain\BillingNotFound;
 use Afree\Billing\Http\BillingRules;
 use Afree\Billing\Http\Web\Concerns\HandlesBillingWeb;
 use Afree\Billing\Infrastructure\BillingOrderLine;
+use Afree\Catalog\Contracts\Services\ProductQuery;
 use Afree\Partners\Contracts\PartnerDirectory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -77,6 +78,7 @@ final class BillingOrderWebController
         Navigation $navigation,
         Authorizer $authorizer,
         BillingAmounts $amounts,
+        PartnerDirectory $partners,
     ): View {
         /** @var view-string $view */
         $view = 'billing::billing.orders.create';
@@ -86,6 +88,7 @@ final class BillingOrderWebController
             'abilities' => $this->abilities($request, $authorizer),
             'order' => null,
             'defaultCurrency' => $amounts->defaultCurrency(),
+            'suppliers' => $partners->searchSuppliers(null, 100),
         ]);
     }
 
@@ -116,6 +119,7 @@ final class BillingOrderWebController
         Navigation $navigation,
         Authorizer $authorizer,
         PartnerDirectory $partners,
+        ProductQuery $products,
     ): View {
         try {
             $found = $getOrder($order);
@@ -138,6 +142,7 @@ final class BillingOrderWebController
             'lines' => $lines,
             'receipts' => $receipts,
             'partners' => $this->partners($partners, [$found->supplier_id]),
+            'products' => $products->search(null, 100),
             'hasReceived' => $hasReceived,
         ]);
     }
@@ -170,6 +175,7 @@ final class BillingOrderWebController
             'abilities' => $this->abilities($request, $authorizer),
             'order' => $found,
             'partners' => $this->partners($partners, [$found->supplier_id]),
+            'suppliers' => $partners->searchSuppliers(null, 100),
             'defaultCurrency' => $found->currency,
         ]);
     }
