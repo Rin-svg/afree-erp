@@ -131,7 +131,12 @@
                                                     <label class="sales-sr-only" for="order-line-price-{{ $line->id }}">{{ __('sales::ui.order_lines.unit_price') }}</label>
                                                     <input id="order-line-price-{{ $line->id }}" name="unit_price" type="text" inputmode="decimal" value="{{ bcadd((string) $line->unit_price, '0', 2) }}" aria-label="{{ __('sales::ui.order_lines.unit_price') }}">
                                                     <label class="sales-sr-only" for="order-line-warehouse-{{ $line->id }}">{{ __('sales::ui.order_lines.warehouse_id') }}</label>
-                                                    <input id="order-line-warehouse-{{ $line->id }}" name="warehouse_id" type="text" pattern="[0-9a-fA-F-]{36}" value="{{ $line->warehouse_id }}" placeholder="{{ __('sales::ui.order_lines.warehouse_id') }}" aria-label="{{ __('sales::ui.order_lines.warehouse_id') }}">
+                                                    <select id="order-line-warehouse-{{ $line->id }}" name="warehouse_id" aria-label="{{ __('sales::ui.order_lines.warehouse_id') }}">
+                                                        <option value="">—</option>
+                                                        @foreach ($warehouses as $warehouse)
+                                                            <option value="{{ $warehouse->id }}" @selected((string) $line->warehouse_id === $warehouse->id)>{{ $warehouse->code }} — {{ $warehouse->name }}</option>
+                                                        @endforeach
+                                                    </select>
                                                     <button class="button" type="submit">{{ __('sales::ui.order_lines.update_submit') }}</button>
                                                 </form>
                                                 <form class="sales-inline-form" method="post" action="{{ route('sales.orders.lines.destroy', ['order' => $order->id, 'line' => $line->id]) }}" onsubmit="return confirm('{{ __('sales::ui.order_lines.remove_confirm') }}')">
@@ -154,7 +159,12 @@
                         <div class="sales-form-grid">
                             <div class="form-field">
                                 <label for="order-line-product">{{ __('sales::ui.order_lines.product_id') }}</label>
-                                <input id="order-line-product" name="product_id" type="text" pattern="[0-9a-fA-F-]{36}" required value="{{ old('product_id') }}" aria-describedby="order-line-product-hint">
+                                <select id="order-line-product" name="product_id" required aria-describedby="order-line-product-hint">
+                                    <option value="">{{ __('sales::ui.order_lines.product_choose') }}</option>
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->id }}" @selected((string) old('product_id') === $product->id)>{{ $product->sku }} — {{ $product->name }}</option>
+                                    @endforeach
+                                </select>
                                 <p id="order-line-product-hint" class="field-hint">{{ __('sales::ui.order_lines.product_hint') }}</p>
                                 @error('product_id')
                                     <p class="field-error" role="alert">{{ $message }}</p>
@@ -176,7 +186,12 @@
                             </div>
                             <div class="form-field">
                                 <label for="order-line-warehouse">{{ __('sales::ui.order_lines.warehouse_id') }}</label>
-                                <input id="order-line-warehouse" name="warehouse_id" type="text" pattern="[0-9a-fA-F-]{36}" value="{{ old('warehouse_id') }}" aria-describedby="order-line-warehouse-hint">
+                                <select id="order-line-warehouse" name="warehouse_id" aria-describedby="order-line-warehouse-hint">
+                                    <option value="">{{ __('sales::ui.quotes.show.warehouse_choose') }}</option>
+                                    @foreach ($warehouses as $warehouse)
+                                        <option value="{{ $warehouse->id }}" @selected((string) old('warehouse_id') === $warehouse->id)>{{ $warehouse->code }} — {{ $warehouse->name }}</option>
+                                    @endforeach
+                                </select>
                                 <p id="order-line-warehouse-hint" class="field-hint">{{ __('sales::ui.order_lines.warehouse_hint') }}</p>
                                 @error('warehouse_id')
                                     <p class="field-error" role="alert">{{ $message }}</p>
