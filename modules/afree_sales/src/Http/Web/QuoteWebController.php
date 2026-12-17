@@ -6,6 +6,9 @@ namespace Afree\Sales\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
+use Afree\Catalog\Contracts\Services\ProductQuery;
+use Afree\Inventory\Contracts\WarehouseDirectory;
+use Afree\Partners\Contracts\PartnerDirectory;
 use Afree\Sales\Application\AcceptQuote;
 use Afree\Sales\Application\AddQuoteLine;
 use Afree\Sales\Application\CancelQuote;
@@ -72,6 +75,7 @@ final class QuoteWebController
         Navigation $navigation,
         Authorizer $authorizer,
         SalesAmounts $amounts,
+        PartnerDirectory $partners,
     ): View {
         /** @var view-string $view */
         $view = 'sales::quotes.create';
@@ -81,6 +85,7 @@ final class QuoteWebController
             'abilities' => $this->abilities($request, $authorizer),
             'quote' => null,
             'defaultCurrency' => $amounts->defaultCurrency(),
+            'customers' => $partners->searchCustomers(null, 100),
         ]);
     }
 
@@ -110,6 +115,8 @@ final class QuoteWebController
         SalesRecords $records,
         Navigation $navigation,
         Authorizer $authorizer,
+        ProductQuery $products,
+        ?WarehouseDirectory $warehouses = null,
     ): View {
         try {
             $found = $getQuote($quote);
@@ -125,6 +132,8 @@ final class QuoteWebController
             'abilities' => $this->abilities($request, $authorizer),
             'quote' => $found,
             'lines' => $records->quoteLines($found),
+            'products' => $products->search(null, 100),
+            'warehouses' => $warehouses?->all() ?? [],
         ]);
     }
 
@@ -134,6 +143,7 @@ final class QuoteWebController
         GetQuote $getQuote,
         Navigation $navigation,
         Authorizer $authorizer,
+        PartnerDirectory $partners,
     ): View|RedirectResponse {
         try {
             $found = $getQuote($quote);
@@ -155,6 +165,7 @@ final class QuoteWebController
             'abilities' => $this->abilities($request, $authorizer),
             'quote' => $found,
             'defaultCurrency' => $found->currency,
+            'customers' => $partners->searchCustomers(null, 100),
         ]);
     }
 
