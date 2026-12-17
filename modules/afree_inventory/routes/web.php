@@ -6,6 +6,8 @@ use Afree\Inventory\Http\AlertPageController;
 use Afree\Inventory\Http\ForecastPageController;
 use Afree\Inventory\Http\InventoryWebController;
 use Afree\Inventory\Http\ReservationPageController;
+use Afree\Inventory\Http\StocktakePageController;
+use Afree\Inventory\Http\WarehousePageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ReservationPageController::class, 'index'])
