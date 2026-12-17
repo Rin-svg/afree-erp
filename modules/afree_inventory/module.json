@@ -59,6 +59,15 @@
             "permission": "inventory.stock.read",
             "icon": "bell",
             "order": 42
+        },
+        {
+            "id": "inventory.stocktakes",
+            "label": "Inventaires",
+            "path": "/inventory/stocktakes",
+            "route": "inventory.web.stocktakes",
+            "permission": "inventory.stock.read",
+            "icon": "clipboard-check",
+            "order": 43
         }
     ],
     "services": {

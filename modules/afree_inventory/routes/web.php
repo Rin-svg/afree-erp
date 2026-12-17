@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Afree\Inventory\Http\AlertPageController;
 use Afree\Inventory\Http\ReservationPageController;
+use Afree\Inventory\Http\StocktakePageController;
 use Afree\Inventory\Http\WarehousePageController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,3 +56,30 @@ Route::post('/alerts/thresholds/{threshold}/delete', [AlertPageController::class
     ->whereUuid('threshold')
     ->middleware('can:inventory.alert.manage')
     ->name('inventory.web.alerts.thresholds.destroy');
+
+Route::get('/stocktakes', [StocktakePageController::class, 'index'])
+    ->middleware('can:inventory.stock.read')
+    ->name('inventory.web.stocktakes');
+
+Route::get('/stocktakes/create', [StocktakePageController::class, 'create'])
+    ->middleware('can:inventory.adjustment.create')
+    ->name('inventory.web.stocktakes.create');
+
+Route::post('/stocktakes', [StocktakePageController::class, 'store'])
+    ->middleware('can:inventory.adjustment.create')
+    ->name('inventory.web.stocktakes.store');
+
+Route::get('/stocktakes/{adjustment}', [StocktakePageController::class, 'show'])
+    ->whereUuid('adjustment')
+    ->middleware('can:inventory.stock.read')
+    ->name('inventory.web.stocktakes.show');
+
+Route::post('/stocktakes/{adjustment}/validate', [StocktakePageController::class, 'validateStocktake'])
+    ->whereUuid('adjustment')
+    ->middleware('can:inventory.adjustment.validate')
+    ->name('inventory.web.stocktakes.validate');
+
+Route::post('/stocktakes/{adjustment}/cancel', [StocktakePageController::class, 'cancel'])
+    ->whereUuid('adjustment')
+    ->middleware('can:inventory.adjustment.create')
+    ->name('inventory.web.stocktakes.cancel');

@@ -76,6 +76,19 @@ sur `RecordStockMovement`. Tant que ce service n'accepte pas de quantité négat
 négatif est enregistré comme une sortie (`out`) et un écart positif comme une entrée (`in`),
 avec `source_type = inventory.adjustment`.
 
+### Écran web des inventaires
+
+Menu **Applications → Inventaires** (`/inventory/stocktakes`) :
+
+| Page | Permission | Effet |
+|---|---|---|
+| `GET /inventory/stocktakes` | `inventory.stock.read` | Liste des inventaires (brouillon, validé, annulé), filtrable par état |
+| `GET /inventory/stocktakes/create?warehouse={id}` | `inventory.adjustment.create` | Feuille de comptage : produits de l'entrepôt avec leur stock théorique, plus une ligne pour un produit trouvé en plus |
+| `POST /inventory/stocktakes` | `inventory.adjustment.create` | Enregistre le brouillon (seules les quantités saisies comptent) |
+| `GET /inventory/stocktakes/{id}` | `inventory.stock.read` | Détail : théorique, compté, écart (prévu en brouillon, figé après validation) |
+| `POST /inventory/stocktakes/{id}/validate` | `inventory.adjustment.validate` | Valide et corrige le stock réel, après confirmation |
+| `POST /inventory/stocktakes/{id}/cancel` | `inventory.adjustment.create` | Annule le brouillon sans toucher au stock |
+
 ## Alertes de stock
 
 | Méthode et route | Permission | Effet |
