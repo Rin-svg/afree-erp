@@ -41,6 +41,33 @@
             "permission": "inventory.stock.read",
             "icon": "box",
             "order": 40
+        },
+        {
+            "id": "inventory.stock",
+            "label": "Stock par produit",
+            "path": "/inventory/stock",
+            "route": "inventory.web.stock",
+            "permission": "inventory.stock.read",
+            "icon": "box",
+            "order": 41
+        },
+        {
+            "id": "inventory.movements",
+            "label": "Mouvements de stock",
+            "path": "/inventory/movements",
+            "route": "inventory.web.movements",
+            "permission": "inventory.stock.read",
+            "icon": "box",
+            "order": 42
+        },
+        {
+            "id": "inventory.warehouses",
+            "label": "Entrepôts",
+            "path": "/inventory/warehouses",
+            "route": "inventory.web.warehouses",
+            "permission": "inventory.stock.read",
+            "icon": "box",
+            "order": 43
         }
     ],
     "services": {
