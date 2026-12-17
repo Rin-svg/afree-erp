@@ -41,6 +41,15 @@
             "permission": "inventory.stock.read",
             "icon": "box",
             "order": 40
+        },
+        {
+            "id": "inventory.warehouses",
+            "label": "Entrepôts",
+            "path": "/inventory/warehouses",
+            "route": "inventory.web.warehouses",
+            "permission": "inventory.stock.read",
+            "icon": "warehouse",
+            "order": 41
         }
     ],
     "services": {
