@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Afree\Inventory\Http\AlertPageController;
 use Afree\Inventory\Http\ReservationPageController;
 use Afree\Inventory\Http\WarehousePageController;
 use Illuminate\Support\Facades\Route;
@@ -41,3 +42,16 @@ Route::post('/warehouses/{warehouse}/archive', [WarehousePageController::class, 
     ->whereUuid('warehouse')
     ->middleware('can:inventory.warehouse.manage')
     ->name('inventory.web.warehouses.archive');
+
+Route::get('/alerts', [AlertPageController::class, 'index'])
+    ->middleware('can:inventory.stock.read')
+    ->name('inventory.web.alerts');
+
+Route::post('/alerts/thresholds', [AlertPageController::class, 'store'])
+    ->middleware('can:inventory.alert.manage')
+    ->name('inventory.web.alerts.thresholds.store');
+
+Route::post('/alerts/thresholds/{threshold}/delete', [AlertPageController::class, 'destroy'])
+    ->whereUuid('threshold')
+    ->middleware('can:inventory.alert.manage')
+    ->name('inventory.web.alerts.thresholds.destroy');

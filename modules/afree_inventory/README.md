@@ -94,6 +94,19 @@ remonte au minimum. Le stock disponible est lu à travers l'interface
 `RecordStockMovement` appelle `CheckStockLevel` après chaque mouvement. Les réservations ne
 déclenchent pas encore la vérification.
 
+### Écran web des alertes
+
+Menu **Applications → Alertes de stock** (`/inventory/alerts`) :
+
+| Page | Permission | Effet |
+|---|---|---|
+| `GET /inventory/alerts` | `inventory.stock.read` | Produits sous leur minimum (disponible, minimum, manque, date d'alerte) et liste des seuils, filtrable par entrepôt |
+| `POST /inventory/alerts/thresholds` | `inventory.alert.manage` | Fixe ou remplace le seuil d'un produit dans un entrepôt |
+| `POST /inventory/alerts/thresholds/{id}/delete` | `inventory.alert.manage` | Supprime un seuil, après confirmation |
+
+Le stock minimum accepte la virgule ou le point (`12,5` ou `12.5`). Un produit déjà sous
+son nouveau minimum déclenche l'alerte immédiatement.
+
 ## Réservations
 
 Conformément à l'ADR 0005, la réservation de stock ne s'exécute pas dans la transaction
