@@ -179,6 +179,112 @@ paths:
         '404': *id001
         '409': *id001
         '422': *id001
+  /employees/{employee}/children:
+    get:
+      operationId: listEmployeeChildren
+      tags:
+      - Employés
+      summary: Lister les enfants d'un employé
+      description: Nécessite hr.employee.read.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      responses:
+        '200':
+          description: Enfants du dossier.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EmployeeChild'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+    post:
+      operationId: createEmployeeChild
+      tags:
+      - Employés
+      summary: Ajouter un enfant
+      description: Nécessite hr.employee.update. Refusé (409) si l'employé est sorti.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeChildInput'
+      responses:
+        '201':
+          description: L'enfant ajouté.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/EmployeeChild'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+  /employees/{employee}/children/{child}:
+    patch:
+      operationId: updateEmployeeChild
+      tags:
+      - Employés
+      summary: Modifier un enfant
+      description: Nécessite hr.employee.update. Refusé (409) si l'employé est sorti.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      - $ref: '#/components/parameters/ChildId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeChildInput'
+      responses:
+        '200':
+          description: L'enfant modifié.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/EmployeeChild'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+    delete:
+      operationId: deleteEmployeeChild
+      tags:
+      - Employés
+      summary: Retirer un enfant
+      description: Nécessite hr.employee.update. Refusé (409) si l'employé est sorti.
+      parameters:
+      - $ref: '#/components/parameters/EmployeeId'
+      - $ref: '#/components/parameters/ChildId'
+      responses:
+        '204':
+          description: Enfant retiré.
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
   /employees/{employee}/leave-balances:
     get:
       operationId: employeeLeaveBalances
@@ -619,6 +725,13 @@ components:
       schema:
         type: string
         format: uuid
+    ChildId:
+      name: child
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     LeaveTypeId:
       name: leaveType
       in: path
@@ -725,6 +838,131 @@ components:
           - string
           - 'null'
           format: uuid
+        department_name:
+          type:
+          - string
+          - 'null'
+        birth_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        birth_place:
+          type:
+          - string
+          - 'null'
+        gender:
+          type:
+          - string
+          - 'null'
+          enum:
+          - male
+          - female
+          - other
+          - null
+        nationality:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        city:
+          type:
+          - string
+          - 'null'
+        country:
+          type:
+          - string
+          - 'null'
+        marital_status:
+          type:
+          - string
+          - 'null'
+          enum:
+          - single
+          - married
+          - partnered
+          - divorced
+          - widowed
+          - null
+        spouse_name:
+          type:
+          - string
+          - 'null'
+        spouse_phone:
+          type:
+          - string
+          - 'null'
+        blood_group:
+          type:
+          - string
+          - 'null'
+          enum:
+          - A+
+          - A-
+          - B+
+          - B+
+          - B-
+          - AB+
+          - AB-
+          - O+
+          - O-
+          - null
+        allergies:
+          type:
+          - string
+          - 'null'
+        chronic_conditions:
+          type:
+          - string
+          - 'null'
+        disability:
+          type:
+          - string
+          - 'null'
+        medical_notes:
+          type:
+          - string
+          - 'null'
+        emergency_contact_name:
+          type:
+          - string
+          - 'null'
+        emergency_contact_phone:
+          type:
+          - string
+          - 'null'
+        emergency_contact_relation:
+          type:
+          - string
+          - 'null'
+        health_insurance_number:
+          type:
+          - string
+          - 'null'
+        last_medical_checkup_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        doctor_name:
+          type:
+          - string
+          - 'null'
+        doctor_phone:
+          type:
+          - string
+          - 'null'
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeChild'
+        account:
+          oneOf:
+          - $ref: '#/components/schemas/EmployeeAccount'
+          - type: 'null'
         created_at:
           type: string
           format: date-time
@@ -784,6 +1022,271 @@ components:
           - string
           - 'null'
           format: uuid
+        birth_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        birth_place:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        gender:
+          type:
+          - string
+          - 'null'
+          enum:
+          - male
+          - female
+          - other
+          - null
+        nationality:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+        address:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        city:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        country:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+        marital_status:
+          type:
+          - string
+          - 'null'
+          enum:
+          - single
+          - married
+          - partnered
+          - divorced
+          - widowed
+          - null
+        spouse_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 160
+        spouse_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        children:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/EmployeeChildInput'
+        blood_group:
+          type:
+          - string
+          - 'null'
+          enum:
+          - A+
+          - A-
+          - B+
+          - B-
+          - AB+
+          - AB-
+          - O+
+          - O-
+          - null
+        allergies:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        chronic_conditions:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        disability:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        medical_notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        emergency_contact_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 160
+        emergency_contact_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        emergency_contact_relation:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+        health_insurance_number:
+          type:
+          - string
+          - 'null'
+          maxLength: 64
+        last_medical_checkup_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        doctor_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 160
+        doctor_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+    EmployeeChild:
+      type: object
+      required:
+      - id
+      - employee_id
+      - first_name
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type:
+          - string
+          - 'null'
+        birth_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        gender:
+          type:
+          - string
+          - 'null'
+          enum:
+          - male
+          - female
+          - other
+          - null
+        notes:
+          type:
+          - string
+          - 'null'
+    EmployeeChildInput:
+      type: object
+      required:
+      - first_name
+      properties:
+        first_name:
+          type: string
+          maxLength: 120
+        last_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        birth_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        gender:
+          type:
+          - string
+          - 'null'
+          enum:
+          - male
+          - female
+          - other
+          - null
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+    EmployeeAccount:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - is_active
+      - mfa_enabled
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        is_active:
+          type: boolean
+        mfa_enabled:
+          type: boolean
+        role_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        roles:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              code:
+                type:
+                - string
+                - 'null'
+              is_administrator:
+                type: boolean
+        role_names:
+          type: array
+          items:
+            type: string
+        last_login_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        locale:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        has_profile_photo:
+          type: boolean
     LeaveType:
       type: object
       required:

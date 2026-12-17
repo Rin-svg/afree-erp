@@ -27,7 +27,8 @@
         }
     },
     "services": {
-        "Afree\\Sales\\Contracts\\SalesOrderDirectory": "Afree\\Sales\\SalesOrderDirectoryLookup"
+        "Afree\\Sales\\Contracts\\SalesOrderDirectory": "Afree\\Sales\\SalesOrderDirectoryLookup",
+        "Afree\\Sales\\Contracts\\SalesDemand": "Afree\\Sales\\SalesDemandLookup"
     },
     "permissions": [
         { "code": "sales.quote.read", "label": "Consulter les devis" },

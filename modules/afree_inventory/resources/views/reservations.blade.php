@@ -16,13 +16,18 @@
             <h1 id="inv-title">Réservations de stock</h1>
             <p class="inv-description">
                 Suivez les demandes de réservation des commandes : quantité confirmée, refusée faute de stock,
-                ou libérée. Une réservation confirmée immobilise la quantité jusqu'à sa libération.
+                livrée (consommée par la livraison) ou libérée. Une réservation confirmée immobilise la quantité
+                jusqu'à sa livraison ou sa libération.
             </p>
         </div>
         <dl class="inv-counters" aria-label="Nombre de réservations par état">
             <div class="inv-counter is-confirmed">
                 <dt>Réservées</dt>
                 <dd>{{ $counts['confirmed'] }}</dd>
+            </div>
+            <div class="inv-counter is-delivered">
+                <dt>Livrées</dt>
+                <dd>{{ $counts['delivered'] }}</dd>
             </div>
             <div class="inv-counter is-refused">
                 <dt>Refusées</dt>
@@ -68,6 +73,7 @@
                 <select id="inv-status" name="status">
                     <option value="" @selected($status === '')>Tous les états</option>
                     <option value="confirmed" @selected($status === 'confirmed')>Réservé</option>
+                    <option value="delivered" @selected($status === 'delivered')>Livré</option>
                     <option value="refused" @selected($status === 'refused')>Refusé</option>
                     <option value="released" @selected($status === 'released')>Libéré</option>
                 </select>
@@ -151,6 +157,8 @@
                                         @else
                                             <span class="inv-readonly">Lecture seule</span>
                                         @endcan
+                                    @elseif ($reservation->status === \Afree\Inventory\Domain\Reservations\ReservationStatus::Delivered)
+                                        <span class="inv-readonly">Livrée le {{ $reservation->delivered_at?->format('d/m/Y H:i') ?? '—' }}</span>
                                     @elseif ($reservation->released_at !== null)
                                         <span class="inv-readonly">Libérée le {{ $reservation->released_at->format('d/m/Y H:i') }}</span>
                                     @else

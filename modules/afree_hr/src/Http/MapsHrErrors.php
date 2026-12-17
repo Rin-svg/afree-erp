@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Afree\Hr\Http;
 
 use Afree\Hr\Domain\AttendanceInvalid;
+use Afree\Hr\Domain\EmployeeChildNotFound;
 use Afree\Hr\Domain\EmployeeInvalid;
 use Afree\Hr\Domain\EmployeeNotFound;
 use Afree\Hr\Domain\EmployeeTerminated;
@@ -39,7 +40,7 @@ trait MapsHrErrors
     {
         try {
             return $action();
-        } catch (EmployeeNotFound|LeaveTypeNotFound $e) {
+        } catch (EmployeeNotFound|EmployeeChildNotFound|LeaveTypeNotFound $e) {
             if ($fromBody) {
                 throw ValidationException::withMessages(['reference' => $e->getMessage()]);
             }

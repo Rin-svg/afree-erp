@@ -6,11 +6,11 @@ namespace Afree\Hr\Http;
 
 use Afree\Base\Contracts\Organizations\OrganizationContext;
 use Afree\Hr\Application\Employees\CreateEmployee;
+use Afree\Hr\Application\Employees\EmployeeDirectory;
 use Afree\Hr\Application\Employees\EmployeeLookup;
 use Afree\Hr\Application\Employees\ListEmployees;
 use Afree\Hr\Application\Employees\TerminateEmployee;
 use Afree\Hr\Application\Employees\UpdateEmployee;
-use Afree\Hr\Domain\ContractType;
 use Afree\Hr\Domain\EmployeeStatus;
 use Afree\Hr\Infrastructure\Employee;
 use Illuminate\Http\JsonResponse;
@@ -42,32 +42,43 @@ final class EmployeeController
         return $this->paginated($page, static fn (Employee $employee): array => $employee->toApiArray());
     }
 
-    public function store(Request $request, CreateEmployee $createEmployee, OrganizationContext $organization): JsonResponse
-    {
+    public function store(
+        Request $request,
+        CreateEmployee $createEmployee,
+        OrganizationContext $organization,
+        EmployeeRules $rules,
+        EmployeeDirectory $directory,
+    ): JsonResponse {
         /** @var array<string, mixed> $input */
-        $input = $request->validate($this->rules(required: true, organizationId: $organization->require()));
+        $input = $request->validate($rules->forWrite(true));
         $employee = $this->mapErrors(static fn (): Employee => $createEmployee($input));
 
-        return new JsonResponse(['data' => $employee->toApiArray()], 201);
+        return new JsonResponse(['data' => $this->payload($employee, $directory)], 201);
     }
 
-    public function show(string $employee, EmployeeLookup $employees): JsonResponse
+    public function show(string $employee, EmployeeLookup $employees, EmployeeDirectory $directory): JsonResponse
     {
         $found = $this->mapErrors(static fn (): Employee => $employees->get($employee));
 
-        return new JsonResponse(['data' => $found->toApiArray()]);
+        return new JsonResponse(['data' => $this->payload($found, $directory)]);
     }
 
-    public function update(string $employee, Request $request, UpdateEmployee $updateEmployee, OrganizationContext $organization): JsonResponse
-    {
+    public function update(
+        string $employee,
+        Request $request,
+        UpdateEmployee $updateEmployee,
+        OrganizationContext $organization,
+        EmployeeRules $rules,
+        EmployeeDirectory $directory,
+    ): JsonResponse {
         /** @var array<string, mixed> $input */
-        $input = $request->validate($this->rules(required: false, organizationId: $organization->require()));
+        $input = $request->validate($rules->forWrite(false));
         $updated = $this->mapErrors(static fn (): Employee => $updateEmployee($employee, $input));
 
-        return new JsonResponse(['data' => $updated->toApiArray()]);
+        return new JsonResponse(['data' => $this->payload($updated, $directory)]);
     }
 
-    public function terminate(string $employee, Request $request, TerminateEmployee $terminateEmployee): JsonResponse
+    public function terminate(string $employee, Request $request, TerminateEmployee $terminateEmployee, EmployeeDirectory $directory): JsonResponse
     {
         /** @var array{termination_date: string, reason?: string|null} $input */
         $input = $request->validate([
@@ -76,27 +87,17 @@ final class EmployeeController
         ]);
         $terminated = $this->mapErrors(static fn (): Employee => $terminateEmployee($employee, $input['termination_date'], $input['reason'] ?? null));
 
-        return new JsonResponse(['data' => $terminated->toApiArray()]);
+        return new JsonResponse(['data' => $this->payload($terminated, $directory)]);
     }
 
-    /** @return array<string, list<mixed>> */
-    private function rules(bool $required, string $organizationId): array
+    /** @return array<string, mixed> */
+    private function payload(Employee $employee, EmployeeDirectory $directory): array
     {
-        $mandatory = $required ? ['required'] : ['sometimes', 'required'];
-
         return [
-            'matricule' => [...$mandatory, 'string', 'max:32', 'regex:/^[A-Za-z0-9][A-Za-z0-9_\/-]*$/'],
-            'first_name' => [...$mandatory, 'string', 'max:120'],
-            'last_name' => [...$mandatory, 'string', 'max:120'],
-            'email' => ['sometimes', 'nullable', 'email', 'max:255'],
-            'phone' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'job_title' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'department' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'department_id' => ['sometimes', 'nullable', 'string', 'max:64'],
-            'hire_date' => [...$mandatory, 'date_format:Y-m-d'],
-            'contract_type' => [...$mandatory, 'string', Rule::in(ContractType::values())],
-            // Compte utilisateur lié (facultatif), forcément dans la même organisation.
-            'user_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('base_users', 'id')->where('organization_id', $organizationId)],
+            ...$employee->toApiArray(),
+            'department_name' => $directory->departmentName($employee->department_id),
+            'account' => $directory->account($employee->user_id),
+            'children' => $employee->children()->get()->map->toApiArray()->all(),
         ];
     }
 }

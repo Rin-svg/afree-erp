@@ -44,6 +44,20 @@ l'organisation (sinon 409). Le premier entrepôt devient l'entrepôt par défaut
 toujours exactement un. Archiver l'entrepôt par défaut transfère ce rôle au plus ancien
 entrepôt restant.
 
+### Écran web
+
+Menu **Applications → Entrepôts** (`/inventory/warehouses`) :
+
+| Page | Permission | Effet |
+|---|---|---|
+| `GET /inventory/warehouses` | `inventory.stock.read` | Liste des entrepôts actifs ou archivés, recherche, nombre de produits en stock |
+| `GET /inventory/warehouses/create` | `inventory.warehouse.manage` | Formulaire de création |
+| `GET /inventory/warehouses/{id}/edit` | `inventory.warehouse.manage` | Formulaire de modification |
+| `POST /inventory/warehouses/{id}/archive` | `inventory.warehouse.manage` | Archivage, après confirmation |
+
+L'écran utilise les mêmes cas d'usage que l'API : mêmes règles de code et d'entrepôt par
+défaut. Un code déjà pris ou invalide renvoie au formulaire avec un message en français.
+
 ## Inventaire physique et ajustements
 
 1. `POST /api/v1/inventory/adjustments` (`inventory.adjustment.create`) : enregistre les
@@ -62,6 +76,19 @@ sur `RecordStockMovement`. Tant que ce service n'accepte pas de quantité négat
 négatif est enregistré comme une sortie (`out`) et un écart positif comme une entrée (`in`),
 avec `source_type = inventory.adjustment`.
 
+### Écran web des inventaires
+
+Menu **Applications → Inventaires** (`/inventory/stocktakes`) :
+
+| Page | Permission | Effet |
+|---|---|---|
+| `GET /inventory/stocktakes` | `inventory.stock.read` | Liste des inventaires (brouillon, validé, annulé), filtrable par état |
+| `GET /inventory/stocktakes/create?warehouse={id}` | `inventory.adjustment.create` | Feuille de comptage : produits de l'entrepôt avec leur stock théorique, plus une ligne pour un produit trouvé en plus |
+| `POST /inventory/stocktakes` | `inventory.adjustment.create` | Enregistre le brouillon (seules les quantités saisies comptent) |
+| `GET /inventory/stocktakes/{id}` | `inventory.stock.read` | Détail : théorique, compté, écart (prévu en brouillon, figé après validation) |
+| `POST /inventory/stocktakes/{id}/validate` | `inventory.adjustment.validate` | Valide et corrige le stock réel, après confirmation |
+| `POST /inventory/stocktakes/{id}/cancel` | `inventory.adjustment.create` | Annule le brouillon sans toucher au stock |
+
 ## Alertes de stock
 
 | Méthode et route | Permission | Effet |
@@ -79,6 +106,19 @@ remonte au minimum. Le stock disponible est lu à travers l'interface
 
 `RecordStockMovement` appelle `CheckStockLevel` après chaque mouvement. Les réservations ne
 déclenchent pas encore la vérification.
+
+### Écran web des alertes
+
+Menu **Applications → Alertes de stock** (`/inventory/alerts`) :
+
+| Page | Permission | Effet |
+|---|---|---|
+| `GET /inventory/alerts` | `inventory.stock.read` | Produits sous leur minimum (disponible, minimum, manque, date d'alerte) et liste des seuils, filtrable par entrepôt |
+| `POST /inventory/alerts/thresholds` | `inventory.alert.manage` | Fixe ou remplace le seuil d'un produit dans un entrepôt |
+| `POST /inventory/alerts/thresholds/{id}/delete` | `inventory.alert.manage` | Supprime un seuil, après confirmation |
+
+Le stock minimum accepte la virgule ou le point (`12,5` ou `12.5`). Un produit déjà sous
+son nouveau minimum déclenche l'alerte immédiatement.
 
 ## Réservations
 
