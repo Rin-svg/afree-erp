@@ -36,7 +36,11 @@
             <article class="stat-card">
                 <strong>{{ $report->name }}</strong>
                 <p class="stat-note">{{ $report->description }}</p>
-                <small class="stat-note">{{ __('reporting::ui.report_api', ['code' => $report->code]) }}</small>
+                @if ($can_run_reports)
+                    <p><a class="module-link" href="{{ route('reporting.reports.show', ['code' => $report->code]) }}">{{ __('reporting::ui.report_launch') }} →</a></p>
+                @else
+                    <small class="stat-note">{{ __('reporting::ui.report_api', ['code' => $report->code]) }}</small>
+                @endif
             </article>
         @empty
             <p>{{ __('reporting::ui.empty_reports') }}</p>
