@@ -9,3 +9,4 @@
 - Inventaire physique : saisie des quantités comptées (brouillon), validation qui calcule les écarts avec le stock théorique et enregistre un mouvement d'ajustement par écart, annulation (`/inventory/adjustments`).
 - Alertes de stock : seuil minimal par produit et entrepôt (`/inventory/thresholds`), liste des produits sous leur seuil (`/inventory/stock-alerts`), événement `inventory.stock_level_low.v1` publié une seule fois par passage sous le seuil.
 - Ajustements et alertes branchés sur le vrai stock : stock théorique et disponible lus dans `inventory_stock_levels`, écarts d'inventaire enregistrés par `RecordStockMovement`, alerte de seuil vérifiée après chaque mouvement.
+- Écran web des entrepôts (`/inventory/warehouses`, menu « Entrepôts ») : liste, recherche, création, modification et archivage avec confirmation.

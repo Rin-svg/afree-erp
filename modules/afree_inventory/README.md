@@ -44,6 +44,20 @@ l'organisation (sinon 409). Le premier entrepôt devient l'entrepôt par défaut
 toujours exactement un. Archiver l'entrepôt par défaut transfère ce rôle au plus ancien
 entrepôt restant.
 
+### Écran web
+
+Menu **Applications → Entrepôts** (`/inventory/warehouses`) :
+
+| Page | Permission | Effet |
+|---|---|---|
+| `GET /inventory/warehouses` | `inventory.stock.read` | Liste des entrepôts actifs ou archivés, recherche, nombre de produits en stock |
+| `GET /inventory/warehouses/create` | `inventory.warehouse.manage` | Formulaire de création |
+| `GET /inventory/warehouses/{id}/edit` | `inventory.warehouse.manage` | Formulaire de modification |
+| `POST /inventory/warehouses/{id}/archive` | `inventory.warehouse.manage` | Archivage, après confirmation |
+
+L'écran utilise les mêmes cas d'usage que l'API : mêmes règles de code et d'entrepôt par
+défaut. Un code déjà pris ou invalide renvoie au formulaire avec un message en français.
+
 ## Inventaire physique et ajustements
 
 1. `POST /api/v1/inventory/adjustments` (`inventory.adjustment.create`) : enregistre les

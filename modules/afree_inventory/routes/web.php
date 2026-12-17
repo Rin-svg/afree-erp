@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Afree\Inventory\Http\ForecastPageController;
 use Afree\Inventory\Http\ReservationPageController;
+use Afree\Inventory\Http\WarehousePageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ReservationPageController::class, 'index'])
@@ -18,3 +19,30 @@ Route::post('/reservations/{reservation}/release', [ReservationPageController::c
     ->whereUuid('reservation')
     ->middleware('can:inventory.reservation.manage')
     ->name('inventory.web.reservations.release');
+
+Route::get('/warehouses', [WarehousePageController::class, 'index'])
+    ->middleware('can:inventory.stock.read')
+    ->name('inventory.web.warehouses');
+
+Route::get('/warehouses/create', [WarehousePageController::class, 'create'])
+    ->middleware('can:inventory.warehouse.manage')
+    ->name('inventory.web.warehouses.create');
+
+Route::post('/warehouses', [WarehousePageController::class, 'store'])
+    ->middleware('can:inventory.warehouse.manage')
+    ->name('inventory.web.warehouses.store');
+
+Route::get('/warehouses/{warehouse}/edit', [WarehousePageController::class, 'edit'])
+    ->whereUuid('warehouse')
+    ->middleware('can:inventory.warehouse.manage')
+    ->name('inventory.web.warehouses.edit');
+
+Route::patch('/warehouses/{warehouse}', [WarehousePageController::class, 'update'])
+    ->whereUuid('warehouse')
+    ->middleware('can:inventory.warehouse.manage')
+    ->name('inventory.web.warehouses.update');
+
+Route::post('/warehouses/{warehouse}/archive', [WarehousePageController::class, 'archive'])
+    ->whereUuid('warehouse')
+    ->middleware('can:inventory.warehouse.manage')
+    ->name('inventory.web.warehouses.archive');
