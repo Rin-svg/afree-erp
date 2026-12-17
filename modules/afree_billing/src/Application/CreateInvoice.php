@@ -207,7 +207,8 @@ final class CreateInvoice
         string $basis,
         array $lines,
         array $data,
-    ): BillingInvoice {
+    ): BillingInvoice
+    {
         $subtotal = Money::zero($currency);
         $taxTotal = Money::zero($currency);
         $priced = [];
