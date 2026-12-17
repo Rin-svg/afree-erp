@@ -120,6 +120,29 @@ Menu **Applications → Alertes de stock** (`/inventory/alerts`) :
 Le stock minimum accepte la virgule ou le point (`12,5` ou `12.5`). Un produit déjà sous
 son nouveau minimum déclenche l'alerte immédiatement.
 
+## Stock prévisionnel et réceptions attendues
+
+Menu **Applications → Stock prévisionnel** (`/inventory/forecast`).
+
+**Prévisionnel = en stock − réservé (commandes clients) + à recevoir**, par produit et par
+entrepôt, comparé au stock minimum : *Rupture prévue* (prévisionnel ≤ 0), *Sous le seuil*
+(avec la quantité à commander) ou *Suffisant*.
+
+Les **réceptions attendues** (`inventory_expected_receipts`) enregistrent la marchandise
+commandée et pas encore arrivée : produit, entrepôt, quantité, bon de commande, date prévue.
+Elles ne changent pas le stock réel ; **Réceptionner** crée un mouvement d'entrée
+(`source_type = inventory.expected_receipt`), une seule fois, ce qui revérifie aussi les seuils.
+
+| Page | Permission | Effet |
+|---|---|---|
+| `GET /inventory/forecast` | `inventory.stock.read` | Prévision par produit et réceptions attendues, filtrables par entrepôt |
+| `POST /inventory/forecast/receipts` | `inventory.movement.create` | Enregistre une réception attendue |
+| `POST /inventory/forecast/receipts/{id}/receive` | `inventory.movement.create` | Fait entrer la marchandise en stock |
+| `POST /inventory/forecast/receipts/{id}/cancel` | `inventory.movement.create` | Annule la réception attendue |
+
+Les événements du module Achats ne transmettent pas encore les produits ni les quantités :
+quand ce sera le cas, un écouteur pourra créer les réceptions attendues automatiquement.
+
 ## Réservations
 
 Conformément à l'ADR 0005, la réservation de stock ne s'exécute pas dans la transaction
@@ -138,3 +161,4 @@ n'est pas développé.
 | `inventory_reservations` | livrée |
 | `inventory_adjustments`, `inventory_adjustment_lines` | à venir |
 | `inventory_stock_thresholds` | livrée |
+| `inventory_expected_receipts` | livrée |

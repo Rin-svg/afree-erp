@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Afree\Inventory\Http\AlertPageController;
+use Afree\Inventory\Http\ForecastPageController;
 use Afree\Inventory\Http\ReservationPageController;
 use Afree\Inventory\Http\StocktakePageController;
 use Afree\Inventory\Http\WarehousePageController;
@@ -83,3 +84,21 @@ Route::post('/stocktakes/{adjustment}/cancel', [StocktakePageController::class, 
     ->whereUuid('adjustment')
     ->middleware('can:inventory.adjustment.create')
     ->name('inventory.web.stocktakes.cancel');
+
+Route::get('/forecast', [ForecastPageController::class, 'index'])
+    ->middleware('can:inventory.stock.read')
+    ->name('inventory.web.forecast');
+
+Route::post('/forecast/receipts', [ForecastPageController::class, 'store'])
+    ->middleware('can:inventory.movement.create')
+    ->name('inventory.web.forecast.receipts.store');
+
+Route::post('/forecast/receipts/{receipt}/receive', [ForecastPageController::class, 'receive'])
+    ->whereUuid('receipt')
+    ->middleware('can:inventory.movement.create')
+    ->name('inventory.web.forecast.receipts.receive');
+
+Route::post('/forecast/receipts/{receipt}/cancel', [ForecastPageController::class, 'cancel'])
+    ->whereUuid('receipt')
+    ->middleware('can:inventory.movement.create')
+    ->name('inventory.web.forecast.receipts.cancel');
