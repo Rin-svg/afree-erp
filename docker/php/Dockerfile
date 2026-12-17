@@ -27,6 +27,9 @@ COPY modules/afree_partners/composer.json modules/afree_partners/composer.json
 COPY modules/afree_reporting/composer.json modules/afree_reporting/composer.json
 COPY modules/afree_service/composer.json modules/afree_service/composer.json
 COPY modules/afree_ui_test/composer.json modules/afree_ui_test/composer.json
+COPY modules/afree_billing/composer.json modules/afree_billing/composer.json
+COPY modules/afree_purchase/composer.json modules/afree_purchase/composer.json
+COPY modules/afree_sales/composer.json modules/afree_sales/composer.json
 RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --optimize-autoloader
 
 COPY . .
