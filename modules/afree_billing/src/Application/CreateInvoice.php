@@ -33,7 +33,8 @@ final class CreateInvoice
         private readonly PartnerDirectory $partners,
         private readonly DocumentNumberer $numberer,
         private readonly AuditTrail $audit,
-    ) {}
+    ) {
+    }
 
     /**
      * @param  array{source_type: string, source_order_id: string, due_on: string, quantity_basis?: string, notes?: string|null}  $data
