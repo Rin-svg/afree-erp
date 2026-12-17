@@ -55,6 +55,8 @@
         </div>
     </div>
 
+    @include('crm::crm._owner_select', ['id' => 'lead-owner', 'name' => 'owner_user_id', 'label' => __('crm::ui.common.owner'), 'selected' => $lead->owner_user_id ?? null])
+
     <div class="form-field">
         <label for="lead-notes">{{ __('crm::ui.leads.form.notes') }}</label>
         <textarea id="lead-notes" name="notes" rows="4" maxlength="5000">{{ old('notes', $lead->notes ?? '') }}</textarea>

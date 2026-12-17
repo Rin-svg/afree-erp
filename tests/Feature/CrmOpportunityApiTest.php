@@ -95,7 +95,7 @@ final class CrmOpportunityApiTest extends TestCase
         $this->withToken($this->token)->postJson('/api/v1/crm/opportunities', ['title' => 'Achat', 'partner_id' => $supplier])->assertUnprocessable();
 
         // Amounts: never negative, two decimals at most; closed stages are refused at creation.
-        foreach ([['amount' => '-5'], ['amount' => '10.555'], ['stage' => 'won'], ['probability' => 101], ['currency' => 'EURO']] as $invalid) {
+        foreach ([['amount' => '-5'], ['amount' => '10.555'], ['stage' => 'won'], ['probability' => 101], ['currency' => 'EURO'], ['currency' => 'EUR']] as $invalid) {
             $this->forgetAuthentication();
             $this->withToken($this->token)->postJson('/api/v1/crm/opportunities', ['title' => 'Test', 'partner_id' => $this->customer, ...$invalid])
                 ->assertUnprocessable();
@@ -123,11 +123,11 @@ final class CrmOpportunityApiTest extends TestCase
         $this->assertSame(1, DB::table('afreecrm_opportunity')->count());
     }
 
-    public function test_the_pipeline_sums_amounts_per_stage_and_currency(): void
+    public function test_the_pipeline_sums_amounts_per_stage_in_the_single_currency(): void
     {
         $this->createOpportunityViaApi(['amount' => '1000.00']);
         $this->createOpportunityViaApi(['amount' => '500.50']);
-        $this->createOpportunityViaApi(['amount' => '200.00', 'currency' => 'eur', 'stage' => 'proposal']);
+        $this->createOpportunityViaApi(['amount' => '200.00', 'currency' => 'xaf', 'stage' => 'proposal']);
         $won = $this->createOpportunityViaApi(['amount' => '300.00']);
         $this->forgetAuthentication();
         $this->withToken($this->token)->postJson("/api/v1/crm/opportunities/{$won}/win")->assertOk();
@@ -146,7 +146,7 @@ final class CrmOpportunityApiTest extends TestCase
         $this->assertSame(['prospecting', 'qualification', 'proposal', 'negotiation', 'won', 'lost'], array_keys($stages));
         $this->assertSame(2, $stages['prospecting']['count']);
         $this->assertSame([['currency' => 'XAF', 'amount' => '1500.50', 'weighted_amount' => '150.05']], $stages['prospecting']['totals']);
-        $this->assertSame([['currency' => 'EUR', 'amount' => '200.00', 'weighted_amount' => '100.00']], $stages['proposal']['totals']);
+        $this->assertSame([['currency' => 'XAF', 'amount' => '200.00', 'weighted_amount' => '100.00']], $stages['proposal']['totals']);
         $this->assertSame(1, $stages['won']['count']);
         $this->assertSame([], $stages['lost']['totals']);
 

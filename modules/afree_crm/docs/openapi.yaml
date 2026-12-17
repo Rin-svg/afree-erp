@@ -682,6 +682,7 @@ components:
         partner_id: { type: [string, 'null'], format: uuid, description: 'Client du module Partenaires après conversion.' }
         converted_at: { type: [string, 'null'], format: date-time }
         disqualified_reason: { type: [string, 'null'] }
+        owner_user_id: { type: [string, 'null'], format: uuid, description: 'Responsable (utilisateur actif de l''organisation), l''utilisateur courant par défaut.' }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
     LeadCreateInput:
@@ -696,6 +697,7 @@ components:
           $ref: '#/components/schemas/LeadSource'
         status: { type: string, enum: [new, contacted, qualified], default: new }
         notes: { type: [string, 'null'], maxLength: 5000 }
+        owner_user_id: { type: [string, 'null'], format: uuid, description: 'Responsable (utilisateur actif de l''organisation), l''utilisateur courant par défaut.' }
     LeadUpdateInput:
       type: object
       description: Seuls les champs envoyés sont pris en compte.
@@ -708,6 +710,7 @@ components:
           $ref: '#/components/schemas/LeadSource'
         status: { type: string, enum: [new, contacted, qualified] }
         notes: { type: [string, 'null'], maxLength: 5000 }
+        owner_user_id: { type: [string, 'null'], format: uuid, description: 'Responsable (utilisateur actif de l''organisation), l''utilisateur courant par défaut.' }
     LeadConvertInput:
       type: object
       required: [partner_id]
@@ -749,6 +752,7 @@ components:
         notes: { type: [string, 'null'] }
         closed_at: { type: [string, 'null'], format: date-time }
         lost_reason: { type: [string, 'null'] }
+        owner_user_id: { type: [string, 'null'], format: uuid, description: 'Responsable (utilisateur actif de l''organisation), l''utilisateur courant par défaut.' }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
     OpportunityCreateInput:
@@ -761,10 +765,11 @@ components:
         partner_id: { type: [string, 'null'], format: uuid }
         stage: { type: string, enum: [prospecting, qualification, proposal, negotiation], default: prospecting }
         amount: { type: [string, number, 'null'], description: 'Deux décimales au plus, jamais négatif.' }
-        currency: { type: [string, 'null'], pattern: '^[A-Za-z]{3}$', description: 'Devise par défaut du CRM si absente (XAF).' }
+        currency: { type: [string, 'null'], pattern: '^[A-Za-z]{3}$', description: 'Devise unique du CRM (paramètre default_currency, XAF sinon) ; une autre devise est refusée.' }
         probability: { type: [integer, 'null'], minimum: 0, maximum: 100 }
         expected_close_date: { type: [string, 'null'], format: date }
         notes: { type: [string, 'null'], maxLength: 5000 }
+        owner_user_id: { type: [string, 'null'], format: uuid, description: 'Responsable (utilisateur actif de l''organisation), l''utilisateur courant par défaut.' }
     OpportunityUpdateInput:
       type: object
       description: Seuls les champs envoyés sont pris en compte.
@@ -776,6 +781,7 @@ components:
         probability: { type: [integer, 'null'], minimum: 0, maximum: 100 }
         expected_close_date: { type: [string, 'null'], format: date }
         notes: { type: [string, 'null'], maxLength: 5000 }
+        owner_user_id: { type: [string, 'null'], format: uuid, description: 'Responsable (utilisateur actif de l''organisation), l''utilisateur courant par défaut.' }
     PipelineTotal:
       type: object
       required: [currency, amount, weighted_amount]
@@ -818,6 +824,7 @@ components:
         due_at: { type: [string, 'null'], format: date-time }
         completed_at: { type: [string, 'null'], format: date-time }
         is_overdue: { type: boolean }
+        assigned_user_id: { type: [string, 'null'], format: uuid }
         created_at: { type: string, format: date-time }
     ActivityInput:
       type: object
@@ -829,6 +836,7 @@ components:
         description: { type: [string, 'null'], maxLength: 5000 }
         due_at: { type: [string, 'null'], format: date-time }
         completed: { type: boolean, default: false }
+        assigned_user_id: { type: [string, 'null'], format: uuid, description: 'Utilisateur à qui l''activité est attribuée, l''utilisateur courant par défaut ; il est prévenu par e-mail.' }
     Problem:
       type: object
       required: [type, title, status]

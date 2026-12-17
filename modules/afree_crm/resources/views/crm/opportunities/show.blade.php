@@ -35,6 +35,12 @@
             @if (! $opportunity->isOpen())
                 <p class="notice">{{ __('crm::ui.opportunities.show.closed_notice') }}</p>
             @endif
+            @if ($opportunity->stage === 'won' && \Illuminate\Support\Facades\Route::has('sales.quotes.index'))
+                <p class="notice">
+                    {{ __('crm::ui.opportunities.show.quote_prepared') }}
+                    <a class="crm-link" href="{{ route('sales.quotes.index') }}">{{ __('crm::ui.opportunities.show.open_quotes') }}</a>
+                </p>
+            @endif
 
             @if ($opportunity->isOpen())
                 <ol class="crm-stepper" aria-label="{{ __('crm::ui.opportunities.show.stage_label') }}">
@@ -59,6 +65,7 @@
             <section class="crm-panel" aria-labelledby="opportunity-information-title">
                 <h2 id="opportunity-information-title">{{ __('crm::ui.opportunities.show.information') }}</h2>
                 <dl class="crm-details">
+                    <div><dt>{{ __('crm::ui.common.owner') }}</dt><dd>{{ $users[$opportunity->owner_user_id]['name'] ?? __('crm::ui.common.not_provided') }}</dd></div>
                     <div><dt>{{ __('crm::ui.opportunities.show.customer') }}</dt><dd>@include('crm::crm._partner', ['partnerId' => $opportunity->partner_id])</dd></div>
                     @if ($lead)
                         <div><dt>{{ __('crm::ui.opportunities.form.lead') }}</dt><dd>

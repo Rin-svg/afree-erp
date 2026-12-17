@@ -63,10 +63,8 @@
         </div>
         <div class="form-field">
             <label for="opportunity-currency">{{ __('crm::ui.opportunities.form.currency') }}</label>
-            <input id="opportunity-currency" name="currency" type="text" maxlength="3" pattern="[A-Za-z]{3}" value="{{ old('currency', $opportunity->currency ?? $defaultCurrency) }}">
-            @error('currency')
-                <p class="field-error" role="alert">{{ $message }}</p>
-            @enderror
+            <input id="opportunity-currency" type="text" value="{{ $defaultCurrency }}" readonly aria-describedby="opportunity-currency-hint">
+            <p id="opportunity-currency-hint" class="field-hint">{{ __('crm::ui.opportunities.form.currency_hint') }}</p>
         </div>
         <div class="form-field">
             <label for="opportunity-close-date">{{ __('crm::ui.opportunities.form.expected_close_date') }}</label>
@@ -76,6 +74,8 @@
             @enderror
         </div>
     </div>
+
+    @include('crm::crm._owner_select', ['id' => 'opportunity-owner', 'name' => 'owner_user_id', 'label' => __('crm::ui.common.owner'), 'selected' => $opportunity->owner_user_id ?? ($lead->owner_user_id ?? null)])
 
     <div class="form-field">
         <label for="opportunity-notes">{{ __('crm::ui.opportunities.form.notes') }}</label>
