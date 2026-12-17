@@ -195,6 +195,7 @@ return [
         ],
         'show' => [
             'title' => 'Customer order',
+            'create_invoice' => 'Create customer invoice',
             'information' => 'Information',
             'customer' => 'Customer',
             'quote' => 'Source quote',

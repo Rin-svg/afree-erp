@@ -16,4 +16,9 @@ final class BillingConflict extends \DomainException
     {
         return new self("La commande d'achat {$orderId} a déjà reçu des marchandises : elle ne peut pas être annulée.");
     }
+
+    public static function invoice(string $invoiceId, string $status, string $action): self
+    {
+        return new self("La facture {$invoiceId} est au statut « {$status} » : action « {$action} » impossible.");
+    }
 }

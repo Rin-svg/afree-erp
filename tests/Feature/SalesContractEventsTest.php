@@ -13,6 +13,7 @@ use Afree\Sales\Contracts\Events\OrderCancelled;
 use Afree\Sales\Contracts\Events\OrderValidated;
 use Afree\Sales\Contracts\Events\StockReservationRequested;
 use Afree\Sales\Contracts\SalesOrderDirectory;
+use Afree\Sales\Contracts\SalesOrderLineSummary;
 use Afree\Sales\Contracts\SalesOrderSummary;
 use Afree\Sales\Listeners\TrackStockReservation;
 use DateTimeImmutable;
@@ -108,6 +109,14 @@ final class SalesContractEventsTest extends TestCase
             self::assertSame('CMD-2026-00001', $draft->number);
             self::assertFalse($draft->isConfirmed());
             self::assertTrue($draft->total->equals(Money::of('363.71', 'XAF')));
+            self::assertSame('Boulangerie Mvondo', $draft->customerName);
+            self::assertCount(2, $draft->lines);
+            $riceLine = array_values(array_filter(
+                $draft->lines,
+                static fn (SalesOrderLineSummary $line): bool => $line->quantityOrdered === '10.000',
+            ))[0] ?? null;
+            self::assertNotNull($riceLine);
+            self::assertSame('0.000', $riceLine->quantityDelivered);
             self::assertFalse($directory->exists('01900000-0000-7000-8000-000000000999'));
         });
 

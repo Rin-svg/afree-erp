@@ -21,4 +21,9 @@ final class BillingNotFound extends \DomainException
     {
         return new self("Bon de réception {$receiptId} introuvable.");
     }
+
+    public static function invoice(string $invoiceId): self
+    {
+        return new self("Facture {$invoiceId} introuvable.");
+    }
 }

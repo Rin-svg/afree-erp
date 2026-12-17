@@ -1,22 +1,22 @@
 # afree_billing
 
-Module **Achats** d'Afree-ERP : commandes fournisseurs, approbations et réceptions (totales ou partielles). Il couvre le cycle `brouillon → soumise → approuvée ou refusée → réceptionnée → clôturée`, ainsi que l'annulation.
+Module **Achats et facturation** d'Afree-ERP : commandes fournisseurs, approbations, réceptions, factures clients et fournisseurs, validation des factures et paiements liés.
 
-Dépendances requises : `afree_base`, `afree_partners` et `afree_catalog`. Le fournisseur est lu par le contrat public `PartnerDirectory` de Partenaires et les produits par le contrat public `ProductQuery` du Catalogue : aucune table, aucun modèle et aucune clé étrangère d'un autre module ne sont utilisés (contrôlé par Deptrac). Les produits du Catalogue arrivent dans une autre PR : le module consomme le contrat et les faux `Afree\Catalog\Contracts\Testing\CatalogFakes`, sans modifier le Catalogue.
+Dépendances requises : `afree_base`, `afree_partners`, `afree_catalog` et `afree_sales`. Les partenaires, produits et commandes client sont lus par leurs contrats publics (`PartnerDirectory`, `ProductQuery`, `SalesOrderDirectory`) ; aucune table ni aucun modèle d'un autre module n'est lu directement. La navigation partagée affiche les modules activés autorisés pour l'utilisateur.
 
 ## Ce que le module contient
 
 | Élément | Où le trouver | État |
 |---|---|---|
 | Manifeste : permissions, section de menu, événements publiés, contrat public | `module.json` | fait |
-| Tables des commandes, lignes, réceptions et lignes de réception, préfixées `afreebilling_` et réversibles | `migrations/` | fait |
+| Tables des commandes, réceptions, sources de facture, factures, lignes de facture et paiements, préfixées `afreebilling_` et réversibles | `migrations/` | fait |
 | Domaine : statuts et transitions, exceptions métier | `src/Domain/` | fait |
 | Cas d'usage (une transaction par cas d'usage, outbox et audit dans la même transaction) | `src/Application/` | fait |
 | API REST et contrat OpenAPI | `src/Http/`, `routes/api.php`, `docs/openapi.yaml` | fait |
-| Écrans web (commandes, lignes, approbation, réception) | `src/Http/Web/`, `routes/web.php`, `resources/views/`, `public/css/billing.css` | fait |
-| Contrat public et événements versionnés | `src/Contracts/` | fait |
+| Écrans web (commandes, réceptions, factures, validation et paiements) | `src/Http/Web/`, `routes/web.php`, `resources/views/`, `public/css/billing.css` | fait |
+| Contrats publics et événements versionnés | `src/Contracts/` | fait |
 | Traductions françaises et anglaises | `resources/lang/{fr,en}/ui.php` | fait |
-| Tests | `tests/Feature/Billing*Test.php` | fait |
+| Tests | `../../tests/Feature/BillingInvoiceWorkflowTest.php` | en place |
 
 ## Règles métier
 
@@ -27,6 +27,8 @@ Dépendances requises : `afree_base`, `afree_partners` et `afree_catalog`. Le fo
 **Montants et quantités.** Montants en `numeric(14,2)` et `Money`, quantités en `numeric(14,3)` (chaînes décimales, jamais de flottants). Le total de la commande est la somme des totaux de lignes (`quantité × prix unitaire`, arrondi au centime). Une quantité est strictement positive ; un montant n'est jamais négatif. Sans devise, le paramètre de module `default_currency` s'applique (`XAF` sinon).
 
 **Réceptions.** Un bon de réception (`BR-AAAA-00001`) porte sur une ou plusieurs lignes d'une commande approuvée. La quantité reçue ne peut pas dépasser le reste à recevoir ; une ligne reçue partiellement garde la commande `approved`, et la commande passe `received` quand tout est reçu. Une commande partiellement reçue ne peut plus être annulée.
+
+**Factures et paiements.** Une facture client est créée à partir d'une commande validée, en utilisant les quantités livrées par défaut (ou les quantités commandées, sélectionnées lors de la création). Une facture fournisseur peut être créée dès qu'une commande approuvée a reçu des quantités et reprend les quantités réceptionnées. Plusieurs factures peuvent être créées au fil des livraisons/réceptions ; le système déduit automatiquement les quantités déjà facturées et bloque une facture sans quantité nouvelle. Les montants, taxes et lignes sont figés au moment de la création. Une facture suit `draft → validated → paid` ; la validation publie l'événement de facture et seuls les paiements d'une facture validée sont acceptés. Chaque paiement est un enregistrement distinct lié à sa facture ; plusieurs paiements sont possibles, mais aucun ne peut dépasser le solde. Le statut devient `paid` lorsque le solde atteint zéro.
 
 ## API
 
@@ -44,11 +46,11 @@ Toutes les routes vivent sous `/api/v1/billing`. Elles demandent un jeton Sanctu
 | `GET /billing-orders/{order}/receipts`, `GET /receipts/{receipt}` | `billing.receipt.read` | lister ou consulter les bons de réception |
 | `POST /billing-orders/{order}/receipts` | `billing.receipt.create` | enregistrer une réception totale ou partielle |
 
-Erreurs : 404 pour un enregistrement absent de l'organisation courante, 409 pour un statut incompatible, 422 pour une règle métier non respectée, toutes au format RFC 9457.
+L'API REST actuelle couvre les commandes fournisseurs et leurs réceptions. La création, la validation et le paiement des factures sont disponibles dans l'interface web ci-dessous. Les erreurs API suivent RFC 9457 : 404 pour un enregistrement absent de l'organisation courante, 409 pour un statut incompatible et 422 pour une règle métier non respectée.
 
 ## Interface web
 
-Les écrans vivent sous `/billing` et réutilisent le layout partagé, les mêmes cas d'usage que l'API et la feuille de style du module.
+Les écrans vivent sous `/billing` et réutilisent le layout partagé et la feuille de style du module.
 
 | Méthode et chemin | Permission | Écran |
 |---|---|---|
@@ -61,6 +63,10 @@ Les écrans vivent sous `/billing` et réutilisent le layout partagé, les même
 | `POST /orders/{order}/approve`, `…/reject` | `billing.order.approve` | approbation, refus avec motif |
 | `POST /orders/{order}/cancel`, `…/close` | `billing.order.cancel` | annulation, clôture |
 | `POST /orders/{order}/receipts` | `billing.receipt.create` | réception totale ou partielle |
+| `GET /invoices`, `GET /invoices/create`, `POST /invoices` | `billing.invoice.read` / `billing.invoice.create` | liste et création d'une facture client ou fournisseur |
+| `GET /invoices/{invoice}` | `billing.invoice.read` | fiche de facture, lignes, paiements et solde |
+| `POST /invoices/{invoice}/validate` | `billing.invoice.validate` | valider une facture |
+| `POST /invoices/{invoice}/payments` | `billing.payment.create` | enregistrer un paiement total ou partiel |
 
 Les textes affichés sont dans `resources/lang/fr` et `resources/lang/en` (clés `billing::ui.*`) ; les deux langues gardent exactement les mêmes clés.
 
@@ -74,6 +80,10 @@ Les textes affichés sont dans `resources/lang/fr` et `resources/lang/en` (clés
 | `afreebilling_order_line` | lignes ; `order_id` (clé étrangère interne), `product_id` (UUID vérifié par `ProductQuery`), instantané `sku`, `name`, `unit_id`, `unit_price`, `quantity`, `received_quantity`, `line_total` |
 | `afreebilling_receipt` | bons de réception ; `order_id` (clé étrangère interne) |
 | `afreebilling_receipt_line` | quantités reçues par ligne de commande ; clés étrangères internes |
+| `afreebilling_invoice` | facture client ou fournisseur liée par UUID à sa commande source |
+| `afreebilling_invoice_source` | verrou organisationnel sérialisant la facturation incrémentale d'une commande |
+| `afreebilling_invoice_line` | instantané des quantités, prix unitaires, taxes et totaux facturés |
+| `afreebilling_payment` | paiements liés à leur facture, avec numéro, mode, date et référence |
 
 Chaque table porte `organization_id` et l'isolation par organisation est automatique (`BelongsToOrganization`).
 
@@ -92,12 +102,17 @@ Chaque table porte `organization_id` et l'isolation par organisation est automat
 | `billing.order_cancelled.v1` | `order_id`, `number`, `reason` |
 | `billing.order_received.v1` | `order_id`, `number`, `receipt_id`, `receipt_number`, `status` |
 | `billing.order_closed.v1` | `order_id`, `number` |
+| `billing.invoice_generated.v1` | `invoice_id`, `invoice_number`, `customer_id`, `customer_name`, `issued_on`, `due_on`, `total_incl_tax`, `currency` |
+| `billing.payment_received.v1` | `payment_id`, `invoice_id`, `customer_id`, `amount`, `currency`, `received_on` |
+| `billing.supplier_invoice_validated.v1` | `invoice_id`, `invoice_number`, `supplier_id`, `supplier_name`, dates, total et devise |
+| `billing.supplier_payment_made.v1` | `payment_id`, `invoice_id`, `supplier_id`, `amount`, devise et date |
 
 ## Activation
 
 ```bash
 docker compose exec app php artisan afree:modules:activate afree_catalog
 docker compose exec app php artisan afree:modules:activate afree_partners
+docker compose exec app php artisan afree:modules:activate afree_sales
 docker compose exec app php artisan afree:modules:activate afree_billing
 ```
 
@@ -109,4 +124,4 @@ Attribuez ensuite les permissions `billing.*` aux rôles concernés ; le module 
 php artisan test --filter=Billing
 ```
 
-`BillingOrderApiTest`, `BillingReceiptApiTest`, `BillingContractEventsTest` et `BillingWebInterfaceTest` couvrent les règles métier, les permissions, l'isolation par organisation, les événements (`EventPublisherFake`), le contrat public et les écrans web. `ModuleApiContractTest` vérifie que les routes correspondent à `docs/openapi.yaml`. Les produits viennent des faux du Catalogue (`CatalogFakes`) branchés dans le conteneur des tests.
+`ModuleApiContractTest` vérifie que les routes API correspondent à `docs/openapi.yaml`. Les commandes et réceptions sont disponibles par API et interface web ; les factures et paiements sont gérés dans l'interface web et leurs événements sont publiés dans l'outbox. Les commandes client sont consultées via le contrat public `SalesOrderDirectory`.
