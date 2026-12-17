@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Afree\Inventory\Http\AlertPageController;
+use Afree\Inventory\Http\ForecastPageController;
 use Afree\Inventory\Http\InventoryWebController;
 use Afree\Inventory\Http\ReservationPageController;
 use Afree\Inventory\Http\StocktakePageController;
@@ -32,16 +34,22 @@ Route::post('/movements', [InventoryWebController::class, 'storeMovement'])
     ->middleware('can:inventory.movement.create')
     ->name('inventory.web.movements.store');
 
-Route::get('/warehouses', [InventoryWebController::class, 'warehouses'])
+Route::get('/warehouses', [WarehousePageController::class, 'index'])
     ->middleware('can:inventory.stock.read')
     ->name('inventory.web.warehouses');
-Route::post('/warehouses', [InventoryWebController::class, 'storeWarehouse'])
+
+Route::get('/warehouses/create', [WarehousePageController::class, 'create'])
+    ->middleware('can:inventory.warehouse.manage')
+    ->name('inventory.web.warehouses.create');
+
+Route::post('/warehouses', [WarehousePageController::class, 'store'])
     ->middleware('can:inventory.warehouse.manage')
     ->name('inventory.web.warehouses.store');
-Route::delete('/warehouses/{warehouse}', [InventoryWebController::class, 'destroyWarehouse'])
+
+Route::get('/warehouses/{warehouse}/edit', [WarehousePageController::class, 'edit'])
     ->whereUuid('warehouse')
     ->middleware('can:inventory.warehouse.manage')
-    ->name('inventory.web.warehouses.destroy');
+    ->name('inventory.web.warehouses.edit');
 
 Route::patch('/warehouses/{warehouse}', [WarehousePageController::class, 'update'])
     ->whereUuid('warehouse')
@@ -52,6 +60,11 @@ Route::post('/warehouses/{warehouse}/archive', [WarehousePageController::class, 
     ->whereUuid('warehouse')
     ->middleware('can:inventory.warehouse.manage')
     ->name('inventory.web.warehouses.archive');
+
+Route::delete('/warehouses/{warehouse}', [InventoryWebController::class, 'destroyWarehouse'])
+    ->whereUuid('warehouse')
+    ->middleware('can:inventory.warehouse.manage')
+    ->name('inventory.web.warehouses.destroy');
 
 Route::get('/alerts', [AlertPageController::class, 'index'])
     ->middleware('can:inventory.stock.read')
@@ -110,4 +123,3 @@ Route::post('/forecast/receipts/{receipt}/cancel', [ForecastPageController::clas
     ->whereUuid('receipt')
     ->middleware('can:inventory.movement.create')
     ->name('inventory.web.forecast.receipts.cancel');
-
