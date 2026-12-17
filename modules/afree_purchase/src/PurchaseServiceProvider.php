@@ -28,5 +28,6 @@ final class PurchaseServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         $this->loadMigrationsFrom(__DIR__.'/../migrations');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'afree_purchase');
     }
 }

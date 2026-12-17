@@ -91,7 +91,12 @@
                             @if ($opportunity->partner_id === null)
                                 <div class="form-field">
                                     <label for="win-partner">{{ __('crm::ui.opportunities.form.partner_id') }}</label>
-                                    <input id="win-partner" name="partner_id" type="text" required pattern="[0-9a-fA-F-]{36}" value="{{ old('partner_id') }}">
+                                    <select id="win-partner" name="partner_id" required>
+                                        <option value="">{{ __('crm::ui.opportunities.form.partner_choose') }}</option>
+                                        @foreach ($customers as $customer)
+                                            <option value="{{ $customer->id }}" @selected((string) old('partner_id') === $customer->id)>{{ $customer->name }}</option>
+                                        @endforeach
+                                    </select>
                                     @error('partner_id')
                                         <p class="field-error" role="alert">{{ $message }}</p>
                                     @enderror

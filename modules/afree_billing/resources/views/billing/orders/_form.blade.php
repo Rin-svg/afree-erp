@@ -10,7 +10,12 @@
 
     <div class="form-field">
         <label for="order-supplier">{{ __('billing::ui.orders.form.supplier_id') }}</label>
-        <input id="order-supplier" name="supplier_id" type="text" pattern="[0-9a-fA-F-]{36}" required value="{{ old('supplier_id', $order->supplier_id ?? '') }}" aria-describedby="order-supplier-hint" aria-invalid="{{ $errors->has('supplier_id') ? 'true' : 'false' }}">
+        <select id="order-supplier" name="supplier_id" required aria-describedby="order-supplier-hint" aria-invalid="{{ $errors->has('supplier_id') ? 'true' : 'false' }}">
+            <option value="">{{ __('billing::ui.orders.form.supplier_choose') }}</option>
+            @foreach ($suppliers as $supplier)
+                <option value="{{ $supplier->id }}" @selected((string) old('supplier_id', $order->supplier_id ?? '') === $supplier->id)>{{ $supplier->name }}</option>
+            @endforeach
+        </select>
         <p id="order-supplier-hint" class="field-hint">{{ __('billing::ui.orders.form.supplier_hint') }}</p>
         @error('supplier_id')
             <p class="field-error" role="alert">{{ $message }}</p>

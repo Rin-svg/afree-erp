@@ -6,6 +6,9 @@ namespace Afree\Sales\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
+use Afree\Catalog\Contracts\Services\ProductQuery;
+use Afree\Inventory\Contracts\WarehouseDirectory;
+use Afree\Partners\Contracts\PartnerDirectory;
 use Afree\Sales\Application\AddOrderLine;
 use Afree\Sales\Application\CancelOrder;
 use Afree\Sales\Application\CreateOrder;
@@ -72,6 +75,7 @@ final class OrderWebController
         Navigation $navigation,
         Authorizer $authorizer,
         SalesAmounts $amounts,
+        PartnerDirectory $partners,
     ): View {
         /** @var view-string $view */
         $view = 'sales::orders.create';
@@ -81,6 +85,7 @@ final class OrderWebController
             'abilities' => $this->abilities($request, $authorizer),
             'order' => null,
             'defaultCurrency' => $amounts->defaultCurrency(),
+            'customers' => $partners->searchCustomers(null, 100),
         ]);
     }
 
@@ -116,6 +121,8 @@ final class OrderWebController
         SalesRecords $records,
         Navigation $navigation,
         Authorizer $authorizer,
+        ProductQuery $products,
+        ?WarehouseDirectory $warehouses = null,
     ): View {
         try {
             $found = $getOrder($order);
@@ -136,6 +143,8 @@ final class OrderWebController
             'lines' => $lines,
             'deliverableLines' => $lines->filter(static fn (SalesOrderLine $line): bool => ! $line->isFullyDelivered())->values(),
             'deliveries' => $abilities['deliveries_read'] ? $records->deliveries($found) : collect(),
+            'products' => $products->search(null, 100),
+            'warehouses' => $warehouses?->all() ?? [],
         ]);
     }
 
@@ -145,6 +154,7 @@ final class OrderWebController
         GetOrder $getOrder,
         Navigation $navigation,
         Authorizer $authorizer,
+        PartnerDirectory $partners,
     ): View|RedirectResponse {
         try {
             $found = $getOrder($order);
@@ -166,6 +176,7 @@ final class OrderWebController
             'abilities' => $this->abilities($request, $authorizer),
             'order' => $found,
             'defaultCurrency' => $found->currency,
+            'customers' => $partners->searchCustomers(null, 100),
         ]);
     }
 

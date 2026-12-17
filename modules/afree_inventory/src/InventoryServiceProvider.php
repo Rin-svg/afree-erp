@@ -8,8 +8,10 @@ use Afree\Base\Contracts\Modules\ModuleServiceProvider;
 use Afree\Inventory\Application\Adjustments\StockLevels;
 use Afree\Inventory\Application\Adjustments\StockMovements;
 use Afree\Inventory\Application\Alerts\AvailableStock;
+use Afree\Inventory\Contracts\WarehouseDirectory;
 use Afree\Inventory\Domain\Reservations\StockLedger;
 use Afree\Inventory\Infrastructure\EloquentStockLedger;
+use Afree\Inventory\Infrastructure\EloquentWarehouseDirectory;
 use Afree\Inventory\Infrastructure\Stock\AdjustmentMovements;
 use Afree\Inventory\Infrastructure\Stock\AvailableStockFromTable;
 use Afree\Inventory\Infrastructure\Stock\StockLevelsFromTable;
@@ -24,6 +26,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(StockLedger::class, EloquentStockLedger::class);
+        $this->app->bind(WarehouseDirectory::class, EloquentWarehouseDirectory::class);
 
         // Adjustments and stock alerts read and change the real stock (leandrafouda72).
         $this->app->bind(StockLevels::class, StockLevelsFromTable::class);

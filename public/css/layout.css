@@ -62,6 +62,7 @@ a:focus-visible { outline: 3px solid #b68da9; outline-offset: 3px; }
 .launcher-heading { margin: 0 auto 30px; text-align: center; }
 .launcher-heading h2 { margin: 0; color: #171d2b; font-size: 24px; font-weight: 650; letter-spacing: -.035em; }
 .launcher-heading p { margin: 8px 0 0; color: #77727b; font-size: 12px; }
+.content-dashboard .launcher-section { margin-right: 0; margin-left: 0; }
 .content-dashboard .launcher-section .module-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 1120px; margin: 0 auto; gap: 27px 14px; }
 .content-dashboard .launcher-section .module-card { min-height: 145px; align-items: center; gap: 13px; padding: 8px 5px 12px; border: 0; text-align: center; }
 .content-dashboard .launcher-section .module-card:hover { border: 0; background: transparent; box-shadow: none; }

@@ -36,8 +36,21 @@ final class PartnerDirectoryLookup implements PartnerDirectory
 
     public function searchCustomers(?string $term = null, int $limit = 25): array
     {
+        return $this->searchByFlag('is_customer', $term, $limit);
+    }
+
+    public function searchSuppliers(?string $term = null, int $limit = 25): array
+    {
+        return $this->searchByFlag('is_supplier', $term, $limit);
+    }
+
+    /**
+     * @return list<PartnerSummary>
+     */
+    private function searchByFlag(string $flag, ?string $term, int $limit): array
+    {
         $query = Partner::query()
-            ->where('is_customer', true)
+            ->where($flag, true)
             ->where('status', 'active')
             ->orderBy('name')
             ->orderBy('id')
