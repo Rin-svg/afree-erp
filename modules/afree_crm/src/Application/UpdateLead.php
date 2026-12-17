@@ -18,12 +18,14 @@ use Illuminate\Database\ConnectionInterface;
  */
 final class UpdateLead
 {
-    private const array EDITABLE = ['name', 'company_name', 'email', 'phone', 'source', 'status', 'notes'];
+    private const array EDITABLE = ['name', 'company_name', 'email', 'phone', 'source', 'status', 'notes', 'owner_user_id'];
 
     public function __construct(
         private readonly ConnectionInterface $database,
         private readonly CrmRecords $records,
         private readonly AuditTrail $audit,
+        private readonly CrmUsers $users,
+        private readonly CrmNotifier $notifier,
     ) {}
 
     /** @param array<string, mixed> $data validated input (partial) */
@@ -50,11 +52,20 @@ final class UpdateLead
                 unset($changes['status']);
             }
 
+            if (array_key_exists('owner_user_id', $changes)) {
+                $changes['owner_user_id'] = $this->users->resolve($changes['owner_user_id']);
+            }
+
             $before = $lead->only(array_keys($changes));
             $lead->fill($changes);
 
             if ($lead->isDirty()) {
+                $ownerChanged = $lead->isDirty('owner_user_id');
                 $lead->save();
+
+                if ($ownerChanged) {
+                    $this->notifier->leadAssigned($lead);
+                }
 
                 $this->audit->record('crm.lead.updated', 'afreecrm_lead', $lead->id, [
                     'before' => $before,

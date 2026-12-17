@@ -11,8 +11,9 @@ use Afree\Crm\Domain\CrmInvalid;
 
 /**
  * Turns user input into a Money value: decimal strings only, two decimals at
- * most, never negative. Without an explicit currency, the CRM default
- * currency (module setting "default_currency", XAF otherwise) applies.
+ * most, never negative. The MVP works in a single currency (multi-currency is
+ * out of scope): every amount uses the CRM default currency, module setting
+ * "default_currency" (XAF otherwise); another currency is refused.
  */
 final class AmountParser
 {
@@ -32,7 +33,13 @@ final class AmountParser
     /** @throws CrmInvalid */
     public function parse(mixed $amount, mixed $currency): Money
     {
-        $currency = is_string($currency) && $currency !== '' ? $currency : $this->defaultCurrency();
+        $default = $this->defaultCurrency();
+
+        if (is_string($currency) && $currency !== '' && strtoupper(trim($currency)) !== $default) {
+            throw CrmInvalid::foreignCurrency(strtoupper(trim($currency)), $default);
+        }
+
+        $currency = $default;
         $amount = $amount === null || $amount === '' ? '0' : $amount;
 
         if (! is_string($amount) && ! is_int($amount) && ! is_float($amount)) {

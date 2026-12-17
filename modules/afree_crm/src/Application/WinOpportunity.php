@@ -27,6 +27,7 @@ final class WinOpportunity
         private readonly CustomerCheck $customers,
         private readonly EventPublisher $events,
         private readonly AuditTrail $audit,
+        private readonly CrmNotifier $notifier,
     ) {}
 
     public function __invoke(string $opportunityId, ?string $partnerId = null): Opportunity
@@ -60,6 +61,8 @@ final class WinOpportunity
                 'before' => $before,
                 'after' => $opportunity->only(['stage', 'probability', 'partner_id']),
             ]);
+
+            $this->notifier->opportunityClosed($opportunity);
 
             return $opportunity;
         });

@@ -125,6 +125,7 @@ return [
             'stage' => 'Stage',
             'amount' => 'Amount',
             'currency' => 'Currency',
+            'currency_hint' => 'One currency for the whole organization (multi-currency is out of the MVP scope).',
             'probability' => 'Probability (%)',
             'probability_hint' => 'Leave empty to use the default probability of the stage.',
             'expected_close_date' => 'Expected close date',
@@ -166,6 +167,8 @@ return [
             'lose_submit' => 'Mark as lost',
             'lose_confirm' => 'Mark this opportunity as lost? This action cannot be undone.',
             'reason' => 'Reason',
+            'quote_prepared' => 'A draft quote is prepared automatically for this customer in the Sales module.',
+            'open_quotes' => 'View quotes',
         ],
     ],
     'activities' => [
@@ -186,6 +189,8 @@ return [
         'due_on' => 'Due on :date',
         'overdue' => 'Overdue',
         'pending' => 'To do',
+        'assignee' => 'Assigned to',
+        'assigned_to' => 'For :name',
     ],
     'status' => [
         'new' => 'New',
@@ -226,6 +231,7 @@ return [
         'page' => 'Page :current of :last',
         'not_provided' => 'Not provided',
         'unknown_partner' => 'Customer not found',
+        'owner' => 'Owner',
     ],
     'messages' => [
         'lead_created' => 'The lead has been recorded.',

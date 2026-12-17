@@ -21,6 +21,8 @@ final class AddActivity
         private readonly ConnectionInterface $database,
         private readonly CrmRecords $records,
         private readonly AuditTrail $audit,
+        private readonly CrmUsers $users,
+        private readonly CrmNotifier $notifier,
     ) {}
 
     /** @param array<string, mixed> $data validated input */
@@ -31,11 +33,9 @@ final class AddActivity
                 throw CrmInvalid::activityTarget();
             }
 
-            if ($leadId !== null) {
-                $this->records->lead($leadId);
-            } else {
-                $this->records->opportunity((string) $opportunityId);
-            }
+            $about = $leadId !== null
+                ? $this->records->lead($leadId)->name
+                : $this->records->opportunity((string) $opportunityId)->title;
 
             $subject = trim((string) ($data['subject'] ?? ''));
 
@@ -54,11 +54,16 @@ final class AddActivity
                 'description' => $data['description'] ?? null,
                 'due_at' => $data['due_at'] ?? null,
                 'completed_at' => $done ? now() : null,
+                'assigned_user_id' => $this->users->resolve($data['assigned_user_id'] ?? null),
             ]);
 
             $this->audit->record('crm.activity.added', 'afreecrm_activity', $activity->id, [
-                'after' => $activity->only(['lead_id', 'opportunity_id', 'type', 'subject']),
+                'after' => $activity->only(['lead_id', 'opportunity_id', 'type', 'subject', 'assigned_user_id']),
             ]);
+
+            if (! $done) {
+                $this->notifier->activityAssigned($activity, $about);
+            }
 
             return $activity;
         });

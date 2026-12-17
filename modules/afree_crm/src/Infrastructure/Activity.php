@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property Carbon|null $due_at
  * @property Carbon|null $completed_at
+ * @property string|null $assigned_user_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -32,7 +33,7 @@ final class Activity extends Model
 
     protected $table = 'afreecrm_activity';
 
-    protected $fillable = ['lead_id', 'opportunity_id', 'type', 'subject', 'description', 'due_at', 'completed_at'];
+    protected $fillable = ['lead_id', 'opportunity_id', 'type', 'subject', 'description', 'due_at', 'completed_at', 'assigned_user_id'];
 
     protected $casts = [
         'due_at' => 'datetime',
@@ -57,6 +58,7 @@ final class Activity extends Model
             'due_at' => $this->due_at?->toIso8601String(),
             'completed_at' => $this->completed_at?->toIso8601String(),
             'is_overdue' => $this->isOverdue(),
+            'assigned_user_id' => $this->assigned_user_id,
             'created_at' => $this->created_at->toIso8601String(),
         ];
     }
