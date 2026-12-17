@@ -164,7 +164,12 @@
                         <div class="billing-form-grid">
                             <div class="form-field">
                                 <label for="line-product">{{ __('billing::ui.lines.product_id') }}</label>
-                                <input id="line-product" name="product_id" type="text" pattern="[0-9a-fA-F-]{36}" required value="{{ old('product_id') }}" aria-describedby="line-product-hint">
+                                <select id="line-product" name="product_id" required aria-describedby="line-product-hint">
+                                    <option value="">{{ __('billing::ui.lines.product_choose') }}</option>
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->id }}" @selected((string) old('product_id') === $product->id)>{{ $product->sku }} — {{ $product->name }}</option>
+                                    @endforeach
+                                </select>
                                 <p id="line-product-hint" class="field-hint">{{ __('billing::ui.lines.product_hint') }}</p>
                                 @error('product_id')
                                     <p class="field-error" role="alert">{{ $message }}</p>
