@@ -27,6 +27,8 @@ final class CreateOpportunity
         private readonly AmountParser $amounts,
         private readonly EventPublisher $events,
         private readonly AuditTrail $audit,
+        private readonly CrmUsers $users,
+        private readonly CrmNotifier $notifier,
     ) {}
 
     /** @param array<string, mixed> $data validated input */
@@ -42,8 +44,11 @@ final class CreateOpportunity
             $leadId = is_string($data['lead_id'] ?? null) && $data['lead_id'] !== '' ? $data['lead_id'] : null;
             $partnerId = is_string($data['partner_id'] ?? null) && $data['partner_id'] !== '' ? $data['partner_id'] : null;
 
+            $ownerRequest = $data['owner_user_id'] ?? null;
+
             if ($leadId !== null) {
                 $lead = $this->records->lead($leadId);
+                $ownerRequest = is_string($ownerRequest) && $ownerRequest !== '' ? $ownerRequest : $lead->owner_user_id;
 
                 if ($lead->status === LeadStatus::Disqualified->value) {
                     throw CrmInvalid::leadNotOpen($lead->id);
@@ -79,6 +84,7 @@ final class CreateOpportunity
                 'probability' => $probability,
                 'expected_close_date' => $data['expected_close_date'] ?? null,
                 'notes' => $data['notes'] ?? null,
+                'owner_user_id' => $this->users->resolve($ownerRequest),
             ]);
 
             $this->events->publish(new OpportunityCreated(
@@ -99,8 +105,11 @@ final class CreateOpportunity
                     'amount' => $money->amount(),
                     'currency' => $money->currency(),
                     'probability' => $probability,
+                    'owner_user_id' => $opportunity->owner_user_id,
                 ],
             ]);
+
+            $this->notifier->opportunityAssigned($opportunity);
 
             return $opportunity;
         });

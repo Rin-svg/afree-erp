@@ -27,6 +27,7 @@ final class CrmRules
             'source' => ['sometimes', 'string', Rule::in(LeadSource::values())],
             'status' => ['sometimes', 'string', Rule::in(LeadStatus::openValues())],
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'owner_user_id' => ['sometimes', 'nullable', 'uuid'],
         ];
     }
 
@@ -43,6 +44,7 @@ final class CrmRules
             'probability' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100'],
             'expected_close_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'owner_user_id' => ['sometimes', 'nullable', 'uuid'],
         ];
     }
 
@@ -73,6 +75,7 @@ final class CrmRules
             'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'due_at' => ['sometimes', 'nullable', 'date'],
             'completed' => ['sometimes', 'boolean'],
+            'assigned_user_id' => ['sometimes', 'nullable', 'uuid'],
         ];
     }
 }

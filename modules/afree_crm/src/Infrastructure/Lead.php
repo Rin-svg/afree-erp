@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $partner_id
  * @property Carbon|null $converted_at
  * @property string|null $disqualified_reason
+ * @property string|null $owner_user_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -37,7 +38,7 @@ final class Lead extends Model
 
     protected $fillable = [
         'name', 'company_name', 'email', 'phone', 'source', 'status', 'notes',
-        'partner_id', 'converted_at', 'disqualified_reason',
+        'partner_id', 'converted_at', 'disqualified_reason', 'owner_user_id',
     ];
 
     protected $casts = [
@@ -64,6 +65,7 @@ final class Lead extends Model
             'partner_id' => $this->partner_id,
             'converted_at' => $this->converted_at?->toIso8601String(),
             'disqualified_reason' => $this->disqualified_reason,
+            'owner_user_id' => $this->owner_user_id,
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];

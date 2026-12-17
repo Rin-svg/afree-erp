@@ -44,6 +44,7 @@
             <section class="crm-panel" aria-labelledby="lead-information-title">
                 <h2 id="lead-information-title">{{ __('crm::ui.leads.show.information') }}</h2>
                 <dl class="crm-details">
+                    <div><dt>{{ __('crm::ui.common.owner') }}</dt><dd>{{ $users[$lead->owner_user_id]['name'] ?? __('crm::ui.common.not_provided') }}</dd></div>
                     <div><dt>{{ __('crm::ui.leads.form.email') }}</dt><dd>{{ $lead->email ?? __('crm::ui.common.not_provided') }}</dd></div>
                     <div><dt>{{ __('crm::ui.leads.form.phone') }}</dt><dd>{{ $lead->phone ?? __('crm::ui.common.not_provided') }}</dd></div>
                     <div><dt>{{ __('crm::ui.leads.form.notes') }}</dt><dd class="crm-prewrap">{{ $lead->notes ?? __('crm::ui.common.not_provided') }}</dd></div>

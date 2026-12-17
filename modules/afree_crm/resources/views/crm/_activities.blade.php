@@ -18,6 +18,9 @@
                                 <p>{{ $activity->description }}</p>
                             @endif
                             <p class="crm-timeline-meta">
+                                @if (isset($users[$activity->assigned_user_id]))
+                                    <span class="crm-badge">{{ __('crm::ui.activities.assigned_to', ['name' => $users[$activity->assigned_user_id]['name']]) }}</span>
+                                @endif
                                 @if ($activity->completed_at)
                                     {{ __('crm::ui.activities.done_on', ['date' => $activity->completed_at->format('d/m/Y H:i')]) }}
                                 @elseif ($activity->due_at)
@@ -63,6 +66,7 @@
                             @endforeach
                         </select>
                     </div>
+                    @include('crm::crm._owner_select', ['id' => 'activity-assignee', 'name' => 'assigned_user_id', 'label' => __('crm::ui.activities.assignee'), 'selected' => null])
                     <div class="form-field">
                         <label for="activity-due-at">{{ __('crm::ui.activities.due_at') }}</label>
                         <input id="activity-due-at" name="due_at" type="datetime-local" value="{{ old('due_at') }}">

@@ -77,6 +77,16 @@ final class CrmInvalid extends \DomainException
         return new self("Montant invalide : {$reason}");
     }
 
+    public static function foreignCurrency(string $currency, string $default): self
+    {
+        return new self("Devise {$currency} refusée : le CRM travaille dans une seule devise ({$default}), le multi-devises est hors du périmètre du MVP.");
+    }
+
+    public static function unknownUser(string $userId): self
+    {
+        return new self("L'utilisateur {$userId} n'est pas un utilisateur actif de votre organisation.");
+    }
+
     public static function activityTarget(): self
     {
         return new self('Une activité suit exactement un prospect ou une opportunité.');

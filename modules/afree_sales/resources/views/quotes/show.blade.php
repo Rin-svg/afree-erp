@@ -66,6 +66,18 @@
                     @if ($quote->cancel_reason)
                         <div><dt>{{ __('sales::ui.quotes.show.cancel_reason') }}</dt><dd>{{ $quote->cancel_reason }}</dd></div>
                     @endif
+                    @if ($quote->crm_opportunity_id)
+                        <div>
+                            <dt>{{ __('sales::ui.quotes.show.crm_opportunity') }}</dt>
+                            <dd>
+                                @if (\Illuminate\Support\Facades\Route::has('crm.opportunities.show'))
+                                    <a class="sales-link" href="{{ route('crm.opportunities.show', ['opportunity' => $quote->crm_opportunity_id]) }}">{{ __('sales::ui.quotes.show.crm_opportunity_link') }}</a>
+                                @else
+                                    {{ $quote->crm_opportunity_id }}
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
                     @if ($quote->converted_order_id)
                         <div>
                             <dt>{{ __('sales::ui.quotes.show.converted_order') }}</dt>

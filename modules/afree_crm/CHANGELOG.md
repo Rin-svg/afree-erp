@@ -5,6 +5,16 @@ Toutes les évolutions notables du module `afree_crm` sont consignées ici.
 ## [Non publié]
 
 ### Ajouté
+- Responsables : `owner_user_id` sur les prospects et les opportunités, `assigned_user_id` sur les activités, choisis parmi les utilisateurs actifs de l'organisation (contrat `AccountAdministration`), l'utilisateur courant par défaut ; sélection et affichage dans les écrans, champs de l'API.
+- Notifications par e-mail (contrat `NotificationSender`), après validation de la transaction et jamais à l'auteur de l'action : attribution d'un prospect, d'une opportunité ou d'une activité, opportunité gagnée ou perdue.
+- Lien avec les Ventes : la fiche d'une opportunité gagnée signale le devis brouillon préparé par `afree_sales` à partir de `crm.opportunity_won.v1`.
+
+### Modifié
+- Devise unique (périmètre MVP) : une devise différente de la devise du CRM (`default_currency`, `XAF` sinon) est refusée ; le champ devise des formulaires est en lecture seule.
+
+## 0.1.0 — 2026-12-15
+
+### Ajouté
 - Manifeste du module : dépendances `afree_base` et `afree_partners`, permissions `crm.*`, section de menu `/crm`, événements publiés et contrat public `OpportunityDirectory`.
 - Migrations des tables `afreecrm_lead`, `afreecrm_opportunity` et `afreecrm_activity`, préfixées et réversibles.
 - Domaine : statuts et origines des prospects, étapes du pipeline avec probabilités par défaut, types d'activité, exceptions métier (introuvable, clos, règle non respectée).

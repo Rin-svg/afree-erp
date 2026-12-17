@@ -101,7 +101,15 @@ Publiés : `sales.quote_created.v1`, `sales.quote_accepted.v1`,
 `sales.stock_reservation_requested.v1`, `sales.delivery_recorded.v1`.
 
 Écoutés : `inventory.stock_reserved.v1`,
-`inventory.stock_reservation_refused.v1`.
+`inventory.stock_reservation_refused.v1` et `crm.opportunity_won.v1`.
+
+Lien avec le CRM (dépendance facultative `afree_crm`) : quand une opportunité
+est gagnée, l'écouteur idempotent `PrepareQuoteFromWonOpportunity` prépare un
+devis brouillon pour son client, avec une note qui rappelle l'opportunité et
+son montant estimé. Le devis garde `crm_opportunity_id` (lien vers
+l'opportunité sur sa fiche) ; une opportunité ne donne jamais deux devis. Si
+le client a été archivé entre-temps, aucun devis n'est créé. Seul l'événement
+du CRM est utilisé : aucune classe ni table d'`afree_crm`.
 
 ## Interface web
 

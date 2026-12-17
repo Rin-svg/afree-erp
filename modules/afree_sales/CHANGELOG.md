@@ -1,5 +1,12 @@
 # Changelog
 
+## [Non publié]
+
+- Écoute de `crm.opportunity_won.v1` (dépendance facultative `afree_crm`) :
+  préparation d'un devis brouillon pour le client de l'opportunité gagnée,
+  avec la colonne `crm_opportunity_id` et un lien vers l'opportunité sur la
+  fiche du devis.
+
 ## 0.1.0 — 2026-12-16
 
 Première version du module `afree_sales`.

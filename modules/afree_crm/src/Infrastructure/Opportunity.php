@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property Carbon|null $closed_at
  * @property string|null $lost_reason
+ * @property string|null $owner_user_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -40,7 +41,7 @@ final class Opportunity extends Model
 
     protected $fillable = [
         'title', 'lead_id', 'partner_id', 'stage', 'amount', 'currency', 'probability',
-        'expected_close_date', 'notes', 'closed_at', 'lost_reason',
+        'expected_close_date', 'notes', 'closed_at', 'lost_reason', 'owner_user_id',
     ];
 
     protected $casts = [
@@ -85,6 +86,7 @@ final class Opportunity extends Model
             'notes' => $this->notes,
             'closed_at' => $this->closed_at?->toIso8601String(),
             'lost_reason' => $this->lost_reason,
+            'owner_user_id' => $this->owner_user_id,
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];

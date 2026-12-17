@@ -17,7 +17,7 @@ use Illuminate\Database\ConnectionInterface;
  */
 final class UpdateOpportunity
 {
-    private const array EDITABLE = ['title', 'partner_id', 'amount', 'currency', 'probability', 'expected_close_date', 'notes'];
+    private const array EDITABLE = ['title', 'partner_id', 'amount', 'currency', 'probability', 'expected_close_date', 'notes', 'owner_user_id'];
 
     public function __construct(
         private readonly ConnectionInterface $database,
@@ -25,6 +25,8 @@ final class UpdateOpportunity
         private readonly CustomerCheck $customers,
         private readonly AmountParser $amounts,
         private readonly AuditTrail $audit,
+        private readonly CrmUsers $users,
+        private readonly CrmNotifier $notifier,
     ) {}
 
     /** @param array<string, mixed> $data validated input (partial) */
@@ -64,7 +66,7 @@ final class UpdateOpportunity
             if (array_key_exists('amount', $changes) || array_key_exists('currency', $changes)) {
                 $money = $this->amounts->parse(
                     $changes['amount'] ?? $opportunity->money()->amount(),
-                    $changes['currency'] ?? $opportunity->currency,
+                    $changes['currency'] ?? null,
                 );
                 $changes['amount'] = $money->amount();
                 $changes['currency'] = $money->currency();
@@ -80,11 +82,20 @@ final class UpdateOpportunity
                 $changes['probability'] = $probability;
             }
 
+            if (array_key_exists('owner_user_id', $changes)) {
+                $changes['owner_user_id'] = $this->users->resolve($changes['owner_user_id']);
+            }
+
             $before = $this->snapshot($opportunity, array_keys($changes));
             $opportunity->fill($changes);
 
             if ($opportunity->isDirty()) {
+                $ownerChanged = $opportunity->isDirty('owner_user_id');
                 $opportunity->save();
+
+                if ($ownerChanged) {
+                    $this->notifier->opportunityAssigned($opportunity);
+                }
 
                 $this->audit->record('crm.opportunity.updated', 'afreecrm_opportunity', $opportunity->id, [
                     'before' => $before,
