@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Afree\Billing\Http\Web\BillingOrderWebController;
 use Afree\Billing\Http\Web\BillingInvoiceWebController;
+use Afree\Billing\Http\Web\BillingOrderWebController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [BillingOrderWebController::class, 'index'])

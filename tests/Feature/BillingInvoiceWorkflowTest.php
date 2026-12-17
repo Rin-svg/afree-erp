@@ -12,9 +12,9 @@ use Afree\Billing\Contracts\Events\InvoiceGenerated;
 use Afree\Billing\Contracts\Events\PaymentReceived;
 use Afree\Billing\Contracts\Events\SupplierInvoiceValidated;
 use Afree\Billing\Contracts\Events\SupplierPaymentMade;
+use Afree\Billing\Infrastructure\BillingInvoice;
 use Afree\Billing\Infrastructure\BillingOrder;
 use Afree\Billing\Infrastructure\BillingOrderLine;
-use Afree\Billing\Infrastructure\BillingInvoice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

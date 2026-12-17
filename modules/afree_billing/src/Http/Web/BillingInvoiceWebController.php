@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Afree\Billing\Http\Web;
 
 use Afree\Base\Contracts\Authorization\Authorizer;
-use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Base\Contracts\Money\Money;
+use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Billing\Application\BillingAmounts;
 use Afree\Billing\Application\CreateInvoice;
 use Afree\Billing\Application\InvoiceRecords;

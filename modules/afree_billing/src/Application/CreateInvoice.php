@@ -78,7 +78,7 @@ final class CreateInvoice
     {
         $order = $this->records->order($orderId, lock: true);
 
-        if (! in_array($order->status, ['approved', 'received', 'closed'], true)) {
+        if (!in_array($order->status, ['approved', 'received', 'closed'], true)) {
             throw BillingConflict::order($order->id, $order->status, 'invoice');
         }
 
@@ -134,7 +134,7 @@ final class CreateInvoice
             throw BillingInvalid::invoiceSourceUnavailable($orderId);
         }
 
-        if (! in_array($basis, ['delivered', 'ordered'], true)) {
+        if (!in_array($basis, ['delivered', 'ordered'], true)) {
             throw BillingInvalid::invalidAmount('la base de facturation doit être « delivered » ou « ordered ».');
         }
 
