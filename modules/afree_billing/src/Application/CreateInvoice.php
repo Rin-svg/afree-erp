@@ -33,8 +33,7 @@ final class CreateInvoice
         private readonly PartnerDirectory $partners,
         private readonly DocumentNumberer $numberer,
         private readonly AuditTrail $audit,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array{source_type: string, source_order_id: string, due_on: string, quantity_basis?: string, notes?: string|null}  $data
@@ -78,13 +77,13 @@ final class CreateInvoice
     {
         $order = $this->records->order($orderId, lock: true);
 
-        if (!in_array($order->status, ['approved', 'received', 'closed'], true)) {
+        if (! in_array($order->status, ['approved', 'received', 'closed'], true)) {
             throw BillingConflict::order($order->id, $order->status, 'invoice');
         }
 
         $supplier = $this->partners->lookup($order->supplier_id);
 
-        if ($supplier === null || !$supplier->isSupplier || $supplier->status !== 'active') {
+        if ($supplier === null || ! $supplier->isSupplier || $supplier->status !== 'active') {
             throw BillingInvalid::unknownSupplier($order->supplier_id);
         }
 
@@ -130,11 +129,11 @@ final class CreateInvoice
     {
         $order = $this->salesOrders->lookup($orderId);
 
-        if ($order === null || !$order->isConfirmed()) {
+        if ($order === null || ! $order->isConfirmed()) {
             throw BillingInvalid::invoiceSourceUnavailable($orderId);
         }
 
-        if (!in_array($basis, ['delivered', 'ordered'], true)) {
+        if (! in_array($basis, ['delivered', 'ordered'], true)) {
             throw BillingInvalid::invalidAmount('la base de facturation doit être « delivered » ou « ordered ».');
         }
 
@@ -208,8 +207,7 @@ final class CreateInvoice
         string $basis,
         array $lines,
         array $data,
-    ): BillingInvoice
-    {
+    ): BillingInvoice {
         $subtotal = Money::zero($currency);
         $taxTotal = Money::zero($currency);
         $priced = [];
