@@ -91,6 +91,35 @@ final class PartnerContractEventsTest extends TestCase
         $this->assertSame([], $context->runAs($globex, static fn (): array => $directory->searchCustomers('Ndiaye')));
     }
 
+    public function test_supplier_search_only_returns_active_suppliers_of_the_current_organization(): void
+    {
+        $this->createPartnerViaApi(['name' => 'Client SARL']);
+        $this->withToken($this->token)->postJson('/api/v1/partners', [
+            'name' => 'Grossiste Mvondo', 'is_customer' => false, 'is_supplier' => true,
+        ])->assertCreated();
+        $this->forgetAuthentication();
+        $supplierId = (string) DB::table('afreepartners_partner')->where('name', 'Grossiste Mvondo')->value('id');
+        $archivedId = (string) $this->withToken($this->token)->postJson('/api/v1/partners', [
+            'name' => 'Ancien fournisseur', 'is_customer' => false, 'is_supplier' => true,
+        ])->assertCreated()->json('data.id');
+        $this->forgetAuthentication();
+        $this->withToken($this->token)->postJson("/api/v1/partners/{$archivedId}/archive")->assertOk();
+        $this->forgetAuthentication();
+
+        $directory = $this->app->make(PartnerDirectory::class);
+        $context = $this->app->make(OrganizationContext::class);
+
+        $suppliers = $context->runAs($this->acme, static fn (): array => $directory->searchSuppliers(null, 100));
+
+        $this->assertCount(1, $suppliers);
+        $this->assertSame($supplierId, $suppliers[0]->id);
+        $this->assertTrue($suppliers[0]->isSupplier);
+        $this->assertSame([], $context->runAs($this->acme, static fn (): array => $directory->searchSuppliers('inconnu')));
+
+        $globex = $this->createOrganization('Globex');
+        $this->assertSame([], $context->runAs($globex, static fn (): array => $directory->searchSuppliers(null, 100)));
+    }
+
     public function test_created_updated_and_archived_events_are_published_after_commit(): void
     {
         $events = EventPublisherFake::install($this->app);
@@ -120,11 +149,13 @@ final class PartnerContractEventsTest extends TestCase
         $events->assertNothingPublished();
     }
 
-    private function createPartnerViaApi(): string
+    /** @param array<string, mixed> $overrides */
+    private function createPartnerViaApi(array $overrides = []): string
     {
         $id = (string) $this->withToken($this->token)->postJson('/api/v1/partners', [
             'name' => 'Société Ndiaye SARL',
             'is_customer' => true,
+            ...$overrides,
         ])->assertCreated()->json('data.id');
 
         $this->forgetAuthentication();
