@@ -139,6 +139,58 @@
         @endif
     </section>
 
+    <section class="inv-panel al-panel-gap" aria-labelledby="fc-business-title">
+        <header class="inv-panel-heading">
+            <div>
+                <h2 id="fc-business-title">Prévision issue des commandes et des achats</h2>
+                <p>Vue globale par produit : demande client, approvisionnements en cours et disponible prévisionnel.</p>
+            </div>
+        </header>
+
+        @if ($businessForecast === [])
+            <div class="inv-empty">
+                <span class="inv-empty-mark" aria-hidden="true">◫</span>
+                <p>Aucune commande client ni aucun achat en cours.</p>
+            </div>
+        @else
+            <div class="inv-table-wrapper">
+                <table class="inv-table">
+                    <caption class="inv-visually-hidden">Prévision globale issue des commandes et des achats</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Produit</th>
+                            <th scope="col" class="inv-align-right">Commandée</th>
+                            <th scope="col" class="inv-align-right">Achetée</th>
+                            <th scope="col" class="inv-align-right">Disponible</th>
+                            <th scope="col" class="inv-align-right">Seuil</th>
+                            <th scope="col" class="inv-align-right">Prévisionnel</th>
+                            <th scope="col">Alerte</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($businessForecast as $line)
+                            <tr>
+                                <td><span class="inv-id" title="{{ $line['product_id'] }}">{{ substr($line['product_id'], 0, 8) }}</span></td>
+                                <td class="inv-align-right inv-quantity">{{ $line['quantity_ordered'] }}</td>
+                                <td class="inv-align-right inv-quantity">{{ $line['quantity_purchased'] }}</td>
+                                <td class="inv-align-right inv-quantity">{{ $line['quantity_available'] }}</td>
+                                <td class="inv-align-right inv-quantity">{{ $line['threshold'] ?? '—' }}</td>
+                                <td class="inv-align-right inv-quantity">{{ $line['forecast_available'] }}</td>
+                                <td>
+                                    @if ($line['below_threshold'])
+                                        <span class="inv-badge is-refused">Sous le seuil</span>
+                                    @else
+                                        <span class="inv-badge is-confirmed">OK</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
     <section class="inv-panel al-panel-gap" aria-labelledby="fc-receipts-title">
         <header class="inv-panel-heading">
             <div>

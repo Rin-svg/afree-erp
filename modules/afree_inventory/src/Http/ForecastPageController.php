@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Afree\Inventory\Http;
 
 use Afree\Base\Contracts\Navigation\Navigation;
+use Afree\Inventory\Application\Forecast\StockForecast;
 use Afree\Inventory\Application\Receipts\CancelExpectedReceipt;
 use Afree\Inventory\Application\Receipts\CreateExpectedReceipt;
 use Afree\Inventory\Application\Receipts\ReceiveExpectedReceipt;
@@ -31,7 +32,7 @@ final class ForecastPageController
 {
     private const string PAGE_URL = '/inventory/forecast';
 
-    public function index(Request $request, Navigation $navigation): View
+    public function index(Request $request, Navigation $navigation, StockForecast $stockForecast): View
     {
         $user = $request->user();
 
@@ -128,6 +129,7 @@ final class ForecastPageController
         return view($view, [
             'navigation' => $navigation->for($user),
             'forecast' => $forecast,
+            'businessForecast' => $stockForecast->all(),
             'pending' => $pending,
             'recent' => $recent,
             'names' => $names,
