@@ -27,6 +27,8 @@ final class EloquentStockQuery implements StockQuery
         'l.warehouse_id',
         'l.quantity_on_hand',
         'l.quantity_reserved',
+        'w.code as warehouse_code',
+        'w.name as warehouse_name',
     ];
 
     public function __construct(
@@ -88,6 +90,8 @@ final class EloquentStockQuery implements StockQuery
             warehouseId: (string) $row->warehouse_id,
             quantityOnHand: (string) $row->quantity_on_hand,
             quantityReserved: (string) $row->quantity_reserved,
+            warehouseCode: $row->warehouse_code === null ? null : (string) $row->warehouse_code,
+            warehouseName: $row->warehouse_name === null ? null : (string) $row->warehouse_name,
         );
     }
 

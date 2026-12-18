@@ -97,8 +97,9 @@
                         @else
                             <dl class="catalog-details">
                                 @foreach ($stockLevels as $level)
+                                    @php($warehouseLabel = $level->warehouseName !== null ? ($level->warehouseCode !== null ? $level->warehouseCode.' — ' : '').$level->warehouseName : substr($level->warehouseId, 0, 8))
                                     <div>
-                                        <dt>Entrepôt {{ substr($level->warehouseId, 0, 8) }}</dt>
+                                        <dt>Entrepôt {{ $warehouseLabel }}</dt>
                                         <dd>Disponible : {{ $level->availableQuantity() }} · Physique : {{ $level->quantityOnHand }} · Réservé : {{ $level->quantityReserved }}</dd>
                                     </div>
                                 @endforeach

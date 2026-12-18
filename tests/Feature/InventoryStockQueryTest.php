@@ -88,6 +88,25 @@ final class InventoryStockQueryTest extends TestCase
         });
     }
 
+    public function test_levels_of_expose_the_warehouse_code_and_name(): void
+    {
+        $warehouse = $this->createWarehouse($this->acme, 'MAIN');
+
+        $this->createLevel($this->acme, $this->rice, $warehouse, '8.000', '2.000');
+        DB::table('inventory_warehouses')->where('id', $warehouse)->update(['name' => 'Entrepot principal']);
+
+        $rice = $this->rice;
+        $levels = $this->inOrganization(
+            $this->acme,
+            fn (): array => $this->app->make(StockQuery::class)->levelsOf($rice),
+        );
+
+        $this->assertCount(1, $levels);
+        $this->assertSame('MAIN', $levels[0]->warehouseCode);
+        $this->assertSame('Entrepot principal', $levels[0]->warehouseName);
+        $this->assertSame('6.000', $levels[0]->availableQuantity());
+    }
+
     public function test_available_quantity_never_goes_below_zero(): void
     {
         $warehouse = $this->createWarehouse($this->acme, 'MAIN');

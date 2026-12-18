@@ -32,6 +32,11 @@ $level = $this->stockQuery->levelOf($productId, $warehouseId);  // ?StockLevelSu
 `EloquentStockQuery` lit `inventory_stock_levels` joint aux entrepôts non supprimés
 (`inventory_warehouses.deleted_at IS NULL`), filtrés sur l'organisation courante.
 
+`StockLevelSummary` porte aussi `warehouseCode` et `warehouseName` (facultatifs, null
+dans les faux de test). Ils servent seulement à l'affichage : la fiche produit du
+Catalogue montre « Entrepôt MAIN — Entrepot principal » au lieu de l'identifiant.
+Les quantités et `availableQuantity()` ne changent pas.
+
 ## Écrire le stock depuis un autre module
 
 ```php
