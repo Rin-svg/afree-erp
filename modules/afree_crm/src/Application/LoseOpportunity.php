@@ -22,6 +22,7 @@ final class LoseOpportunity
         private readonly CrmRecords $records,
         private readonly EventPublisher $events,
         private readonly AuditTrail $audit,
+        private readonly CrmNotifier $notifier,
     ) {}
 
     public function __invoke(string $opportunityId, string $reason): Opportunity
@@ -52,6 +53,8 @@ final class LoseOpportunity
                 'before' => $before,
                 'after' => [...$opportunity->only(['stage', 'probability']), 'lost_reason' => $reason],
             ]);
+
+            $this->notifier->opportunityClosed($opportunity);
 
             return $opportunity;
         });

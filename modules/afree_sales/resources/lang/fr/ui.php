@@ -57,6 +57,7 @@ return [
         'refused' => 'Refusée',
     ],
     'quotes' => [
+        'from_crm_notes' => 'Devis préparé automatiquement depuis l’opportunité CRM gagnée « :title » (montant estimé : :amount). Ajoutez les lignes avant de l’envoyer.',
         'index' => [
             'title' => 'Devis',
             'heading' => 'Devis clients',
@@ -110,6 +111,8 @@ return [
             'tax_total' => 'TVA',
             'total' => 'Total TTC',
             'converted_order' => 'Commande créée',
+            'crm_opportunity' => 'Opportunité CRM d’origine',
+            'crm_opportunity_link' => 'Voir l’opportunité gagnée',
             'edit' => 'Modifier',
             'back' => 'Retour aux devis',
             'read_only' => 'Ce devis n’est plus modifiable à ce statut : ses informations sont en lecture seule.',

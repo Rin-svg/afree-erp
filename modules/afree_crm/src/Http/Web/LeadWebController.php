@@ -8,6 +8,7 @@ use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Crm\Application\ConvertLead;
 use Afree\Crm\Application\CreateLead;
+use Afree\Crm\Application\CrmUsers;
 use Afree\Crm\Application\DisqualifyLead;
 use Afree\Crm\Application\GetLead;
 use Afree\Crm\Application\ListActivities;
@@ -61,7 +62,7 @@ final class LeadWebController
         ]);
     }
 
-    public function create(Request $request, Navigation $navigation, Authorizer $authorizer): View
+    public function create(Request $request, Navigation $navigation, Authorizer $authorizer, CrmUsers $users): View
     {
         /** @var view-string $view */
         $view = 'crm::crm.leads.create';
@@ -70,6 +71,8 @@ final class LeadWebController
             'navigation' => $this->navigation($request, $navigation),
             'abilities' => $this->abilities($request, $authorizer),
             'lead' => null,
+            'users' => $users->active(),
+            'currentUserId' => $users->currentUserId(),
         ]);
     }
 
@@ -97,6 +100,7 @@ final class LeadWebController
         Navigation $navigation,
         Authorizer $authorizer,
         PartnerDirectory $partners,
+        CrmUsers $users,
     ): View {
         try {
             $found = $getLead($lead);
@@ -119,6 +123,8 @@ final class LeadWebController
             'opportunities' => $opportunities,
             'activities' => $abilities['activities_read'] || $abilities['activities_manage'] ? $listActivities->forLead($found->id) : collect(),
             'partners' => $this->partners($partners, [$found->partner_id, ...$opportunities->pluck('partner_id')]),
+            'users' => $users->active(),
+            'currentUserId' => $users->currentUserId(),
         ]);
     }
 
@@ -128,6 +134,7 @@ final class LeadWebController
         GetLead $getLead,
         Navigation $navigation,
         Authorizer $authorizer,
+        CrmUsers $users,
     ): View|RedirectResponse {
         try {
             $found = $getLead($lead);
@@ -148,6 +155,8 @@ final class LeadWebController
             'navigation' => $this->navigation($request, $navigation),
             'abilities' => $this->abilities($request, $authorizer),
             'lead' => $found,
+            'users' => $users->active(),
+            'currentUserId' => $users->currentUserId(),
         ]);
     }
 

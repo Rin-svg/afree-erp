@@ -8,6 +8,7 @@ use Afree\Base\Contracts\Authorization\Authorizer;
 use Afree\Base\Contracts\Navigation\Navigation;
 use Afree\Crm\Application\AmountParser;
 use Afree\Crm\Application\CreateOpportunity;
+use Afree\Crm\Application\CrmUsers;
 use Afree\Crm\Application\GetOpportunity;
 use Afree\Crm\Application\ListActivities;
 use Afree\Crm\Application\ListOpportunities;
@@ -68,7 +69,7 @@ final class OpportunityWebController
         ]);
     }
 
-    public function create(Request $request, Navigation $navigation, Authorizer $authorizer, AmountParser $amounts): View
+    public function create(Request $request, Navigation $navigation, Authorizer $authorizer, AmountParser $amounts, CrmUsers $users): View
     {
         $leadId = $request->query('lead');
         $lead = is_string($leadId) && preg_match('/^[0-9a-fA-F-]{36}$/', $leadId) === 1
@@ -84,6 +85,8 @@ final class OpportunityWebController
             'opportunity' => null,
             'lead' => $lead instanceof Lead ? $lead : null,
             'defaultCurrency' => $amounts->defaultCurrency(),
+            'users' => $users->active(),
+            'currentUserId' => $users->currentUserId(),
         ]);
     }
 
@@ -113,6 +116,7 @@ final class OpportunityWebController
         Navigation $navigation,
         Authorizer $authorizer,
         PartnerDirectory $partners,
+        CrmUsers $users,
     ): View {
         try {
             $found = $getOpportunity($opportunity);
@@ -133,6 +137,8 @@ final class OpportunityWebController
             'lead' => $lead instanceof Lead ? $lead : null,
             'activities' => $abilities['activities_read'] || $abilities['activities_manage'] ? $listActivities->forOpportunity($found->id) : collect(),
             'partners' => $this->partners($partners, [$found->partner_id]),
+            'users' => $users->active(),
+            'currentUserId' => $users->currentUserId(),
         ]);
     }
 
@@ -142,6 +148,7 @@ final class OpportunityWebController
         GetOpportunity $getOpportunity,
         Navigation $navigation,
         Authorizer $authorizer,
+        CrmUsers $users,
     ): View|RedirectResponse {
         try {
             $found = $getOpportunity($opportunity);
@@ -164,6 +171,8 @@ final class OpportunityWebController
             'opportunity' => $found,
             'lead' => null,
             'defaultCurrency' => $found->currency,
+            'users' => $users->active(),
+            'currentUserId' => $users->currentUserId(),
         ]);
     }
 

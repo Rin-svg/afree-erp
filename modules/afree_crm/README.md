@@ -30,7 +30,15 @@ Dépendances requises : `afree_base` et `afree_partners`. Les clients viennent d
 - une opportunité **gagnée** doit être rattachée à un client actif ;
 - une opportunité **perdue** exige une raison.
 
-**Montants.** Chaînes décimales `numeric(14,2)` manipulées avec l'objet-valeur `Money`, jamais de flottants ; un montant n'est jamais négatif. Sans devise, la devise par défaut du CRM s'applique : paramètre de module `default_currency` (`ModuleSettings`), sinon `XAF`. Le montant pondéré vaut `montant × probabilité`, arrondi au centime supérieur à partir de la demie. Les totaux du pipeline sont séparés par devise.
+**Montants.** Chaînes décimales `numeric(14,2)` manipulées avec l'objet-valeur `Money`, jamais de flottants ; un montant n'est jamais négatif. Le multi-devises est hors du périmètre du MVP : toutes les opportunités utilisent la devise unique du CRM, paramètre de module `default_currency` (`ModuleSettings`), sinon `XAF`, et une autre devise est refusée. Le montant pondéré vaut `montant × probabilité`, arrondi au centime supérieur à partir de la demie. Les totaux du pipeline restent calculés par devise, pour les données saisies avant cette règle.
+
+**Responsables.** Chaque prospect et chaque opportunité a un responsable, et chaque activité est attribuée à un utilisateur : un utilisateur actif de l'organisation, lu par le contrat `AccountAdministration` du socle, et l'utilisateur courant par défaut. Une opportunité ouverte depuis un prospect reprend son responsable.
+
+**Notifications.** Le CRM envoie un e-mail (contrat `NotificationSender` du socle), uniquement après la validation de la transaction et jamais à l'auteur de l'action :
+
+- au nouveau responsable d'un prospect ou d'une opportunité ;
+- à l'utilisateur à qui une activité à faire est attribuée (pas pour une note) ;
+- au responsable d'une opportunité gagnée ou perdue par quelqu'un d'autre.
 
 **Activités.** Appel, e-mail, rendez-vous, tâche ou note, rattaché à exactement un prospect ou une opportunité. Une note est enregistrée comme réalisée. Terminer une activité est idempotent ; une activité en retard (échéance passée, non réalisée) est signalée. Les activités restent possibles sur un dossier clos, pour garder l'historique.
 
@@ -94,15 +102,15 @@ Erreurs : 404 pour un enregistrement absent de l'organisation courante, 409 pour
 | `crm.opportunity_won.v1` | `opportunity_id`, `partner_id`, `title`, `amount`, `currency` |
 | `crm.opportunity_lost.v1` | `opportunity_id`, `reason` |
 
-`crm.opportunity_won.v1` est le point d'entrée prévu pour que `afree_sales` prépare un devis.
+`afree_sales` écoute `crm.opportunity_won.v1` et prépare un devis brouillon pour le client de l'opportunité gagnée ; la fiche de l'opportunité gagnée le signale, et la fiche du devis renvoie vers l'opportunité.
 
 ## Données
 
 | Table | Contenu |
 |---|---|
-| `afreecrm_lead` | prospects ; `partner_id` référence un client de Partenaires (UUID vérifié par contrat, sans clé étrangère) |
-| `afreecrm_opportunity` | opportunités ; `lead_id` (clé étrangère interne), `partner_id` (UUID vérifié par contrat), `amount numeric(14,2)`, `currency` |
-| `afreecrm_activity` | activités ; `lead_id` ou `opportunity_id` (clés étrangères internes) |
+| `afreecrm_lead` | prospects ; `partner_id` référence un client de Partenaires (UUID vérifié par contrat, sans clé étrangère) ; `owner_user_id` (responsable) |
+| `afreecrm_opportunity` | opportunités ; `lead_id` (clé étrangère interne), `partner_id` (UUID vérifié par contrat), `amount numeric(14,2)`, `currency`, `owner_user_id` (responsable) |
+| `afreecrm_activity` | activités ; `lead_id` ou `opportunity_id` (clés étrangères internes), `assigned_user_id` |
 
 Chaque table porte `organization_id` et l'isolation par organisation est automatique (`BelongsToOrganization`).
 
@@ -121,4 +129,4 @@ Attribuez ensuite les permissions `crm.*` aux rôles concernés ; le CRM appara�
 php artisan test --filter=Crm
 ```
 
-`CrmLeadApiTest`, `CrmOpportunityApiTest`, `CrmContractEventsTest` et `CrmWebInterfaceTest` couvrent les règles métier, les permissions, l'isolation par organisation, les événements (`EventPublisherFake`), le contrat public et les écrans web. `ModuleApiContractTest` vérifie que les routes correspondent à `docs/openapi.yaml`.
+`CrmLeadApiTest`, `CrmOpportunityApiTest`, `CrmContractEventsTest`, `CrmWebInterfaceTest`, `CrmNotificationsTest` et `CrmSalesIntegrationTest` couvrent les règles métier, les permissions, l'isolation par organisation, les événements (`EventPublisherFake`), le contrat public, les écrans web, les responsables et notifications, et la préparation d'un devis dans Ventes. `ModuleApiContractTest` vérifie que les routes correspondent à `docs/openapi.yaml`.

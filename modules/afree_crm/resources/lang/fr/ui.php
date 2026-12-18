@@ -125,6 +125,7 @@ return [
             'stage' => 'Étape',
             'amount' => 'Montant',
             'currency' => 'Devise',
+            'currency_hint' => 'Une seule devise pour toute l’organisation (le multi-devises est hors du périmètre du MVP).',
             'probability' => 'Probabilité (%)',
             'probability_hint' => 'Laissez vide pour utiliser la probabilité par défaut de l’étape.',
             'expected_close_date' => 'Date de clôture prévue',
@@ -166,6 +167,8 @@ return [
             'lose_submit' => 'Marquer comme perdue',
             'lose_confirm' => 'Marquer cette opportunité comme perdue ? Cette action est définitive.',
             'reason' => 'Raison',
+            'quote_prepared' => 'Un devis brouillon est préparé automatiquement pour ce client dans le module Ventes.',
+            'open_quotes' => 'Voir les devis',
         ],
     ],
     'activities' => [
@@ -186,6 +189,8 @@ return [
         'due_on' => 'Prévue le :date',
         'overdue' => 'En retard',
         'pending' => 'À faire',
+        'assignee' => 'Attribuée à',
+        'assigned_to' => 'Pour :name',
     ],
     'status' => [
         'new' => 'Nouveau',
@@ -226,6 +231,7 @@ return [
         'page' => 'Page :current sur :last',
         'not_provided' => 'Non renseigné',
         'unknown_partner' => 'Client introuvable',
+        'owner' => 'Responsable',
     ],
     'messages' => [
         'lead_created' => 'Le prospect a été enregistré.',
