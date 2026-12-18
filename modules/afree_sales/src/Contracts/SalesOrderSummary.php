@@ -12,12 +12,17 @@ use Afree\Base\Contracts\Money\Money;
  */
 final readonly class SalesOrderSummary
 {
+    /**
+     * @param  list<SalesOrderLineSummary>  $lines
+     */
     public function __construct(
         public string $id,
         public string $number,
         public string $customerId,
         public string $status,
         public Money $total,
+        public string $customerName = '',
+        public array $lines = [],
     ) {}
 
     public function isConfirmed(): bool

@@ -19,10 +19,10 @@ Il couvre également les achats et réceptions fournisseurs, les stocks, les dos
 ### Périmètre MVP
 
 - Une organisation par installation ; `organization_id` est prévu dans toutes les tables métier pour préparer une évolution multi-organisation. Les bases séparées par locataire ne font pas partie du MVP.
-- Ventes, facturation client, paiements saisis manuellement, stock mono-entrepôt et API REST.
+- Ventes, facturation client et fournisseur, paiements saisis manuellement, stock mono-entrepôt et API REST.
 - Interface web commune accessible en français et en anglais, avec préférences de langue au niveau du compte et de l'organisation.
 - Notifications dans l'application et par e-mail.
-- Hors MVP : comptabilité générale, rapprochement bancaire, factures fournisseurs, paie, multi-entrepôts, lots/séries, application mobile et multi-devises.
+- Hors MVP : comptabilité générale, rapprochement bancaire, paie, multi-entrepôts, lots/séries, application mobile et multi-devises.
 
 ## Architecture cible
 
@@ -68,7 +68,7 @@ La CI teste PHP 8.3, 8.4 et 8.5 avec PostgreSQL 16. `composer.lock` fixe les ver
 | `afree_crm` | Prospects, opportunités, activités et pipeline | `afree_base`, `afree_partners` |
 | `afree_sales` | Devis, commandes, livraisons et réservation de stock | `afree_base`, `afree_partners`, `afree_catalog` |
 | `afree_purchase` | Commandes fournisseurs, approbations et réceptions | `afree_base`, `afree_partners`, `afree_catalog` |
-| `afree_billing` | Factures clients, paiements, imputations et avoirs | `afree_base`, `afree_partners`, `afree_sales` |
+| `afree_billing` | Commandes fournisseurs, factures clients et fournisseurs, réceptions et paiements liés aux factures | `afree_base`, `afree_partners`, `afree_catalog`, `afree_sales` |
 | `afree_hr` | Dossiers employés, congés et présences ; pas de paie | `afree_base`, `afree_org` |
 | `afree_reporting` | Tableaux de bord, rapports et règles de notification | `afree_base`, `afree_org` |
 
@@ -299,13 +299,15 @@ docker compose exec app php artisan afree:modules:activate afree_reporting
 docker compose exec app php artisan afree:modules:activate afree_service
 docker compose exec app php artisan afree:modules:activate afree_inventory
 docker compose exec app php artisan afree:modules:activate afree_ui_test
+docker compose exec app php artisan afree:modules:activate afree_sales
+docker compose exec app php artisan afree:modules:activate afree_billing
 ```
 
 `make up` démarre `app` (PHP-FPM), `web` (Nginx), `db` (PostgreSQL), `redis`, `mailpit`, ainsi que `scheduler` (relais de l'outbox chaque minute) et `queue` (jobs en file). Seul `app` prépare la base ; `scheduler` et `queue` attendent qu'il soit sain.
 
 Le démarrage du conteneur `app` attend que PostgreSQL et Redis soient disponibles, actualise les manifestes Laravel générés dans `bootstrap/cache`, exécute les migrations du socle et découvre les modules. Cette actualisation évite qu'un cache créé sur l'hôte (notamment sous Windows avec le montage du dépôt) référence des classes absentes de l'image. `composer setup` prépare les dépendances et la configuration locale, mais ne tente pas de migrer la base avant que PostgreSQL soit disponible. Redis est configuré sous le nom de service Docker `redis`.
 
-Le lanceur n'affiche que les modules activés et autorisés pour l'utilisateur. Pour voir les nouvelles cartes, son rôle doit inclure `crm.opportunity.read`, `hr.employee.read` et `reporting.dashboard.read`.
+Le lanceur et la navigation affichent les modules activés et autorisés pour l'utilisateur ; chaque module métier accède aux autres par leurs contrats publics, jamais par leurs tables. Pour voir les nouvelles cartes, son rôle doit inclure `crm.opportunity.read`, `hr.employee.read` et `reporting.dashboard.read`.
 
 Après activation et attribution des permissions, le module **Partenaires** ouvre son interface de gestion complète sur `http://localhost:8080/partners` : clients/fournisseurs, contacts, adresses et import CSV. Le **CRM** est accessible sur `http://localhost:8080/crm` (pipeline, prospects, opportunités et activités ; voir [`modules/afree_crm/README.md`](modules/afree_crm/README.md)), les **Interventions** sur `http://localhost:8080/service/interventions`, les **Ressources humaines** sur `http://localhost:8080/hr` (employés, congés et présences) et le **Reporting** sur `http://localhost:8080/reporting`. Le **Catalogue** ouvre `http://localhost:8080/catalog` pour gérer produits, variantes, catégories, unités, TVA, prix, promotions et import CSV. Pour les stocks, seule la page de gestion des réservations est disponible sur `http://localhost:8080/inventory` ; l'aperçu générique « Stocks » a été retiré du tableau de bord en attendant une véritable interface métier.
 

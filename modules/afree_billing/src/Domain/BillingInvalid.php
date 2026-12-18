@@ -81,4 +81,19 @@ final class BillingInvalid extends \DomainException
     {
         return new self("La quantité reçue dépasse le reste à recevoir ({$remaining}) pour la ligne {$lineId}.");
     }
+
+    public static function invoiceSourceUnavailable(string $orderId): self
+    {
+        return new self("La commande {$orderId} n'est pas disponible pour la facturation.");
+    }
+
+    public static function paymentExceedsBalance(string $remaining): self
+    {
+        return new self("Le paiement dépasse le solde restant de {$remaining}.");
+    }
+
+    public static function invoiceMissingLines(): self
+    {
+        return new self('Une facture doit contenir au moins une ligne avant sa validation.');
+    }
 }

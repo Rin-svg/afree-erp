@@ -30,6 +30,15 @@ final class BillingAmounts
             : self::DEFAULT_CURRENCY;
     }
 
+    public function defaultInvoiceQuantityBasis(): string
+    {
+        $basis = $this->settings->get('afree_billing', 'invoice_quantity_basis', 'delivered');
+
+        return is_string($basis) && in_array($basis, ['delivered', 'ordered'], true)
+            ? $basis
+            : 'delivered';
+    }
+
     /** @throws BillingInvalid */
     public function currency(mixed $currency): string
     {

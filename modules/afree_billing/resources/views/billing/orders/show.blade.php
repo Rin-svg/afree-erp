@@ -21,6 +21,14 @@
                     @if ($abilities['orders_update'] && $order->statusEnum()->isEditable())
                         <a class="button button-primary" href="{{ route('billing.orders.edit', ['order' => $order->id]) }}">{{ __('billing::ui.orders.show.edit') }}</a>
                     @endif
+                    @if (in_array($order->status, ['approved', 'received', 'closed'], true) && $hasReceived && $abilities['invoices_create'])
+                        @if ($invoiceForOrder)
+                            <a class="button" href="{{ route('billing.invoices.show', ['invoice' => $invoiceForOrder->id]) }}">{{ __('billing::ui.orders.show.invoice') }}</a>
+                        @endif
+                        @if ($hasUnbilledReceived)
+                            <a class="button button-primary" href="{{ route('billing.invoices.create', ['source_type' => 'supplier', 'source_order_id' => $order->id]) }}">{{ __('billing::ui.orders.show.create_invoice') }}</a>
+                        @endif
+                    @endif
                     <a class="button" href="{{ route('billing.index') }}">{{ __('billing::ui.orders.show.back') }}</a>
                 </div>
             </header>

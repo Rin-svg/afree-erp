@@ -20,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 trait HandlesBillingWeb
 {
     /**
-     * @return array{orders_read: bool, orders_create: bool, orders_update: bool, orders_submit: bool, orders_approve: bool, orders_cancel: bool, receipts_read: bool, receipts_create: bool}
+     * @return array{orders_read: bool, orders_create: bool, orders_update: bool, orders_submit: bool, orders_approve: bool, orders_cancel: bool, receipts_read: bool, receipts_create: bool, invoices_read: bool, invoices_create: bool, invoices_validate: bool, payments_create: bool}
      */
     protected function abilities(Request $request, Authorizer $authorizer): array
     {
@@ -35,6 +35,10 @@ trait HandlesBillingWeb
             'orders_cancel' => $authorizer->allows($user, 'billing.order.cancel'),
             'receipts_read' => $authorizer->allows($user, 'billing.receipt.read'),
             'receipts_create' => $authorizer->allows($user, 'billing.receipt.create'),
+            'invoices_read' => $authorizer->allows($user, 'billing.invoice.read'),
+            'invoices_create' => $authorizer->allows($user, 'billing.invoice.create'),
+            'invoices_validate' => $authorizer->allows($user, 'billing.invoice.validate'),
+            'payments_create' => $authorizer->allows($user, 'billing.payment.create'),
         ];
     }
 

@@ -9,6 +9,7 @@ use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -38,8 +39,8 @@ final class EnsureActiveUser
             && ($sessionVersion === null || (int) $sessionVersion !== (int) $webUser->auth_version);
 
         if (! $user->is_active || $sessionIsStale) {
-            if ($webUser instanceof User) {
-                $this->auth->guard('web')->logout();
+            if ($webUser instanceof User && $webGuard instanceof StatefulGuard) {
+                $webGuard->logout();
             }
 
             if ($request->hasSession()) {

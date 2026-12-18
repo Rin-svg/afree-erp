@@ -1,13 +1,14 @@
 openapi: 3.1.0
 info:
-  title: Afree-ERP — module Achats
+  title: Afree-ERP — module Achats et facturation
   version: 0.1.0
   license:
     name: MIT
     identifier: MIT
   description: >
     Commandes fournisseurs, approbations et réceptions de l'organisation
-    courante. Le fournisseur vient du module Partenaires (contrat
+    courante. Les factures clients et fournisseurs, leur validation et les
+    paiements liés sont disponibles dans l'interface web du module. Le fournisseur vient du module Partenaires (contrat
     PartnerDirectory) et les produits du module Catalogue (contrat
     ProductQuery). Toutes les erreurs suivent la RFC 9457
     (application/problem+json).

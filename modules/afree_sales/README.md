@@ -123,7 +123,10 @@ que l’API et la feuille de style du module (`public/css/sales.css`) :
 `Afree\Sales\Contracts\SalesOrderDirectory` (`exists`, `lookup`) donne aux
 autres modules une vue en lecture seule d'une commande
 (`SalesOrderSummary` avec numéro, client, statut et total `Money`), sans
-exposer le modèle.
+exposer le modèle. La synthèse contient aussi le nom du client et les
+instantanés des lignes (quantités commandées/livrées, prix et taxe) pour que
+la facturation applique sa politique de quantité sans lire les tables de
+Ventes.
 
 ## Activation
 

@@ -70,6 +70,29 @@ final class BillingRules
         ];
     }
 
+    /** @return array<string, list<mixed>> */
+    public static function invoiceCreate(): array
+    {
+        return [
+            'source_type' => ['required', 'string', Rule::in(['customer', 'supplier'])],
+            'source_order_id' => ['required', 'uuid'],
+            'quantity_basis' => ['sometimes', 'string', Rule::in(['delivered', 'ordered'])],
+            'due_on' => ['required', 'date_format:Y-m-d'],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
+        ];
+    }
+
+    /** @return array<string, list<mixed>> */
+    public static function invoicePayment(): array
+    {
+        return [
+            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:999999999999.99'],
+            'method' => ['required', 'string', Rule::in(['cash', 'bank_transfer', 'mobile_money', 'cheque', 'other'])],
+            'received_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'reference' => ['sometimes', 'nullable', 'string', 'max:120'],
+        ];
+    }
+
     /** @return list<mixed> */
     public static function statusFilter(): array
     {

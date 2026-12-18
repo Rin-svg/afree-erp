@@ -21,6 +21,11 @@
                     @if ($abilities['orders_update'] && $order->statusEnum()->isEditable())
                         <a class="button button-primary" href="{{ route('sales.orders.edit', ['order' => $order->id]) }}">{{ __('sales::ui.orders.show.edit') }}</a>
                     @endif
+                    @if (in_array($order->status, ['validated', 'partially_delivered', 'delivered'], true) && Illuminate\Support\Facades\Route::has('billing.invoices.create'))
+                        @can('billing.invoice.create')
+                            <a class="button button-primary" href="{{ route('billing.invoices.create', ['source_type' => 'customer', 'source_order_id' => $order->id]) }}">{{ __('sales::ui.orders.show.create_invoice') }}</a>
+                        @endcan
+                    @endif
                     <a class="button" href="{{ route('sales.orders.index') }}">{{ __('sales::ui.orders.show.back') }}</a>
                 </div>
             </header>

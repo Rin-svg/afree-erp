@@ -1,9 +1,9 @@
 {
     "$schema": "../../packages/afree-base/schemas/module.schema.json",
     "id": "afree_billing",
-    "name": "Facturation",
+    "name": "Achats et facturation",
     "version": "0.1.0",
-    "description": "Factures clients, paiements, imputations et avoirs.",
+    "description": "Commandes fournisseurs, factures clients et fournisseurs, réceptions et paiements.",
     "authors": [
         {
             "name": "Afree-ERP contributors"
@@ -23,29 +23,43 @@
         "required": {
             "afree_base": "^1.0",
             "afree_partners": "^0.1",
-            "afree_catalog": "^0.1"
+            "afree_catalog": "^0.1",
+            "afree_sales": "^0.1"
         },
         "optional": {}
     },
     "permissions": [
-        { "code": "billing.order.read", "label": "Consulter les factures" },
-        { "code": "billing.order.create", "label": "Créer une facture" },
-        { "code": "billing.order.update", "label": "Modifier une facture" },
-        { "code": "billing.order.submit", "label": "Émettre une facture" },
-        { "code": "billing.order.approve", "label": "Valider une facture" },
-        { "code": "billing.order.cancel", "label": "Annuler ou clôturer une facture" },
-        { "code": "billing.receipt.read", "label": "Consulter les paiements" },
-        { "code": "billing.receipt.create", "label": "Enregistrer un paiement" }
+        { "code": "billing.order.read", "label": "Consulter les commandes fournisseurs" },
+        { "code": "billing.order.create", "label": "Créer une commande fournisseur" },
+        { "code": "billing.order.update", "label": "Modifier une commande fournisseur" },
+        { "code": "billing.order.submit", "label": "Soumettre une commande fournisseur" },
+        { "code": "billing.order.approve", "label": "Approuver une commande fournisseur" },
+        { "code": "billing.order.cancel", "label": "Annuler ou clôturer une commande fournisseur" },
+        { "code": "billing.receipt.read", "label": "Consulter les réceptions fournisseurs" },
+        { "code": "billing.receipt.create", "label": "Enregistrer une réception fournisseur" },
+        { "code": "billing.invoice.read", "label": "Consulter les factures" },
+        { "code": "billing.invoice.create", "label": "Créer une facture" },
+        { "code": "billing.invoice.validate", "label": "Valider une facture" },
+        { "code": "billing.payment.create", "label": "Enregistrer un paiement" }
     ],
     "menus": [
         {
             "id": "billing.section",
-            "label": "Facturation",
+            "label": "Achats et facturation",
             "path": "/billing",
             "route": "billing.index",
             "permission": "billing.order.read",
             "icon": "receipt",
             "order": 500
+        },
+        {
+            "id": "billing.invoices",
+            "label": "Factures et paiements",
+            "path": "/billing/invoices",
+            "route": "billing.invoices.index",
+            "permission": "billing.invoice.read",
+            "icon": "receipt",
+            "order": 510
         }
     ],
     "events": {
@@ -56,7 +70,11 @@
             "billing.order_rejected.v1",
             "billing.order_cancelled.v1",
             "billing.order_received.v1",
-            "billing.order_closed.v1"
+            "billing.order_closed.v1",
+            "billing.invoice_generated.v1",
+            "billing.payment_received.v1",
+            "billing.supplier_invoice_validated.v1",
+            "billing.supplier_payment_made.v1"
         ],
         "subscribes": {}
     },

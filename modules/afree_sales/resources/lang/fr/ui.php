@@ -195,6 +195,7 @@ return [
         ],
         'show' => [
             'title' => 'Commande client',
+            'create_invoice' => 'Créer la facture client',
             'information' => 'Informations',
             'customer' => 'Client',
             'quote' => 'Devis d’origine',
